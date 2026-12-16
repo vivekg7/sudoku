@@ -771,41 +771,46 @@ class _StepCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Strategy chip
-              GestureDetector(
-                onTap: hasGuide
-                    ? () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => StrategyWalkthroughScreen(
-                            strategy: step.strategy,
-                          ),
+              // Strategy chip: takes the free width and wraps a long
+              // label instead of overflowing on narrow screens.
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: GestureDetector(
+                    onTap: hasGuide
+                        ? () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => StrategyWalkthroughScreen(
+                                strategy: step.strategy,
+                              ),
+                            ),
+                          )
+                        : null,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isHardest
+                            ? colorScheme.primaryContainer
+                            : colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        step.strategy.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: isHardest
+                              ? colorScheme.onPrimaryContainer
+                              : colorScheme.onSurfaceVariant,
                         ),
-                      )
-                    : null,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isHardest
-                        ? colorScheme.primaryContainer
-                        : colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    step.strategy.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: isHardest
-                          ? colorScheme.onPrimaryContainer
-                          : colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
               ),
-              const Spacer(),
               // Board toggle
               Semantics(
                 container: true,
