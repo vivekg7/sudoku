@@ -1,4 +1,30 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- The app is fully offline and promises no network access (see
+         PRIVACY_POLICY.md). Plugin libraries declare permissions for
+         features this app never uses, so strip them from the merged
+         manifest. Re-check the merged manifest
+         (build/app/intermediates/merged_manifest/release/) after any
+         dependency change.
+
+         - RECORD_AUDIO, WRITE/READ_EXTERNAL_STORAGE: camera_android_camerax
+           asks for these to record video and save photos. QR scanning only
+           streams preview frames, with audio off.
+         - ACCESS_NETWORK_STATE: androidx.media3 (via image_picker_android,
+           a flutter_zxing dependency this app never calls) watches the
+           network type for streaming media. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- The camera is optional: without one, puzzles can still be opened
+         from an image file or by typing or pasting the code. camerax
+         declares it as required, which would hide the app from camera-less
+         tablets and Chromebooks on Play. -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false"
+        tools:replace="android:required" />
     <application
         android:label="Sudoku"
         android:name="${applicationName}"
@@ -31,6 +57,14 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- image_picker_android asks Google Play services to install its
+             photo picker backport on old Android versions. The app picks
+             images through file_picker instead and never calls image_picker
+             (it only comes in as a flutter_zxing dependency), so drop the
+             Play services hook. -->
+        <service
+            android:name="com.google.android.gms.metadata.ModuleDependencies"
+            tools:node="remove" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
