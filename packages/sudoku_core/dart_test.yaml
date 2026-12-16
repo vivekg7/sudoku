@@ -1,0 +1,13 @@
+# Test runner configuration.
+tags:
+  # Long-running property tests (thousands of solve states). Skipped by
+  # default; run them with `dart test -P slow`.
+  slow:
+    skip: "Slow property test - run with `dart test -P slow`"
+
+presets:
+  slow:
+    include_tags: slow
+    tags:
+      slow:
+        skip: false
