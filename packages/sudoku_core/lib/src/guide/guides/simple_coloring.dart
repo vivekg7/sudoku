@@ -107,7 +107,9 @@ final simpleColoringGuide = StrategyGuide(
       caption:
           'Simple Coloring: build a chain of conjugate pairs, '
           'alternate two colors, and eliminate the candidate from '
-          'any cell that can see both colors.',
+          'any cell that can see both colors. And if two cells of '
+          'the same color ever see each other, that whole color is '
+          'false.',
     ),
   ],
 );

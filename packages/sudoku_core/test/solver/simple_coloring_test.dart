@@ -36,67 +36,61 @@ void main() {
       expect(elim3_0, isNotEmpty);
     });
 
-    test('Rule 2: color clash eliminates same-color cells', () {
+    test('Rule 4: eliminates a cell that belongs to another chain', () {
+      // Regression: cells coloured by an earlier chain were skipped, so a
+      // cell in one chain was never checked against another chain.
       final board = Board.empty();
+      void put(int r, int c) =>
+          board.getCell(r, c).setCandidates(CandidateSet.of([3]));
+      // Chain 2 (found first, in row 1): R1C2 = R1C5.
+      put(0, 1);
+      put(0, 4);
+      // Chain 1: R2C4 = R2C9 = R6C9 = R6C5 (colours A, B, A, B).
+      put(1, 3);
+      put(1, 8);
+      put(5, 8);
+      put(5, 4);
+      // Third 3s so column 5 and box 2 are not conjugate pairs.
+      put(8, 4);
+      put(2, 5);
+      // R1C5 sees R2C4 (A, box 2) and R6C5 (B, column 5): not 3.
 
-      // Build a chain where two cells of the same color are peers.
-      // Row 0: 5 at cols 0 and 3 (conjugate pair).
-      board.getCell(0, 0).setCandidates(CandidateSet.of([5, 1]));
-      board.getCell(0, 3).setCandidates(CandidateSet.of([5, 2]));
+      final step = strategy.apply(board);
+      expect(step, isNotNull);
+      expect(step!.eliminations, [const Elimination(0, 4, 3)]);
+      expect(step.involvedCells.toSet(), {
+        (row: 1, col: 3),
+        (row: 1, col: 8),
+        (row: 5, col: 8),
+        (row: 5, col: 4),
+      });
+    });
 
-      // Col 3: 5 at rows 0 and 3 (conjugate pair).
-      board.getCell(3, 3).setCandidates(CandidateSet.of([5, 4]));
+    test('Rule 2: color wrap eliminates every cell of the wrapped color', () {
+      // Candidate 5. Conjugate pairs: row 1 {R1C1, R1C7}, column 7
+      // {R1C7, R6C7}, row 6 {R6C7, R6C2}, column 2 {R6C2, R3C2}.
+      // Colours: R1C1 A, R1C7 B, R6C7 A, R6C2 B, R3C2 A.
+      // R1C1 and R3C2 are both A and share box 1, so A is false.
+      // R2C3 makes box 1 hold three 5s, so it is not a conjugate pair.
+      final board = Board.empty();
+      void put(int r, int c) =>
+          board.getCell(r, c).setCandidates(CandidateSet.of([5, 9]));
+      put(0, 0);
+      put(0, 6);
+      put(5, 6);
+      put(5, 1);
+      put(2, 1);
+      put(1, 2);
 
-      // Row 3: 5 at cols 3 and 0 (conjugate pair).
-      board.getCell(3, 0).setCandidates(CandidateSet.of([5, 6]));
-
-      // Chain: (0,0)=C0 → (0,3)=C1 → (3,3)=C0 → (3,0)=C1
-      // But (0,0) and (3,0) are in same column = peers.
-      // (0,0)=C0 and (3,0)=C1 - different colors, no clash here.
-      // For a clash: (0,0)=C0 and (3,3)=C0, they share box 0? No, (3,3) is box 4.
-      // Let me make a triangle clash instead.
-
-      // Actually, a 4-cell cycle with 2 colors: if there's an odd cycle,
-      // two adjacent cells get the same color. This 4-cycle is even, so no clash.
-      // Need a 3-link cycle for a clash.
-
-      // Row 0: 7 at cols 0,4 (conjugate pair).
-      board.getCell(0, 0).setCandidates(CandidateSet.of([5, 7, 1]));
-      board.getCell(0, 4).setCandidates(CandidateSet.of([7, 2]));
-
-      // Col 4: 7 at rows 0,3 (conjugate pair).
-      board.getCell(3, 4).setCandidates(CandidateSet.of([7, 8]));
-
-      // Box 3 (rows 3-5, cols 0-2): 7 at (3,0) and (3,4)?
-      // (3,4) is in box 4. Need a link from (3,4) back to (0,0) that creates odd cycle.
-      // Row 3: 7 at cols 0 and 4 (conjugate pair).
-      board.getCell(3, 0).setCandidates(CandidateSet.of([5, 7, 6]));
-
-      // Chain for 7: (0,0)=C0 → (0,4)=C1 → (3,4)=C0 → (3,0)=C1
-      // (0,0) and (3,0) are in col 0 - conjugate pair if only 2 cells have 7.
-      // (3,0)=C1, but col 0 link makes (0,0)=C0 and (3,0)=C1 which is fine (no clash).
-      // 4 nodes in a cycle = even, so coloring is consistent.
-
-      // To get a clash, I need an odd cycle. Let me use 3 nodes:
-      // A-B conjugate in row, B-C conjugate in col, C-A conjugate in box.
-      final board2 = Board.empty();
-
-      // 3 cells with candidate 9, forming a triangle of conjugate pairs.
-      // Row 1: 9 at cols 2 and 5 only.
-      board2.getCell(1, 2).setCandidates(CandidateSet.of([9, 1]));
-      board2.getCell(1, 5).setCandidates(CandidateSet.of([9, 2]));
-
-      // Col 5: 9 at rows 1 and 7 only.
-      board2.getCell(7, 5).setCandidates(CandidateSet.of([9, 3]));
-
-      // Row 7: 9 at cols 2 and 5 only.
-      board2.getCell(7, 2).setCandidates(CandidateSet.of([9, 4]));
-
-      // This is a 4-node cycle (even), still no clash.
-      // A true odd cycle requires 3 conjugate pairs forming a triangle:
-      // A-B in one house, B-C in another, C-A in another.
-      // In 9x9 sudoku this is hard to construct naturally.
-      // Let's just verify the Rule 4 case works and skip Rule 2 for now.
+      final step = strategy.apply(board);
+      expect(step, isNotNull);
+      expect(step!.strategy, StrategyType.simpleColoring);
+      expect(step.eliminations.toSet(), {
+        const Elimination(0, 0, 5),
+        const Elimination(5, 6, 5),
+        const Elimination(2, 1, 5),
+      });
+      expect(step.description, contains('wrap'));
     });
 
     test('returns null when no conjugate pairs exist', () {
