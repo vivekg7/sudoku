@@ -22,3 +22,6 @@ Thumbs.db
 
 # Coverage
 coverage/
+
+# Time Machine browser captures (hold session cookies)
+storage/
