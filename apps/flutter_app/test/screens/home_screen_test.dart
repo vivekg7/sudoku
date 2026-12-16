@@ -69,7 +69,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GameScreen), findsOneWidget);
     final state = tester.widget<NumberPad>(find.byType(NumberPad)).gameState;
-    expect(state.puzzle, same(latest.puzzle));
+    // A detached copy of the stored puzzle, not the stored object itself.
+    expect(state.puzzle, isNot(same(latest.puzzle)));
+    expect(
+      state.puzzle!.board.toFlatString(),
+      latest.puzzle.board.toFlatString(),
+    );
     expect(state.elapsedSeconds, 125);
   });
 

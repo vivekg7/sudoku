@@ -268,7 +268,8 @@ class HomeScreen extends StatelessWidget {
           difficulty: entry.puzzle.difficulty,
           storage: storage,
           settings: settings,
-          resumeEntry: entry,
+          // Play a copy so in-place moves never touch the stored entry.
+          resumeEntry: entry.detached(),
         ),
       ),
     );
