@@ -817,9 +817,7 @@ class GameState extends ChangeNotifier {
     // was solved by the player or, if unsolved, abandoned.
     completionType:
         _puzzle!.completionType ??
-        (_puzzle!.isSolved
-            ? CompletionType.solved
-            : CompletionType.abandoned),
+        (_puzzle!.isSolved ? CompletionType.solved : CompletionType.abandoned),
   );
 
   @override

@@ -83,7 +83,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
-  /// Save the current puzzle for later resumption.
+  /// Save the current puzzle for later resumption. The storage keeps the
+  /// entry's bookmark and stores a snapshot, so this is safe to call often.
   Future<void> _saveCurrentPuzzle() async {
     final puzzle = _gameState.puzzle;
     if (puzzle == null || puzzle.isSolved) return;
@@ -110,9 +111,9 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         boardLayout: widget.settings.boardLayout.name,
       ),
     );
-    // Remove from saved games if it was saved.
+    // A plain save is no longer resumable; a bookmark is reset for replay.
     if (_puzzleEntryId != null) {
-      await widget.storage.removePuzzle(_puzzleEntryId!);
+      await widget.storage.finishPuzzle(_puzzleEntryId!);
     }
   }
 
@@ -297,11 +298,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       onPressed: () {
                         Navigator.pop(ctx);
                         _gameState.analyzePuzzle();
+                        // Also finishes the saved entry (see _recordStats).
                         _recordStats();
-                        // Remove from saved games since it's no longer resumable.
-                        if (_puzzleEntryId != null) {
-                          widget.storage.removePuzzle(_puzzleEntryId!);
-                        }
                         _openAnalysis();
                       },
                       child: const Text('Analyze'),

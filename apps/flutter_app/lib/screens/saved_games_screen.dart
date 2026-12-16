@@ -150,7 +150,7 @@ class SavedGamesScreen extends StatelessWidget {
                           ? sudokuColors.bookmark
                           : colorScheme.onSurfaceVariant,
                     ),
-                    onPressed: () => storage.toggleBookmark(entry.id),
+                    onPressed: () => _toggleBookmark(context, entry),
                     tooltip: entry.bookmarked ? 'Remove bookmark' : 'Bookmark',
                   ),
                   IconButton(
@@ -171,6 +171,21 @@ class SavedGamesScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _toggleBookmark(BuildContext context, PuzzleEntry entry) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final changed = await storage.toggleBookmark(entry.id);
+    if (!changed) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'You have ${PuzzleStore.maxBookmarks} bookmarks, the most '
+            'allowed. Remove one to add another.',
+          ),
+        ),
+      );
+    }
+  }
+
   void _resumeGame(BuildContext context, PuzzleEntry entry) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -178,14 +193,42 @@ class SavedGamesScreen extends StatelessWidget {
           difficulty: entry.puzzle.difficulty,
           storage: storage,
           settings: settings,
-          resumeEntry: entry,
+          // Play a copy: the stored entry changes only when the game saves.
+          resumeEntry: entry.detached(),
         ),
       ),
     );
   }
 
+  /// Stats for a game the player gave up on by deleting its save. Assist
+  /// settings are the current ones: saves do not record what was active.
+  GameStats _abandonedStats(PuzzleEntry entry) {
+    final toggles = settings.assistToggles;
+    final now = DateTime.now();
+    return GameStats(
+      id: now.millisecondsSinceEpoch.toString(),
+      difficulty: entry.puzzle.difficulty,
+      solveTimeSeconds: entry.elapsedSeconds,
+      completed: false,
+      completionType: CompletionType.abandoned,
+      hintsByLevel: entry.hintsByLevel,
+      hintsByStrategy: entry.hintsByStrategy,
+      playedAt: now,
+      puzzleId: entry.puzzle.initialBoard.toFlatString(),
+      assistLevel: toggles.statsLabel,
+      assistToggles: toggles.toJson(),
+      notesEnabled: settings.notesEnabled,
+      showTimer: settings.showTimer,
+      boardLayout: settings.boardLayout.name,
+      mistakeCount: entry.mistakeCount,
+    );
+  }
+
   void _confirmDelete(BuildContext context, PuzzleEntry entry) {
     final colorScheme = Theme.of(context).colorScheme;
+    // Deleting a game in progress gives up on it; an untouched bookmark
+    // (never played, or reset after a solve) was never a game.
+    final abandons = entry.hasProgress;
     showModalBottomSheet(
       context: context,
       builder: (ctx) => SafeArea(
@@ -210,7 +253,10 @@ class SavedGamesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'This cannot be undone.',
+                abandons
+                    ? 'This cannot be undone. It counts as an abandoned game '
+                          'in your stats.'
+                    : 'This cannot be undone.',
                 style: TextStyle(
                   fontSize: 14,
                   color: colorScheme.onSurfaceVariant,
@@ -231,7 +277,10 @@ class SavedGamesScreen extends StatelessWidget {
                     child: FilledButton(
                       onPressed: () {
                         Navigator.pop(ctx);
-                        storage.removePuzzle(entry.id);
+                        storage.removePuzzle(
+                          entry.id,
+                          abandoned: abandons ? _abandonedStats(entry) : null,
+                        );
                       },
                       child: const Text('Delete'),
                     ),
