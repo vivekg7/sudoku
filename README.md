@@ -75,6 +75,35 @@ flutter run
 flutter build macos    # or apk, ios, windows, linux
 ```
 
+#### Android release signing
+
+The Play Store app uses **Play App Signing**: Google holds the app signing key,
+and we sign each upload with a separate **upload key**. Because of that, losing
+the upload key is recoverable — but only through a reset request that Google has
+to approve, so keep it backed up off the machine (password manager / vault).
+
+The upload key lives outside git, in two ignored files:
+
+| File                                      | Contents                                                |
+| ----------------------------------------- | ------------------------------------------------------- |
+| `local/sudoku-release.jks`                | The upload keystore (PKCS12, alias `sudoku`)            |
+| `apps/flutter_app/android/key.properties` | `storePassword`, `keyPassword`, `keyAlias`, `storeFile` |
+
+`storeFile` is resolved relative to `apps/flutter_app/android/app/`, so it reads
+`../../../../local/sudoku-release.jks`. Without `key.properties`, release builds
+fall back to the debug key, which Play rejects.
+
+```bash
+cd apps/flutter_app
+flutter build appbundle --release   # build/app/outputs/bundle/release/app-release.aab
+```
+
+If the upload key is lost: generate a new keystore with `keytool -genkeypair`,
+export its certificate with
+`keytool -export -rfc -keystore local/sudoku-release.jks -alias sudoku -file upload_certificate.pem`,
+and submit it in Play Console → Test and release → App integrity → App signing →
+Upload key → **Request reset**. The new key works only once Google approves it.
+
 ### CLI
 
 ```bash
