@@ -145,7 +145,7 @@ class TuiHomepage {
           case 'q':
             _actionComplete.complete(QuitAction());
         }
-      case EscapeKey():
+      case EscapeKey() || InterruptKey():
         _actionComplete.complete(QuitAction());
       default:
         break;

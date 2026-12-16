@@ -133,6 +133,8 @@ class TuiGame {
           _statusMessage = null;
           _redraw();
         }
+      case InterruptKey():
+        _handleChar('q');
       case EnterKey():
         break;
       case UnknownKey():
