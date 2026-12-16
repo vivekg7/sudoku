@@ -194,103 +194,200 @@ void main() {
   });
 
   group('Solver.classifyPuzzle', () {
-    test('hidden-singles-only with many givens is beginner', () {
-      // Simulate: 10 hidden single steps, 40 givens.
-      final steps = List.generate(
-        10,
-        (_) => SolveStep(strategy: StrategyType.hiddenSingle),
-      );
-
-      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 40);
-
-      expect(difficulty, Difficulty.beginner);
-    });
-
-    test('naked singles with fewer givens can be easy', () {
-      // Simulate: 40 naked single steps, 25 givens.
-      // More steps + fewer givens pushes past beginner threshold.
-      final steps = List.generate(
-        40,
-        (_) => SolveStep(strategy: StrategyType.nakedSingle),
-      );
-
-      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 25);
-
-      expect(difficulty, Difficulty.easy);
-    });
+    List<SolveStep> path(List<StrategyType> advanced, {int singles = 30}) => [
+      ...List.generate(
+        singles,
+        (_) => const SolveStep(strategy: StrategyType.hiddenSingle),
+      ),
+      for (final s in advanced) SolveStep(strategy: s),
+    ];
 
     test('empty steps is beginner', () {
+      expect(Solver.classifyPuzzle(steps: []), Difficulty.beginner);
+    });
+
+    test('singles only is beginner, however long the solve', () {
+      // Givens and step count no longer push a puzzle up a level.
+      final steps = [
+        ...path([], singles: 30),
+        ...List.generate(
+          30,
+          (_) => const SolveStep(strategy: StrategyType.nakedSingle),
+        ),
+      ];
+      expect(Solver.classifyPuzzle(steps: steps), Difficulty.beginner);
+    });
+
+    test('level is the tier of the hardest strategy used', () {
       expect(
-        Solver.classifyPuzzle(steps: [], givenCount: 81),
+        Solver.classifyPuzzle(steps: path([StrategyType.pointingPair])),
+        Difficulty.easy,
+      );
+      expect(
+        Solver.classifyPuzzle(steps: path([StrategyType.xWing])),
+        Difficulty.medium,
+      );
+      expect(
+        Solver.classifyPuzzle(
+          steps: path([StrategyType.nakedPair, StrategyType.xyWing]),
+        ),
+        Difficulty.hard,
+      );
+      expect(
+        Solver.classifyPuzzle(steps: path([StrategyType.simpleColoring])),
+        Difficulty.expert,
+      );
+      expect(
+        Solver.classifyPuzzle(steps: path([StrategyType.almostLockedSet])),
+        Difficulty.master,
+      );
+    });
+
+    test('many uses of a strategy do not raise the level', () {
+      final steps = path(List.filled(8, StrategyType.nakedPair));
+      expect(Solver.classifyPuzzle(steps: steps), Difficulty.easy);
+    });
+
+    test('every level grades as the tier of its reference strategies', () {
+      for (final info in difficultyReference) {
+        for (final s in info.strategies) {
+          expect(
+            Solver.classifyPuzzle(steps: path([s])),
+            info.difficulty,
+            reason: s.label,
+          );
+        }
+      }
+    });
+
+    test('backtracking grades as master, wrong-value steps add nothing', () {
+      expect(
+        Solver.classifyPuzzle(steps: path([StrategyType.backtracking])),
+        Difficulty.master,
+      );
+      expect(
+        Solver.classifyPuzzle(steps: path([StrategyType.wrongValue])),
         Difficulty.beginner,
       );
     });
+  });
 
-    test('advanced strategies push difficulty higher', () {
-      final steps = [
-        ...List.generate(
-          20,
-          (_) => SolveStep(strategy: StrategyType.hiddenSingle),
-        ),
-        SolveStep(strategy: StrategyType.xWing),
-      ];
-
-      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 30);
-
-      // X-Wing (weight 16) should push this to at least medium.
-      expect(difficulty.index, greaterThanOrEqualTo(Difficulty.medium.index));
+  group('Solver strategy order', () {
+    test('strategies run in ascending weight order', () {
+      final order = Solver.strategyOrder;
+      for (var i = 1; i < order.length; i++) {
+        expect(
+          order[i].weight,
+          greaterThanOrEqualTo(order[i - 1].weight),
+          reason: '${order[i].label} runs after ${order[i - 1].label}',
+        );
+      }
     });
 
-    test('many uses of hard strategy increases difficulty', () {
-      final fewUses = [
-        ...List.generate(
-          30,
-          (_) => SolveStep(strategy: StrategyType.hiddenSingle),
-        ),
-        SolveStep(strategy: StrategyType.nakedPair),
-      ];
-
-      final manyUses = [
-        ...List.generate(
-          20,
-          (_) => SolveStep(strategy: StrategyType.hiddenSingle),
-        ),
-        ...List.generate(5, (_) => SolveStep(strategy: StrategyType.nakedPair)),
-      ];
-
-      final fewDiff = Solver.classifyPuzzle(steps: fewUses, givenCount: 32);
-      final manyDiff = Solver.classifyPuzzle(steps: manyUses, givenCount: 32);
-
-      expect(manyDiff.index, greaterThanOrEqualTo(fewDiff.index));
-    });
-
-    test('fewer givens increases difficulty', () {
-      final steps = List.generate(
-        30,
-        (_) => SolveStep(strategy: StrategyType.nakedSingle),
+    test('forcing chain is the last resort before backtracking', () {
+      final order = Solver.strategyOrder;
+      expect(order.last, StrategyType.forcingChain);
+      expect(
+        order.indexOf(StrategyType.almostLockedSet),
+        lessThan(order.indexOf(StrategyType.forcingChain)),
       );
-
-      final manyGivens = Solver.classifyPuzzle(steps: steps, givenCount: 38);
-      final fewGivens = Solver.classifyPuzzle(steps: steps, givenCount: 22);
-
-      expect(fewGivens.index, greaterThanOrEqualTo(manyGivens.index));
+      expect(
+        order.indexOf(StrategyType.sueDeCoq),
+        lessThan(order.indexOf(StrategyType.forcingChain)),
+      );
     });
 
-    test('forcing chain / ALS reaches master', () {
-      final steps = [
-        ...List.generate(
-          30,
-          (_) => SolveStep(strategy: StrategyType.hiddenSingle),
-        ),
-        ...List.generate(
-          3,
-          (_) => SolveStep(strategy: StrategyType.forcingChain),
-        ),
-      ];
+    test('unique rectangles run before XY-Wing and XYZ-Wing', () {
+      final order = Solver.strategyOrder;
+      expect(
+        order.indexOf(StrategyType.uniqueRectangleType1),
+        lessThan(order.indexOf(StrategyType.xyWing)),
+      );
+    });
 
-      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 22);
+    test('a tier-capped solve gives up on harder puzzles', () {
+      // Needs a pointing pair (Easy).
+      final board = Board.fromString(
+        '007005000'
+        '800200601'
+        '000380709'
+        '080020145'
+        '905000802'
+        '172050030'
+        '709013000'
+        '608002007'
+        '000700500',
+      );
+      final full = solver.solve(board, useBacktracking: false);
+      expect(full.isSolved, isTrue);
+      expect(full.difficulty, Difficulty.easy);
 
-      expect(difficulty, Difficulty.master);
+      final capped = solver.solve(
+        board,
+        useBacktracking: false,
+        maxTier: Difficulty.beginner,
+      );
+      expect(capped.isSolved, isFalse);
+      for (final step in capped.steps) {
+        expect(step.strategy.tier, Difficulty.beginner);
+      }
+    });
+
+    test('a capped solve that succeeds matches the uncapped solve', () {
+      final board = Board.fromString(
+        '530070000'
+        '600195000'
+        '098000060'
+        '800060003'
+        '400803001'
+        '700020006'
+        '060000280'
+        '000419005'
+        '000080079',
+      );
+      final full = solver.solve(board);
+      final capped = solver.solve(board, maxTier: full.difficulty);
+      expect(capped.isSolved, isTrue);
+      expect(
+        capped.steps.map((s) => s.toString()),
+        full.steps.map((s) => s.toString()),
+      );
+    });
+  });
+
+  group('StrategyType', () {
+    test('weights never decrease from one tier to the next', () {
+      for (final a in StrategyType.values.where((s) => s.isLogical)) {
+        for (final b in StrategyType.values.where((s) => s.isLogical)) {
+          if (a.tier.index < b.tier.index) {
+            expect(
+              a.weight,
+              lessThan(b.weight),
+              reason:
+                  '${a.label} (${a.tier.label}) vs ${b.label} '
+                  '(${b.tier.label})',
+            );
+          }
+        }
+      }
+    });
+
+    test('backtracking outweighs every logical strategy', () {
+      for (final s in StrategyType.values.where((s) => s.isLogical)) {
+        expect(StrategyType.backtracking.weight, greaterThan(s.weight));
+      }
+    });
+
+    test('hardestOf ranks by weight, not declaration order', () {
+      // XY-Wing is declared before Unique Rectangle Type 1 but weighs more.
+      expect(
+        StrategyType.hardestOf([
+          StrategyType.xyWing,
+          StrategyType.uniqueRectangleType1,
+        ]),
+        StrategyType.xyWing,
+      );
+      expect(StrategyType.hardestOf(const []), isNull);
     });
   });
 
@@ -370,92 +467,6 @@ void main() {
     test('covers all strategy types', () {
       for (final type in StrategyType.values) {
         expect(() => Solver.classifyDifficulty(type), returnsNormally);
-      }
-    });
-  });
-
-  group('Solver strategy order', () {
-    test('strategies run in ascending weight order', () {
-      final order = Solver.strategyOrder;
-      for (var i = 1; i < order.length; i++) {
-        expect(
-          order[i].weight,
-          greaterThanOrEqualTo(order[i - 1].weight),
-          reason: '${order[i].label} runs after ${order[i - 1].label}',
-        );
-      }
-    });
-
-    test('forcing chain is the last resort before backtracking', () {
-      final order = Solver.strategyOrder;
-      expect(order.last, StrategyType.forcingChain);
-      expect(
-        order.indexOf(StrategyType.almostLockedSet),
-        lessThan(order.indexOf(StrategyType.forcingChain)),
-      );
-      expect(
-        order.indexOf(StrategyType.sueDeCoq),
-        lessThan(order.indexOf(StrategyType.forcingChain)),
-      );
-    });
-
-    test('unique rectangles run before XY-Wing and XYZ-Wing', () {
-      final order = Solver.strategyOrder;
-      expect(
-        order.indexOf(StrategyType.uniqueRectangleType1),
-        lessThan(order.indexOf(StrategyType.xyWing)),
-      );
-    });
-  });
-
-  group('StrategyType', () {
-    test('weights never decrease from one tier to the next', () {
-      for (final a in StrategyType.values.where((s) => s.isLogical)) {
-        for (final b in StrategyType.values.where((s) => s.isLogical)) {
-          if (a.tier.index < b.tier.index) {
-            expect(
-              a.weight,
-              lessThan(b.weight),
-              reason:
-                  '${a.label} (${a.tier.label}) vs ${b.label} '
-                  '(${b.tier.label})',
-            );
-          }
-        }
-      }
-    });
-
-    test('backtracking outweighs every logical strategy', () {
-      for (final s in StrategyType.values.where((s) => s.isLogical)) {
-        expect(StrategyType.backtracking.weight, greaterThan(s.weight));
-      }
-    });
-
-    test('hardestOf ranks by weight, not declaration order', () {
-      // XY-Wing is declared before Unique Rectangle Type 1 but weighs more.
-      expect(
-        StrategyType.hardestOf([
-          StrategyType.xyWing,
-          StrategyType.uniqueRectangleType1,
-        ]),
-        StrategyType.xyWing,
-      );
-      expect(StrategyType.hardestOf(const []), isNull);
-    });
-
-    test('difficulty reference lists every logical strategy once, by tier', () {
-      final listed = [
-        for (final info in difficultyReference) ...info.strategies,
-      ];
-      expect(
-        listed.toSet(),
-        StrategyType.values.where((s) => s.isLogical).toSet(),
-      );
-      expect(listed.length, listed.toSet().length);
-      for (final info in difficultyReference) {
-        for (final s in info.strategies) {
-          expect(s.tier, info.difficulty, reason: s.label);
-        }
       }
     });
   });

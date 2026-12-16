@@ -12,7 +12,7 @@ import 'strategies/strategies.dart';
 ///
 /// The solver iterates through strategies from easiest to hardest, applying
 /// the simplest applicable strategy at each step. It returns the full solve
-/// path and classifies the puzzle's difficulty from a human perspective.
+/// path and grades the puzzle by the tier of the hardest strategy it needed.
 class Solver {
   /// Strategies in ascending [StrategyType.weight] order, so the solver
   /// always takes the easiest step a human could find.
@@ -20,7 +20,8 @@ class Solver {
   /// Each entry's `type` is the lightest strategy the object can report
   /// (e.g. [UniqueRectangle] reports types 1-4 and sits at type 1's weight).
   /// Because weights never decrease across tiers, every strategy of a tier
-  /// runs before any strategy of a harder tier.
+  /// runs before any strategy of a harder tier - [solve]'s `maxTier` relies
+  /// on that.
   ///
   /// Forcing Chain is trial-like ("assume each candidate, see what follows"),
   /// so it is the heaviest strategy and runs last, after ALS and Sue de Coq.
@@ -68,7 +69,17 @@ class Solver {
   /// The board is cloned internally - the original is not modified.
   /// If [useBacktracking] is true (default), backtracking is used as a
   /// last resort when no logical strategy applies.
-  SolveResult solve(Board board, {bool useBacktracking = true}) {
+  ///
+  /// If [maxTier] is given, only strategies up to that tier are tried; a
+  /// puzzle that needs anything harder comes back unsolved (unless
+  /// backtracking finishes it). Strategies run in the same order either
+  /// way, so when a capped solve succeeds its steps are identical to an
+  /// uncapped one - it just gives up sooner on puzzles that are too hard.
+  SolveResult solve(
+    Board board, {
+    bool useBacktracking = true,
+    Difficulty? maxTier,
+  }) {
     final work = board.clone();
 
     // An invalid starting board can never be solved.
@@ -80,20 +91,12 @@ class Solver {
       );
     }
 
-    // Count givens before solving.
-    var givenCount = 0;
-    for (var r = 0; r < 9; r++) {
-      for (var c = 0; c < 9; c++) {
-        if (work.getCell(r, c).isFilled) givenCount++;
-      }
-    }
-
     computeCandidates(work);
 
     final steps = <SolveStep>[];
 
     while (!work.isSolved) {
-      final step = _findNextStep(work);
+      final step = _findNextStep(work, maxTier: maxTier);
 
       if (step != null) {
         steps.add(step);
@@ -115,11 +118,9 @@ class Solver {
       break;
     }
 
-    final difficulty = classifyPuzzle(steps: steps, givenCount: givenCount);
-
     return SolveResult(
       steps: steps,
-      difficulty: difficulty,
+      difficulty: classifyPuzzle(steps: steps),
       isSolved: work.isSolved,
     );
   }
@@ -134,8 +135,9 @@ class Solver {
   SolveStep? nextStep(Board board) => _findNextStep(board);
 
   /// Tries each strategy in order and returns the first applicable step.
-  SolveStep? _findNextStep(Board board) {
+  SolveStep? _findNextStep(Board board, {Difficulty? maxTier}) {
     for (final entry in _strategies) {
+      if (maxTier != null && entry.type.tier.index > maxTier.index) break;
       final step = entry.strategy.apply(board);
       if (step != null) return step;
     }
@@ -161,70 +163,30 @@ class Solver {
   }
 
   // ---------------------------------------------------------------------------
-  // Human-calibrated difficulty classification
+  // Difficulty classification
   // ---------------------------------------------------------------------------
 
-  /// Classifies a puzzle's difficulty from a human perspective.
+  /// Grades a solve path: the puzzle's level is the [StrategyType.tier] of
+  /// the hardest strategy it needed, exactly as the in-app Difficulty
+  /// Reference describes each level.
   ///
-  /// Takes into account:
-  /// - **Hardest strategy required** (primary factor)
-  /// - **Number of givens** (fewer = harder to scan)
-  /// - **Total solve steps** (more steps = more mental work)
-  /// - **Frequency of advanced strategies** (using X-Wing once vs five times)
-  static Difficulty classifyPuzzle({
-    required List<SolveStep> steps,
-    required int givenCount,
-  }) {
-    if (steps.isEmpty) return Difficulty.beginner;
-
-    // 1. Find the hardest strategy weight.
-    var maxWeight = 0;
+  /// Givens and step count deliberately don't move a puzzle between levels -
+  /// a 24-given puzzle that only needs singles is still Beginner logic, just
+  /// more of it. They only rank puzzles within a level (see the analysis
+  /// score). Beginner and Easy are told apart by strategy alone: the
+  /// reference defines Beginner as singles only and Easy as the level that
+  /// introduces intersections and pairs.
+  ///
+  /// Mistake-correction steps ([StrategyType.wrongValue]) never raise the
+  /// level; a backtracking step grades as Master.
+  static Difficulty classifyPuzzle({required List<SolveStep> steps}) {
+    var level = Difficulty.beginner;
     for (final step in steps) {
-      final w = step.strategy.weight;
-      if (w > maxWeight) maxWeight = w;
+      if (step.strategy.tier.index > level.index) level = step.strategy.tier;
     }
-
-    // 2. Compute a weighted score from all steps.
-    //    Sum of weights for non-single strategies (they add cognitive load).
-    var advancedScore = 0;
-    for (final step in steps) {
-      final w = step.strategy.weight;
-      if (w > 2) advancedScore += w;
-    }
-
-    // 3. Adjust for given count - fewer givens means harder scanning.
-    //    Baseline: 36 givens is "neutral". Each given below adds difficulty.
-    final givenPenalty = (36 - givenCount).clamp(0, 20);
-
-    // 4. Step count penalty - more steps = more work.
-    final stepPenalty = (steps.length - 30).clamp(0, 20);
-
-    // 5. Combine into a final score.
-    //    maxWeight is the dominant factor; others are modifiers.
-    final score =
-        maxWeight * 3 + advancedScore ~/ 4 + givenPenalty + stepPenalty;
-
-    // 6. Map score to difficulty.
-    if (score <= 12) return Difficulty.beginner;
-    if (score <= 30) return Difficulty.easy;
-    if (score <= 55) return Difficulty.medium;
-    if (score <= 85) return Difficulty.hard;
-    if (score <= 130) return Difficulty.expert;
-    return Difficulty.master;
+    return level;
   }
 
-  /// Maps a single strategy type to a difficulty level.
-  ///
-  /// This is a simplified classification - [classifyPuzzle] gives a more
-  /// accurate human-calibrated result by considering the full solve context.
-  static Difficulty classifyDifficulty(StrategyType strategy) {
-    final weight = strategy.weight;
-    // Use thresholds that align with the weight ranges.
-    if (weight <= 2) return Difficulty.beginner;
-    if (weight <= 6) return Difficulty.easy;
-    if (weight <= 20) return Difficulty.medium;
-    if (weight <= 30) return Difficulty.hard;
-    if (weight <= 50) return Difficulty.expert;
-    return Difficulty.master;
-  }
+  /// The difficulty tier of a single strategy - see [StrategyType.tier].
+  static Difficulty classifyDifficulty(StrategyType strategy) => strategy.tier;
 }

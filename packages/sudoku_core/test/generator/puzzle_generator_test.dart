@@ -142,6 +142,75 @@ void main() {
       expect(_countGivens(easy!), lessThanOrEqualTo(40));
     });
   });
+
+  group('PuzzleGenerator grading', () {
+    // A small sample per level: the level must be exactly the tier of the
+    // hardest strategy the puzzle needs, as the Difficulty Reference says.
+    for (final level in Difficulty.values) {
+      test('${level.label} puzzles need exactly ${level.label}-tier logic', () {
+        for (final seed in [1, 2]) {
+          final puzzle = PuzzleGenerator(random: Random(seed)).generate(level);
+          expect(puzzle, isNotNull, reason: 'seed $seed');
+          expect(puzzle!.difficulty, level);
+
+          // Re-solve from scratch rather than trusting the cached result.
+          final result = Solver().solve(
+            puzzle.initialBoard,
+            useBacktracking: false,
+          );
+          expect(result.isSolved, isTrue, reason: 'solvable by logic alone');
+          expect(result.difficulty, level, reason: 'seed $seed');
+          expect(result.hardestStrategy?.tier ?? Difficulty.beginner, level);
+          expect(
+            result.steps.map((s) => s.strategy),
+            isNot(contains(StrategyType.backtracking)),
+          );
+
+          // The cached solve path is the same one, and it reaches the
+          // stored solution.
+          expect(puzzle.solveResult!.difficulty, level);
+          final replay = puzzle.initialBoard.clone();
+          computeCandidates(replay);
+          for (final step in puzzle.solveResult!.steps) {
+            Solver().applyStep(replay, step);
+          }
+          expect(replay.toFlatString(), puzzle.solution.toFlatString());
+
+          final unique = puzzle.initialBoard.clone();
+          computeCandidates(unique);
+          expect(Backtracking.countSolutions(unique, limit: 2), 1);
+        }
+      });
+    }
+  });
+
+  group('PuzzleGenerator bounds', () {
+    test('generate gives up after maxAttempts instead of looping', () {
+      // One attempt is rarely enough for Master; either outcome is fine,
+      // but it must return promptly.
+      final generator = PuzzleGenerator(random: Random(7), maxAttempts: 1);
+      final puzzle = generator.generate(Difficulty.master);
+      if (puzzle != null) expect(puzzle.difficulty, Difficulty.master);
+    });
+
+    test('generateBatch stops instead of looping forever', () {
+      final generator = PuzzleGenerator(random: Random(7), maxAttempts: 1);
+      final puzzles = generator.generateBatch(5, Difficulty.medium);
+      expect(puzzles.length, lessThanOrEqualTo(5));
+      for (final p in puzzles) {
+        expect(p.difficulty, Difficulty.medium);
+      }
+    });
+
+    test('the default budget reliably reaches the rarest level', () {
+      // Medium is the least frequent hardest tier among random puzzles.
+      for (var seed = 100; seed < 106; seed++) {
+        final puzzle = PuzzleGenerator(random: Random(seed))
+            .generate(Difficulty.medium);
+        expect(puzzle, isNotNull, reason: 'seed $seed');
+      }
+    });
+  });
 }
 
 int _countGivens(Puzzle puzzle) {
