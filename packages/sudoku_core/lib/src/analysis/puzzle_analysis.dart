@@ -44,15 +44,33 @@ class StrategyCount {
   const StrategyCount(this.strategy, this.count);
 }
 
+/// The score range of each level, inclusive. A puzzle's score always lands
+/// in its level's band: the level (from the hardest strategy's tier) sets the
+/// floor, and the workload moves it up inside the band.
+const Map<Difficulty, ({int min, int max})> difficultyScoreBands = {
+  Difficulty.beginner: (min: 0, max: 12),
+  Difficulty.easy: (min: 13, max: 30),
+  Difficulty.medium: (min: 31, max: 55),
+  Difficulty.hard: (min: 56, max: 85),
+  Difficulty.expert: (min: 86, max: 130),
+  Difficulty.master: (min: 131, max: 200),
+};
+
 /// Breakdown of difficulty score components.
+///
+/// The level is decided by the hardest strategy's tier alone; the score
+/// ranks puzzles within a level:
+/// `totalScore = hardestContribution + min(advancedContribution +
+/// givenPenalty + stepPenalty, band width)`.
 class DifficultyScoreBreakdown {
-  /// Raw weight of the hardest strategy used.
+  /// Weight of the hardest strategy used (see [StrategyType.weight]).
   final int hardestWeight;
 
-  /// hardestWeight * 3.
+  /// The floor of the puzzle's level in [difficultyScoreBands], set by the
+  /// tier of the hardest strategy used.
   final int hardestContribution;
 
-  /// Sum of weights for strategies with weight > 2.
+  /// Sum of weights of every non-single step.
   final int advancedTotal;
 
   /// advancedTotal ~/ 4.
@@ -70,7 +88,8 @@ class DifficultyScoreBreakdown {
   /// max(0, stepCount - 30), clamped to 20.
   final int stepPenalty;
 
-  /// Final computed score.
+  /// Final score: the level floor plus the workload, capped at the top of
+  /// the level's band so the score never contradicts the level.
   final int totalScore;
 
   const DifficultyScoreBreakdown({

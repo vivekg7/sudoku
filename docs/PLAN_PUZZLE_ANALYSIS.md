@@ -49,12 +49,13 @@ Total steps             40
 Shows how the puzzle's difficulty score was computed — making the scoring system transparent.
 
 - **Difficulty badge** — e.g., "Hard" with the tier color.
-- **Score** — The numeric score (e.g., 78) with the tier thresholds shown on a segmented bar so the player can see where this puzzle falls within its tier and how close it is to the next.
+- **Score** — The numeric score (e.g., 78) with the tier thresholds shown on a segmented bar so the player can see where this puzzle falls within its tier. The level itself is the tier of the hardest strategy needed (`Solver.classifyPuzzle`); the score only ranks puzzles within that level, so it always lands inside the level's band (`difficultyScoreBands`: 0–12, 13–30, 31–55, 56–85, 86–130, 131–200).
 - **Score components** — Breakdown of what contributed:
-  - Hardest strategy weight (× 3)
+  - Level floor (the bottom of the level's band)
   - Advanced strategy total (÷ 4)
-  - Given penalty (36 - givenCount, if positive)
-  - Step penalty (steps - 30, if positive)
+  - Given penalty (36 - givenCount, if positive, max 20)
+  - Step penalty (steps - 30, if positive, max 20)
+  - The total is capped at the top of the level's band, so the score never contradicts the level.
 - **Given count** — e.g., "28 givens (53 to solve)"
 
 ### 3. Step-by-Step Solution
@@ -122,15 +123,15 @@ class PuzzleAnalysis {
 
 /// Breakdown of difficulty score components.
 class DifficultyScoreBreakdown {
-  final int hardestWeight;              // Raw weight of hardest strategy
-  final int hardestContribution;        // hardestWeight × 3
-  final int advancedTotal;              // Sum of weights > 2
+  final int hardestWeight;              // StrategyType.weight of hardest strategy
+  final int hardestContribution;        // Floor of the level's score band
+  final int advancedTotal;              // Sum of weights of non-single steps
   final int advancedContribution;       // advancedTotal ÷ 4
   final int givenCount;
   final int givenPenalty;               // max(0, 36 - givenCount)
   final int stepCount;
   final int stepPenalty;                // max(0, stepCount - 30)
-  final int totalScore;
+  final int totalScore;                 // Floor + workload, capped at the band top
 }
 
 /// A cell that required an advanced technique.
@@ -265,7 +266,7 @@ Almost everything needed already exists:
 | Strategy counts                 | Trivial | Aggregate from `steps.map((s) => s.strategy)`                   |
 | Board rendering with highlights | Yes     | `WalkthroughBoardWidget` — used as-is for per-step boards       |
 | Tappable strategy links         | Yes     | Same pattern as `HintPanel` layer-2 links                       |
-| Difficulty weights & thresholds | Yes     | `Solver.classifyPuzzle` scoring — extract components            |
+| Difficulty weights & thresholds | Yes     | `StrategyType.weight` / `.tier`, `difficultyScoreBands`         |
 | Hint usage tracking             | Yes     | `GameState.hintStrategyCounts` + `totalHints`                   |
 
 **New work** is primarily:

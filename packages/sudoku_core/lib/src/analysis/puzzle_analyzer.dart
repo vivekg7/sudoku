@@ -1,6 +1,8 @@
 import '../models/board.dart';
+import '../models/difficulty.dart';
 import '../models/puzzle.dart';
 import '../solver/solve_step.dart';
+import '../solver/solver_engine.dart';
 import '../solver/strategy_type.dart';
 import 'puzzle_analysis.dart';
 
@@ -49,7 +51,11 @@ class PuzzleAnalyzer {
     final givenCount = _countGivens(puzzle.initialBoard);
 
     // Difficulty score breakdown.
-    final scoreBreakdown = _buildScoreBreakdown(steps, givenCount);
+    final scoreBreakdown = _buildScoreBreakdown(
+      steps,
+      givenCount,
+      solveResult.difficulty,
+    );
 
     // Solve order: 81 entries, 0 = given, 1..N = order solved.
     final solveOrder = _buildSolveOrder(puzzle.initialBoard, steps);
@@ -92,28 +98,33 @@ class PuzzleAnalyzer {
     return count;
   }
 
+  /// The level comes from the hardest strategy's tier (see
+  /// [Solver.classifyPuzzle]); the score places the puzzle inside that
+  /// level's band of [difficultyScoreBands] by how much work it is - how
+  /// many advanced steps, how few givens, how long the solve.
   static DifficultyScoreBreakdown _buildScoreBreakdown(
     List<SolveStep> steps,
     int givenCount,
+    Difficulty level,
   ) {
     var maxWeight = 0;
     var advancedTotal = 0;
     for (final step in steps) {
       final w = step.strategy.weight;
       if (w > maxWeight) maxWeight = w;
-      if (w > 2) advancedTotal += w;
+      if (step.strategy.tier != Difficulty.beginner) advancedTotal += w;
     }
 
-    final hardestContribution = maxWeight * 3;
+    final band = difficultyScoreBands[level]!;
     final advancedContribution = advancedTotal ~/ 4;
     final givenPenalty = (36 - givenCount).clamp(0, 20);
     final stepPenalty = (steps.length - 30).clamp(0, 20);
-    final totalScore =
-        hardestContribution + advancedContribution + givenPenalty + stepPenalty;
+    final workload = advancedContribution + givenPenalty + stepPenalty;
+    final totalScore = band.min + workload.clamp(0, band.max - band.min);
 
     return DifficultyScoreBreakdown(
       hardestWeight: maxWeight,
-      hardestContribution: hardestContribution,
+      hardestContribution: band.min,
       advancedTotal: advancedTotal,
       advancedContribution: advancedContribution,
       givenCount: givenCount,
