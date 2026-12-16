@@ -65,6 +65,21 @@ void main() {
       expect(history.redo(), isNull);
     });
 
+    test('copy is independent of the original', () {
+      history.push(makeMove(0, 0, 5));
+      history.push(makeMove(0, 1, 6));
+      history.undo();
+      final copy = history.copy();
+
+      expect(copy.undoCount, 1);
+      expect(copy.redoCount, 1);
+
+      copy.push(makeMove(1, 1, 7));
+      expect(copy.redoCount, 0);
+      expect(history.redoCount, 1);
+      expect(history.undoCount, 1);
+    });
+
     test('clear empties both stacks', () {
       history.push(makeMove(0, 0, 1));
       history.push(makeMove(0, 1, 2));

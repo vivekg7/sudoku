@@ -47,6 +47,34 @@ class Puzzle {
   }) : history = history ?? MoveHistory(),
        createdAt = createdAt ?? DateTime.now();
 
+  /// A deep copy that shares no mutable state with this puzzle.
+  ///
+  /// Saved games keep a snapshot rather than the live object a game screen
+  /// is mutating, so in-memory saves only change when they are saved.
+  Puzzle copy() => Puzzle(
+    initialBoard: initialBoard.clone(),
+    solution: solution.clone(),
+    board: board.clone(),
+    difficulty: difficulty,
+    solveResult: solveResult,
+    quoteId: quoteId,
+    completionType: completionType,
+    history: history.copy(),
+    createdAt: createdAt,
+  );
+
+  /// A fresh, unplayed copy of this puzzle: the initial board with no
+  /// progress, history or completion. Used to replay a bookmarked puzzle.
+  Puzzle restarted() => Puzzle(
+    initialBoard: initialBoard.clone(),
+    solution: solution.clone(),
+    board: initialBoard.clone(),
+    difficulty: difficulty,
+    solveResult: solveResult,
+    quoteId: quoteId,
+    createdAt: createdAt,
+  );
+
   /// Whether the player has correctly solved the puzzle.
   bool get isSolved => board.isSolved;
 

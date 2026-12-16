@@ -34,6 +34,34 @@ void main() {
       expect(solved.isSolved, true);
     });
 
+    test('copy shares no mutable state', () {
+      puzzle.board.getCell(0, 2).setValue(4);
+      puzzle.history.push(
+        Move(row: 0, col: 2, type: MoveType.setValue, newValue: 4),
+      );
+      final copy = puzzle.copy();
+
+      copy.board.getCell(0, 3).setValue(6);
+      copy.history.undo();
+
+      expect(copy.board.getCell(0, 2).value, 4);
+      expect(puzzle.board.getCell(0, 3).value, 0);
+      expect(puzzle.history.canUndo, isTrue);
+      expect(copy.difficulty, puzzle.difficulty);
+      expect(copy.createdAt, puzzle.createdAt);
+    });
+
+    test('restarted returns to the initial board', () {
+      puzzle.board.getCell(0, 2).setValue(4);
+      puzzle.completionType = CompletionType.analyzed;
+      final fresh = puzzle.restarted();
+
+      expect(fresh.board.toFlatString(), _puzzleFlat);
+      expect(fresh.board.getCell(0, 0).isGiven, isTrue);
+      expect(fresh.completionType, isNull);
+      expect(fresh.history.canUndo, isFalse);
+    });
+
     test('emptyCellCount counts unfilled cells', () {
       expect(puzzle.emptyCellCount, greaterThan(0));
     });

@@ -38,6 +38,13 @@ class MoveHistory {
     return moves;
   }
 
+  /// An independent copy with the same undo and redo steps.
+  ///
+  /// Moves are immutable, so only the stacks need copying.
+  MoveHistory copy() => MoveHistory()
+    .._undoStack.addAll(_undoStack)
+    .._redoStack.addAll(_redoStack);
+
   bool get canUndo => _undoStack.isNotEmpty;
   bool get canRedo => _redoStack.isNotEmpty;
 
