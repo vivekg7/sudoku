@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
 import '../screens/strategy_walkthrough_screen.dart';

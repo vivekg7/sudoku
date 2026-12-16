@@ -22,11 +22,10 @@ class Cell {
   Cell({
     required this.row,
     required this.col,
-    int value = 0,
+    this._value = 0,
     this.isGiven = false,
     CandidateSet? candidates,
-  })  : _value = value,
-        _candidates = candidates?.copy() ?? CandidateSet();
+  }) : _candidates = candidates?.copy() ?? CandidateSet();
 
   /// Sets the cell value. Clears candidates when a value is set.
   /// Throws if the cell is a given.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The app logo: a rounded square with a 3x3 grid hash and "9" in the center.
 /// Automatically adapts to the current theme's primary color.

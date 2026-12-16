@@ -4,19 +4,19 @@ publish_to: "none"
 version: 1.6.0+8
 
 environment:
-  sdk: ^3.11.1
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
   barcode: ^2.2.9
-  cupertino_icons: ^1.0.9
-  path_provider: ^2.1.5
-  file_picker: ^10.3.10
-  pdf: ^3.12.0
-  printing: ^5.14.3
-  mobile_scanner: ^7.2.0
-  share_plus: ^12.0.2
+  path_provider: ^2.1.6
+  file_picker: ^13.6.3
+  material_ui: ^1.14.0
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  mobile_scanner: ^7.5.1
+  share_plus: ^13.3.1
   sudoku_core:
     path: ../../packages/sudoku_core
 
@@ -25,7 +25,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
-  flutter_native_splash: ^2.4.7
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true

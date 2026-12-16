@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:printing/printing.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
@@ -282,12 +282,14 @@ class _PdfPreviewScreen extends StatelessWidget {
 
   Future<void> _savePdf(BuildContext context) async {
     try {
-      final result = await FilePicker.platform.saveFile(
+      final result = await FilePicker.saveFile(
         dialogTitle: 'Save Sudoku PDF',
         fileName: fileName,
-        type: FileType.custom,
-        allowedExtensions: ['pdf'],
         bytes: pdfBytes,
+        mimeType: 'application/pdf',
+        darwinOptions: const DarwinOptions(saveExtensions: ['pdf']),
+        windowsOptions: const WindowsOptions(saveExtensions: ['pdf']),
+        linuxOptions: const LinuxOptions(saveExtensions: ['pdf']),
       );
       if (result != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/settings_service.dart';
 import '../widgets/app_logo.dart';
@@ -485,12 +484,14 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _exportData(BuildContext context) async {
     try {
       final jsonString = storage.exportData();
-      final result = await FilePicker.platform.saveFile(
+      final result = await FilePicker.saveFile(
         dialogTitle: 'Export Sudoku Data',
         fileName: 'sudoku_export.json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
         bytes: Uint8List.fromList(utf8.encode(jsonString)),
+        mimeType: 'application/json',
+        darwinOptions: const DarwinOptions(saveExtensions: ['json']),
+        windowsOptions: const WindowsOptions(saveExtensions: ['json']),
+        linuxOptions: const LinuxOptions(saveExtensions: ['json']),
       );
 
       if (result != null && context.mounted) {
@@ -509,17 +510,16 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _importData(BuildContext context) async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         dialogTitle: 'Import Sudoku Data',
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
+      if (file == null) return;
 
-      if (result == null || result.files.isEmpty) return;
-
-      final path = result.files.single.path;
-      if (path == null) return;
-      final jsonString = await File(path).readAsString();
+      // Read through the picker rather than File(path): on Android the pick
+      // can be a content:// document with no file path.
+      final jsonString = utf8.decode(await file.readAsBytes());
       await storage.importData(jsonString);
 
       if (context.mounted) {
