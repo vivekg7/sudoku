@@ -5,55 +5,128 @@ import '../services/settings_service.dart';
 import '../state/game_state.dart';
 import '../theme/app_theme.dart';
 
-class CellWidget extends StatelessWidget {
+/// Everything a [CellWidget] draws, as a value. [BoardWidget] compares these
+/// to rebuild only the cells that changed.
+@immutable
+class CellViewData {
   final int row;
   final int col;
+
+  /// 0 when empty.
+  final int value;
+  final bool isGiven;
+
+  /// The cell's pencil marks as a [CandidateSet] bitmask; 0 when filled.
+  final int candidateBits;
+  final bool isSelected;
+  final bool isRelated;
+  final bool sameValue;
+  final bool isConflict;
+  final bool isHintPlacement;
+  final bool isHintInvolved;
+
+  /// The board-wide highlighted digit, set only when it is one of this
+  /// cell's notes.
+  final int? highlightedDigit;
+
+  const CellViewData({
+    required this.row,
+    required this.col,
+    required this.value,
+    required this.isGiven,
+    required this.candidateBits,
+    required this.isSelected,
+    required this.isRelated,
+    required this.sameValue,
+    required this.isConflict,
+    required this.isHintPlacement,
+    required this.isHintInvolved,
+    required this.highlightedDigit,
+  });
+
+  bool get isFilled => value != 0;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CellViewData &&
+      other.row == row &&
+      other.col == col &&
+      other.value == value &&
+      other.isGiven == isGiven &&
+      other.candidateBits == candidateBits &&
+      other.isSelected == isSelected &&
+      other.isRelated == isRelated &&
+      other.sameValue == sameValue &&
+      other.isConflict == isConflict &&
+      other.isHintPlacement == isHintPlacement &&
+      other.isHintInvolved == isHintInvolved &&
+      other.highlightedDigit == highlightedDigit;
+
+  @override
+  int get hashCode => Object.hash(
+    row,
+    col,
+    value,
+    isGiven,
+    candidateBits,
+    isSelected,
+    isRelated,
+    sameValue,
+    isConflict,
+    isHintPlacement,
+    isHintInvolved,
+    highlightedDigit,
+  );
+
+  /// What a screen reader says for this cell, e.g. "Row 3, column 5, 7,
+  /// given" or "Row 1, column 2, empty, notes 1 4 9".
+  String get semanticLabel {
+    final parts = <String>['Row ${row + 1}, column ${col + 1}'];
+    if (isFilled) {
+      parts.add('$value');
+      if (isGiven) parts.add('given');
+    } else {
+      parts.add('empty');
+      final notes = CandidateSet(candidateBits);
+      if (notes.isNotEmpty) parts.add('notes ${notes.join(' ')}');
+    }
+    if (isConflict) parts.add('conflict');
+    if (isHintPlacement) {
+      parts.add('hint answer');
+    } else if (isHintInvolved) {
+      parts.add('part of hint');
+    }
+    return parts.join(', ');
+  }
+}
+
+class CellWidget extends StatelessWidget {
+  final CellViewData data;
   final GameState gameState;
   final BoardLayout boardLayout;
   final bool animationsEnabled;
 
   const CellWidget({
     super.key,
-    required this.row,
-    required this.col,
+    required this.data,
     required this.gameState,
     required this.boardLayout,
     this.animationsEnabled = false,
   });
 
+  int get row => data.row;
+  int get col => data.col;
+
   @override
   Widget build(BuildContext context) {
-    final cell = gameState.puzzle!.board.getCell(row, col);
-    final isSelected = gameState.isSelected(row, col);
-    final isRelated = gameState.isRelatedToSelected(row, col);
-    final sameValue = gameState.hasSameValueAsSelected(row, col);
-    final isConflict =
-        gameState.assistToggles.showConflicts &&
-        gameState.conflicts.contains((row, col));
-    final isHintPlacement = gameState.hintPlacementCells.contains((row, col));
-    final isHintInvolved = gameState.hintInvolvedCells.contains((row, col));
-
     final colorScheme = Theme.of(context).colorScheme;
     final sudokuColors = Theme.of(context).extension<SudokuColors>()!;
 
-    final bgColor = _backgroundColor(
-      colorScheme: colorScheme,
-      sudokuColors: sudokuColors,
-      isSelected: isSelected,
-      isRelated: isRelated,
-      sameValue: sameValue,
-      isConflict: isConflict,
-      isHintPlacement: isHintPlacement,
-      isHintInvolved: isHintInvolved,
-    );
+    final bgColor = _backgroundColor(colorScheme, sudokuColors);
 
-    final highlightedDigit = gameState.assistToggles.highlightSameDigit
-        ? _highlightedDigit()
-        : null;
-
-    final content = cell.isFilled
-        ? _buildValue(cell, isConflict, colorScheme)
-        : _buildCandidates(cell.candidates, colorScheme, highlightedDigit);
+    final content = data.isFilled
+        ? _buildValue(colorScheme)
+        : _buildCandidates(colorScheme);
 
     final bgDuration = animationsEnabled
         ? const Duration(milliseconds: 200)
@@ -74,16 +147,13 @@ class CellWidget extends StatelessWidget {
             curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
               color: bgColor,
-              border: _cellBorder(
-                colorScheme,
-                colorScheme.brightness == Brightness.dark,
-              ),
+              border: _cellBorder(sudokuColors),
             ),
             child: content,
           );
 
     // Conflict flash: brief scale pulse when cell enters conflict.
-    if (animationsEnabled && isConflict && !cell.isGiven) {
+    if (animationsEnabled && data.isConflict && !data.isGiven) {
       cellWidget = TweenAnimationBuilder<double>(
         tween: Tween(begin: 1.08, end: 1.0),
         duration: const Duration(milliseconds: 300),
@@ -93,10 +163,18 @@ class CellWidget extends StatelessWidget {
       );
     }
 
-    return GestureDetector(
-      onTap: () => gameState.selectCell(row, col),
-      onLongPress: () => _eraseCell(),
-      child: cellWidget,
+    final canErase = data.isFilled && !data.isGiven;
+    return Semantics(
+      container: true,
+      button: true,
+      selected: data.isSelected,
+      label: data.semanticLabel,
+      onLongPressHint: canErase ? 'erase' : null,
+      child: GestureDetector(
+        onTap: () => gameState.selectCell(row, col),
+        onLongPress: () => _eraseCell(),
+        child: ExcludeSemantics(child: cellWidget),
+      ),
     );
   }
 
@@ -104,34 +182,20 @@ class CellWidget extends StatelessWidget {
     gameState.clearCellAt(row, col);
   }
 
-  Color _backgroundColor({
-    required ColorScheme colorScheme,
-    required SudokuColors sudokuColors,
-    required bool isSelected,
-    required bool isRelated,
-    required bool sameValue,
-    required bool isConflict,
-    required bool isHintPlacement,
-    required bool isHintInvolved,
-  }) {
-    final isDark = colorScheme.brightness == Brightness.dark;
+  Color _backgroundColor(ColorScheme colorScheme, SudokuColors sudokuColors) {
+    if (data.isHintPlacement) return sudokuColors.hintPlacement;
+    if (data.isHintInvolved) return sudokuColors.hintInvolved;
+    if (data.isConflict && data.isSelected) {
+      return sudokuColors.conflictSelected;
+    }
+    if (data.isSelected) return colorScheme.primaryContainer;
+    if (data.isConflict) return sudokuColors.conflict;
 
-    if (isHintPlacement) return sudokuColors.hintPlacement;
-    if (isHintInvolved) return sudokuColors.hintInvolved;
-    if (isConflict && isSelected) return sudokuColors.conflictSelected;
-    if (isSelected) return colorScheme.primaryContainer;
-    if (isConflict) return sudokuColors.conflict;
-    final isAmoled = isDark && colorScheme.surface == const Color(0xFF000000);
-    final highlightAlpha = isAmoled
-        ? 0.5
-        : isDark
-        ? 0.3
-        : 0.4;
-
-    if (sameValue) {
+    final highlightAlpha = sudokuColors.highlightAlpha;
+    if (data.sameValue) {
       return colorScheme.primaryContainer.withValues(alpha: highlightAlpha);
     }
-    if (isRelated) {
+    if (data.isRelated) {
       return colorScheme.surfaceContainerHighest.withValues(
         alpha: highlightAlpha,
       );
@@ -139,13 +203,9 @@ class CellWidget extends StatelessWidget {
     return colorScheme.surface;
   }
 
-  Border _cellBorder(ColorScheme colorScheme, bool isDark) {
-    final thinColor = isDark
-        ? colorScheme.outlineVariant
-        : const Color(0xFFBDBDBD);
-    final thickColor = isDark ? colorScheme.outline : const Color(0xFF424242);
-    final thin = BorderSide(color: thinColor, width: 0.5);
-    final thick = BorderSide(color: thickColor, width: 1.5);
+  Border _cellBorder(SudokuColors sudokuColors) {
+    final thin = BorderSide(color: sudokuColors.gridThin, width: 0.5);
+    final thick = BorderSide(color: sudokuColors.gridThick, width: 1.5);
 
     return Border(
       top: row % 3 == 0 ? thick : thin,
@@ -155,10 +215,10 @@ class CellWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildValue(Cell cell, bool isConflict, ColorScheme colorScheme) {
-    final color = isConflict
+  Widget _buildValue(ColorScheme colorScheme) {
+    final color = data.isConflict
         ? colorScheme.error
-        : cell.isGiven
+        : data.isGiven
         ? colorScheme.onSurface
         : colorScheme.primary;
 
@@ -166,20 +226,20 @@ class CellWidget extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          '${cell.value}',
+          '${data.value}',
           style: TextStyle(
             fontSize: 32,
-            fontWeight: cell.isGiven ? FontWeight.w400 : FontWeight.w300,
+            fontWeight: data.isGiven ? FontWeight.w400 : FontWeight.w300,
             color: color,
           ),
         ),
       ),
     );
 
-    if (!animationsEnabled || cell.isGiven) return textWidget;
+    if (!animationsEnabled || data.isGiven) return textWidget;
 
     return TweenAnimationBuilder<double>(
-      key: ValueKey('${row}_${col}_${cell.value}'),
+      key: ValueKey('${row}_${col}_${data.value}'),
       tween: Tween(begin: 0.0, end: 1.0),
       duration: const Duration(milliseconds: 150),
       curve: Curves.easeOutCubic,
@@ -191,22 +251,8 @@ class CellWidget extends StatelessWidget {
     );
   }
 
-  /// Returns the digit that should be highlighted across the board,
-  /// or null if no digit is active.
-  int? _highlightedDigit() {
-    if (gameState.activeNumber != null) return gameState.activeNumber;
-    final sr = gameState.selectedRow;
-    final sc = gameState.selectedCol;
-    if (sr == null || sc == null) return null;
-    final v = gameState.puzzle!.board.getCell(sr, sc).value;
-    return v != 0 ? v : null;
-  }
-
-  Widget _buildCandidates(
-    CandidateSet candidates,
-    ColorScheme colorScheme,
-    int? highlightedDigit,
-  ) {
+  Widget _buildCandidates(ColorScheme colorScheme) {
+    final candidates = CandidateSet(data.candidateBits);
     if (candidates.isEmpty) return const SizedBox.shrink();
 
     return Padding(
@@ -224,7 +270,7 @@ class CellWidget extends StatelessWidget {
                           r * 3 + c + 1,
                           candidates,
                           colorScheme,
-                          highlightedDigit,
+                          data.highlightedDigit,
                         ),
                       ),
                     ),

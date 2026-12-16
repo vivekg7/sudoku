@@ -2,9 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/settings_service.dart';
 import '../state/game_state.dart';
+import '../theme/app_theme.dart';
 import 'cell_widget.dart';
 
-class BoardWidget extends StatelessWidget {
+/// The 9x9 playing board.
+///
+/// Every game state change rebuilds the board, but only cells whose
+/// [CellViewData] changed are rebuilt: unchanged cells keep the same widget
+/// instance, which Flutter skips. Board-wide lookups (conflicts, hint cells,
+/// the highlighted digit) are computed once per build instead of per cell.
+class BoardWidget extends StatefulWidget {
   final GameState gameState;
   final BoardLayout boardLayout;
   final bool animationsEnabled;
@@ -17,83 +24,136 @@ class BoardWidget extends StatelessWidget {
   });
 
   @override
+  State<BoardWidget> createState() => _BoardWidgetState();
+}
+
+class _BoardWidgetState extends State<BoardWidget> {
+  final List<CellViewData?> _data = List.filled(81, null);
+  final List<Widget?> _cells = List.filled(81, null);
+
+  @override
+  void didUpdateWidget(BoardWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.gameState != widget.gameState ||
+        oldWidget.boardLayout != widget.boardLayout ||
+        oldWidget.animationsEnabled != widget.animationsEnabled) {
+      _data.fillRange(0, 81, null);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.0,
-      child: boardLayout == BoardLayout.circular
-          ? _circularBoard(context)
-          : _classicBoard(),
-    );
-  }
-
-  Widget _classicBoard() {
-    return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 9,
-      ),
-      itemCount: 81,
-      itemBuilder: (context, index) {
-        final row = index ~/ 9;
-        final col = index % 9;
-        return CellWidget(
-          row: row,
-          col: col,
-          gameState: gameState,
-          boardLayout: boardLayout,
-          animationsEnabled: animationsEnabled,
-        );
-      },
-    );
-  }
-
-  Widget _circularBoard(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final thickColor = isDark ? colorScheme.outline : const Color(0xFF424242);
-    final thinColor = isDark
-        ? colorScheme.outlineVariant
-        : const Color(0xFFBDBDBD);
-
-    return Stack(
+    _updateCells();
+    // Stretch so every cell fills its square, even an empty one.
+    final board = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 9,
-          ),
-          itemCount: 81,
-          itemBuilder: (context, index) {
-            final row = index ~/ 9;
-            final col = index % 9;
-            return CellWidget(
-              row: row,
-              col: col,
-              gameState: gameState,
-              boardLayout: boardLayout,
-              animationsEnabled: animationsEnabled,
-            );
-          },
-        ),
-        IgnorePointer(
-          child: CustomPaint(
-            size: Size.infinite,
-            painter: _GridLinesPainter(
-              thickColor: thickColor,
-              thinColor: thinColor,
+        for (var r = 0; r < 9; r++)
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var c = 0; c < 9; c++) Expanded(child: _cells[r * 9 + c]!),
+              ],
             ),
           ),
-        ),
       ],
     );
+
+    return Semantics(
+      label: 'Sudoku board',
+      explicitChildNodes: true,
+      child: AspectRatio(
+        aspectRatio: 1.0,
+        child: widget.boardLayout == BoardLayout.circular
+            ? Stack(
+                fit: StackFit.expand,
+                children: [
+                  board,
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _GridLinesPainter(
+                          colors: Theme.of(context).extension<SudokuColors>()!,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : board,
+      ),
+    );
+  }
+
+  /// Rebuilds the view data for all 81 cells and replaces the widgets of
+  /// the cells whose data changed.
+  void _updateCells() {
+    final gs = widget.gameState;
+    final puzzle = gs.puzzle!;
+    final toggles = gs.assistToggles;
+    final conflicts = toggles.showConflicts
+        ? gs.conflicts
+        : const <(int, int)>{};
+    final placements = gs.hintPlacementCells;
+    final involved = gs.hintInvolvedCells;
+    final highlightedDigit = toggles.highlightSameDigit
+        ? _highlightedDigit(gs)
+        : null;
+
+    for (var r = 0; r < 9; r++) {
+      for (var c = 0; c < 9; c++) {
+        final cell = puzzle.board.getCell(r, c);
+        final candidates = cell.isFilled ? 0 : cell.candidates.bits;
+        final data = CellViewData(
+          row: r,
+          col: c,
+          value: cell.value,
+          isGiven: cell.isGiven,
+          candidateBits: candidates,
+          isSelected: gs.isSelected(r, c),
+          isRelated: gs.isRelatedToSelected(r, c),
+          sameValue: gs.hasSameValueAsSelected(r, c),
+          isConflict: conflicts.contains((r, c)),
+          isHintPlacement: placements.contains((r, c)),
+          isHintInvolved: involved.contains((r, c)),
+          // Only matters when it is one of this cell's notes.
+          highlightedDigit:
+              highlightedDigit != null &&
+                  (candidates & (1 << highlightedDigit)) != 0
+              ? highlightedDigit
+              : null,
+        );
+        final i = r * 9 + c;
+        if (data == _data[i]) continue;
+        _data[i] = data;
+        _cells[i] = CellWidget(
+          key: ValueKey(i),
+          data: data,
+          gameState: gs,
+          boardLayout: widget.boardLayout,
+          animationsEnabled: widget.animationsEnabled,
+        );
+      }
+    }
+  }
+
+  /// The digit highlighted across the board: the active number-first digit,
+  /// or the value of the selected cell.
+  static int? _highlightedDigit(GameState gs) {
+    if (gs.activeNumber != null) return gs.activeNumber;
+    final sr = gs.selectedRow;
+    final sc = gs.selectedCol;
+    if (sr == null || sc == null) return null;
+    final v = gs.puzzle!.board.getCell(sr, sc).value;
+    return v != 0 ? v : null;
   }
 }
 
 class _GridLinesPainter extends CustomPainter {
-  final Color thickColor;
-  final Color thinColor;
+  final SudokuColors colors;
 
-  _GridLinesPainter({required this.thickColor, required this.thinColor});
+  _GridLinesPainter({required this.colors});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -102,7 +162,7 @@ class _GridLinesPainter extends CustomPainter {
 
     // --- Thin tick marks between adjacent cells (not at box boundaries) ---
     final thinPaint = Paint()
-      ..color = thinColor
+      ..color = colors.gridThin
       ..strokeWidth = 0.5;
 
     // Horizontal marks between vertically adjacent cells (at row boundaries).
@@ -137,7 +197,7 @@ class _GridLinesPainter extends CustomPainter {
 
     // --- Thick box divider lines (internal only, no outer border) ---
     final thickPaint = Paint()
-      ..color = thickColor
+      ..color = colors.gridThick
       ..strokeWidth = 1.5;
 
     for (final col in [3, 6]) {
@@ -153,6 +213,6 @@ class _GridLinesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridLinesPainter oldDelegate) =>
-      thickColor != oldDelegate.thickColor ||
-      thinColor != oldDelegate.thinColor;
+      colors.gridThick != oldDelegate.colors.gridThick ||
+      colors.gridThin != oldDelegate.colors.gridThin;
 }
