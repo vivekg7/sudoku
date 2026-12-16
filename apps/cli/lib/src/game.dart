@@ -628,7 +628,7 @@ class Game {
     print('');
     print('Score breakdown:');
     print(
-      '  Hardest strategy weight: ${sb.hardestWeight} x3 = ${sb.hardestContribution}',
+      '  Level floor (${analysis.difficulty.label}): ${sb.hardestContribution}',
     );
     print(
       '  Advanced techniques: ${sb.advancedTotal} /4 = ${sb.advancedContribution}',

@@ -535,8 +535,8 @@ class _DifficultyBreakdownSection extends StatelessWidget {
           const SizedBox(height: 16),
           // Components
           _componentRow(
-            'Hardest strategy',
-            '${breakdown.hardestWeight} x 3',
+            'Level floor',
+            difficulty.label,
             breakdown.hardestContribution,
             colorScheme,
           ),

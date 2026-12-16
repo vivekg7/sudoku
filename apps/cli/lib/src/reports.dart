@@ -22,7 +22,7 @@ List<String> analysisLines(PuzzleAnalysis analysis) {
     ],
     '',
     'Score breakdown:',
-    '  Hardest strategy weight: ${sb.hardestWeight} x3 = '
+    '  Level floor (${analysis.difficulty.label}): '
         '${sb.hardestContribution}',
     '  Advanced techniques: ${sb.advancedTotal} /4 = '
         '${sb.advancedContribution}',
