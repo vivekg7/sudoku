@@ -36,11 +36,12 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
   Widget _configView() {
     final colorScheme = Theme.of(context).colorScheme;
 
+    // Scrolls when the options don't fit, e.g. a phone in landscape.
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               'Generate Puzzles',
