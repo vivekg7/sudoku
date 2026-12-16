@@ -11,17 +11,24 @@ class AppLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: colorScheme.primary,
-        borderRadius: BorderRadius.circular(size * 0.18),
-      ),
-      child: CustomPaint(
-        painter: _LogoPainter(
-          lineColor: colorScheme.onPrimary,
-          textColor: colorScheme.onPrimary,
+    // The home screen has no title text; the logo names the app for
+    // screen readers.
+    return Semantics(
+      label: 'Sudoku',
+      header: true,
+      image: true,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: colorScheme.primary,
+          borderRadius: BorderRadius.circular(size * 0.18),
+        ),
+        child: CustomPaint(
+          painter: _LogoPainter(
+            lineColor: colorScheme.onPrimary,
+            textColor: colorScheme.onPrimary,
+          ),
         ),
       ),
     );
