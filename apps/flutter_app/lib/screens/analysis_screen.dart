@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
@@ -34,10 +36,27 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
+  /// Content is centred and capped at this width on wide windows.
+  static const double _maxContentWidth = 720;
+
   final Set<int> _expandedSteps = {};
   bool _allBoardsExpanded = false;
+  final ScrollController _scrollController = ScrollController();
+  final Map<int, GlobalKey> _stepKeys = {};
+
+  /// Board state before each step, computed once on first use.
+  List<_BoardSnapshot>? _snapshots;
 
   PuzzleAnalysis get _analysis => widget.analysis;
+
+  List<_BoardSnapshot> get _boardSnapshots =>
+      _snapshots ??= _replaySteps(widget.puzzle, _analysis.steps);
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,113 +67,269 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Puzzle Analysis')),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        children: [
-          _StrategySummarySection(
-            strategyCounts: _analysis.strategyCounts,
-            hardestStrategy: _analysis.hardestStrategy,
-            totalSteps: _analysis.steps.length,
-          ),
-          const SizedBox(height: 16),
-          _DifficultyBreakdownSection(
-            difficulty: _analysis.difficulty,
-            breakdown: _analysis.scoreBreakdown,
-          ),
-          const SizedBox(height: 16),
-          _buildStepByStepSection(colorScheme),
-          const SizedBox(height: 16),
-          _SolveOrderHeatmapSection(
-            solveOrder: _analysis.solveOrder,
-            puzzle: widget.puzzle,
-          ),
-          const SizedBox(height: 16),
-          _BottleneckSection(
-            bottlenecks: _analysis.bottlenecks,
-            onTapStep: _scrollToStep,
-          ),
-          if (showPlayerProgress) ...[
-            const SizedBox(height: 16),
-            _PlayerProgressSection(
-              playerFilledCount: widget.playerFilledCount,
-              totalToFill: widget.puzzle.totalToFill,
-              hintStrategyCounts: widget.hintStrategyCounts,
-              totalHints: widget.totalHints,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final side = ((constraints.maxWidth - _maxContentWidth) / 2).clamp(
+            16.0,
+            double.infinity,
+          );
+          return CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 8, side, 16),
+                sliver: SliverList.list(
+                  children: [
+                    _StrategySummarySection(
+                      strategyCounts: _analysis.strategyCounts,
+                      hardestStrategy: _analysis.hardestStrategy,
+                      totalSteps: _analysis.steps.length,
+                    ),
+                    const SizedBox(height: 16),
+                    _DifficultyBreakdownSection(
+                      difficulty: _analysis.difficulty,
+                      breakdown: _analysis.scoreBreakdown,
+                    ),
+                  ],
+                ),
+              ),
+              // Card.margin is 4, so inset this hand-built card to match.
+              SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: side + 4),
+                sliver: _buildStepByStepSection(colorScheme),
+              ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(side, 16, side, 24),
+                sliver: SliverList.list(
+                  children: [
+                    _SolveOrderHeatmapSection(
+                      solveOrder: _analysis.solveOrder,
+                      puzzle: widget.puzzle,
+                    ),
+                    const SizedBox(height: 16),
+                    _BottleneckSection(
+                      bottlenecks: _analysis.bottlenecks,
+                      onTapStep: _scrollToStep,
+                    ),
+                    if (showPlayerProgress) ...[
+                      const SizedBox(height: 16),
+                      _PlayerProgressSection(
+                        playerFilledCount: widget.playerFilledCount,
+                        totalToFill: widget.puzzle.totalToFill,
+                        hintStrategyCounts: widget.hintStrategyCounts,
+                        totalHints: widget.totalHints,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// The step list can run to 80+ steps, each with an optional board, so it
+  /// is a lazily built sliver inside a card-styled decoration rather than an
+  /// eager column inside a [Card].
+  Widget _buildStepByStepSection(ColorScheme colorScheme) {
+    final steps = _analysis.steps;
+    return DecoratedSliver(
+      decoration: BoxDecoration(
+        color:
+            Theme.of(context).cardTheme.color ??
+            colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.outlineVariant),
+      ),
+      sliver: SliverPadding(
+        padding: const EdgeInsets.all(16),
+        sliver: SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _SectionHeader(
+                  title: 'Step-by-Step Solution',
+                  trailing: TextButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        if (_allBoardsExpanded) {
+                          _expandedSteps.clear();
+                        } else {
+                          _expandedSteps.addAll(
+                            List.generate(steps.length, (i) => i),
+                          );
+                        }
+                        _allBoardsExpanded = !_allBoardsExpanded;
+                      });
+                    },
+                    icon: Icon(
+                      _allBoardsExpanded
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 18,
+                    ),
+                    label: Text(_allBoardsExpanded ? 'Hide all' : 'Show all'),
+                  ),
+                ),
+              ),
+            ),
+            SliverList.builder(
+              itemCount: steps.length,
+              itemBuilder: (context, i) => _StepCard(
+                key: _stepKeys.putIfAbsent(i, GlobalKey.new),
+                stepIndex: i,
+                step: steps[i],
+                isLast: i == steps.length - 1,
+                snapshot: _expandedSteps.contains(i)
+                    ? _boardSnapshots[i]
+                    : null,
+                hardestStrategy: _analysis.hardestStrategy,
+                onToggleBoard: () {
+                  setState(() {
+                    if (!_expandedSteps.remove(i)) _expandedSteps.add(i);
+                  });
+                },
+              ),
             ),
           ],
-          const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStepByStepSection(ColorScheme colorScheme) {
-    return _SectionCard(
-      title: 'Step-by-Step Solution',
-      trailing: TextButton.icon(
-        onPressed: () {
-          setState(() {
-            if (_allBoardsExpanded) {
-              _expandedSteps.clear();
-            } else {
-              _expandedSteps.addAll(
-                List.generate(_analysis.steps.length, (i) => i),
-              );
-            }
-            _allBoardsExpanded = !_allBoardsExpanded;
-          });
-        },
-        icon: Icon(
-          _allBoardsExpanded
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
-          size: 18,
         ),
-        label: Text(_allBoardsExpanded ? 'Hide all' : 'Show all'),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < _analysis.steps.length; i++)
-            _StepCard(
-              key: ValueKey(i),
-              stepIndex: i,
-              step: _analysis.steps[i],
-              puzzle: widget.puzzle,
-              allSteps: _analysis.steps,
-              isExpanded: _expandedSteps.contains(i),
-              hardestStrategy: _analysis.hardestStrategy,
-              onToggleBoard: () {
-                setState(() {
-                  if (_expandedSteps.contains(i)) {
-                    _expandedSteps.remove(i);
-                  } else {
-                    _expandedSteps.add(i);
-                  }
-                });
-              },
-            ),
-        ],
       ),
     );
   }
 
-  void _scrollToStep(int stepIndex) {
-    setState(() {
-      _expandedSteps.add(stepIndex);
-    });
+  /// Expands step [stepIndex] and scrolls it into view.
+  ///
+  /// Steps are built lazily, so the target may not exist yet. Jump a screen
+  /// at a time towards it until it is built, then scroll it into place.
+  Future<void> _scrollToStep(int stepIndex) async {
+    setState(() => _expandedSteps.add(stepIndex));
+    for (var attempt = 0; attempt < 200; attempt++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted) return;
+      final target = _stepKeys[stepIndex]?.currentContext;
+      if (target != null) {
+        if (!target.mounted) return;
+        await Scrollable.ensureVisible(
+          target,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          alignment: 0.1,
+        );
+        return;
+      }
+      // Steps sit above the bottleneck section that triggers this, so with
+      // no step built yet the target is above; otherwise compare indices.
+      final built = [
+        for (final e in _stepKeys.entries)
+          if (e.value.currentContext != null) e.key,
+      ];
+      final up = built.isEmpty || stepIndex < built.reduce(min);
+      final position = _scrollController.position;
+      final next =
+          (position.pixels + (up ? -1 : 1) * position.viewportDimension * 0.9)
+              .clamp(position.minScrollExtent, position.maxScrollExtent);
+      if (next == position.pixels) return;
+      _scrollController.jumpTo(next);
+    }
   }
+}
+
+/// Board values and candidates before a step, for the step's board view.
+class _BoardSnapshot {
+  final List<List<int>> values;
+  final List<Set<int>> candidates;
+
+  const _BoardSnapshot(this.values, this.candidates);
+}
+
+/// Replays the solve once, recording the board before every step: O(n)
+/// overall, where rebuilding each step's board from scratch was O(n^2).
+List<_BoardSnapshot> _replaySteps(Puzzle puzzle, List<SolveStep> steps) {
+  final board = puzzle.initialBoard.clone();
+
+  // Pre-fill wrong values so the removal step can clear them.
+  // The first step may be a wrongValue step with removals — those cells
+  // need to be filled with the wrong values before replay begins.
+  for (final s in steps) {
+    if (s.strategy != StrategyType.wrongValue) break;
+    for (final r in s.removals) {
+      board.getCell(r.row, r.col).setValue(r.value);
+    }
+  }
+  computeCandidates(board);
+
+  _BoardSnapshot snapshot() => _BoardSnapshot(
+    board.toValues(),
+    List.generate(81, (i) => board.getCell(i ~/ 9, i % 9).candidates.toSet()),
+  );
+
+  final snapshots = <_BoardSnapshot>[];
+  for (final s in steps) {
+    snapshots.add(snapshot());
+    // Apply wrong-value removals (clear filled cells) and recompute
+    // candidates so subsequent steps see the correct candidate sets.
+    if (s.removals.isNotEmpty) {
+      for (final r in s.removals) {
+        board.getCell(r.row, r.col).clearValue();
+      }
+      computeCandidates(board);
+    }
+    for (final p in s.placements) {
+      final cell = board.getCell(p.row, p.col);
+      cell.setValue(p.value);
+      cell.setCandidates(CandidateSet());
+      for (final peer in board.peers(p.row, p.col)) {
+        peer.removeCandidate(p.value);
+      }
+    }
+    for (final e in s.eliminations) {
+      board.getCell(e.row, e.col).removeCandidate(e.value);
+    }
+  }
+  return snapshots;
 }
 
 // ---------------------------------------------------------------------------
 // Section card wrapper
 // ---------------------------------------------------------------------------
 
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final Widget? trailing;
+
+  const _SectionHeader({required this.title, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+        ?trailing,
+      ],
+    );
+  }
+}
+
 class _SectionCard extends StatelessWidget {
   final String title;
   final Widget child;
-  final Widget? trailing;
 
-  const _SectionCard({required this.title, required this.child, this.trailing});
+  const _SectionCard({required this.title, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -170,21 +345,7 @@ class _SectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: colorScheme.onSurface,
-                    ),
-                  ),
-                ),
-                ?trailing,
-              ],
-            ),
+            _SectionHeader(title: title),
             const SizedBox(height: 12),
             child,
           ],
@@ -563,9 +724,10 @@ class _DifficultyBreakdownSection extends StatelessWidget {
 class _StepCard extends StatelessWidget {
   final int stepIndex;
   final SolveStep step;
-  final Puzzle puzzle;
-  final List<SolveStep> allSteps;
-  final bool isExpanded;
+  final bool isLast;
+
+  /// The board before this step; null while the board is collapsed.
+  final _BoardSnapshot? snapshot;
   final StrategyType hardestStrategy;
   final VoidCallback onToggleBoard;
 
@@ -573,12 +735,13 @@ class _StepCard extends StatelessWidget {
     super.key,
     required this.stepIndex,
     required this.step,
-    required this.puzzle,
-    required this.allSteps,
-    required this.isExpanded,
+    required this.isLast,
+    required this.snapshot,
     required this.hardestStrategy,
     required this.onToggleBoard,
   });
+
+  bool get isExpanded => snapshot != null;
 
   @override
   Widget build(BuildContext context) {
@@ -644,17 +807,24 @@ class _StepCard extends StatelessWidget {
               ),
               const Spacer(),
               // Board toggle
-              InkWell(
-                onTap: onToggleBoard,
-                borderRadius: BorderRadius.circular(4),
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Icon(
-                    isExpanded
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    size: 18,
-                    color: colorScheme.onSurfaceVariant,
+              Semantics(
+                button: true,
+                label: isExpanded
+                    ? 'Hide board for step ${stepIndex + 1}'
+                    : 'Show board for step ${stepIndex + 1}',
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: onToggleBoard,
+                  borderRadius: BorderRadius.circular(4),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Icon(
+                      isExpanded
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
@@ -674,17 +844,12 @@ class _StepCard extends StatelessWidget {
             ),
           ),
           // Board (collapsible, computed on demand)
-          if (isExpanded)
+          if (snapshot case final snapshot?)
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 4),
-              child: _StepBoardView(
-                stepIndex: stepIndex,
-                step: step,
-                puzzle: puzzle,
-                allSteps: allSteps,
-              ),
+              child: _StepBoardView(step: step, snapshot: snapshot),
             ),
-          if (stepIndex < allSteps.length - 1)
+          if (!isLast)
             Divider(
               height: 8,
               color: colorScheme.outlineVariant.withValues(alpha: 0.5),
@@ -695,62 +860,15 @@ class _StepCard extends StatelessWidget {
   }
 }
 
-/// Renders the board state at a given step. Computed on-demand.
+/// Renders the board before [step], with the step's highlights.
 class _StepBoardView extends StatelessWidget {
-  final int stepIndex;
   final SolveStep step;
-  final Puzzle puzzle;
-  final List<SolveStep> allSteps;
+  final _BoardSnapshot snapshot;
 
-  const _StepBoardView({
-    required this.stepIndex,
-    required this.step,
-    required this.puzzle,
-    required this.allSteps,
-  });
+  const _StepBoardView({required this.step, required this.snapshot});
 
   @override
   Widget build(BuildContext context) {
-    // Replay the solve up to this step to get accurate board + candidates.
-    final board = puzzle.initialBoard.clone();
-
-    // Pre-fill wrong values so the removal step can clear them.
-    // The first step may be a wrongValue step with removals — those cells
-    // need to be filled with the wrong values before replay begins.
-    for (final s in allSteps) {
-      if (s.strategy != StrategyType.wrongValue) break;
-      for (final r in s.removals) {
-        board.getCell(r.row, r.col).setValue(r.value);
-      }
-    }
-
-    computeCandidates(board);
-
-    // Apply all prior steps (removals, placements, eliminations).
-    for (var i = 0; i < stepIndex; i++) {
-      final s = allSteps[i];
-      // Apply wrong-value removals (clear filled cells) and recompute
-      // candidates so subsequent steps see the correct candidate sets.
-      if (s.removals.isNotEmpty) {
-        for (final r in s.removals) {
-          board.getCell(r.row, r.col).clearValue();
-        }
-        computeCandidates(board);
-      }
-      for (final p in s.placements) {
-        final cell = board.getCell(p.row, p.col);
-        cell.setValue(p.value);
-        cell.setCandidates(CandidateSet());
-        for (final peer in board.peers(p.row, p.col)) {
-          peer.removeCandidate(p.value);
-        }
-      }
-      for (final e in s.eliminations) {
-        board.getCell(e.row, e.col).removeCandidate(e.value);
-      }
-    }
-
-    // Extract board values and candidates for rendering.
     // Only show candidates for strategies that work on eliminations
     // (not singles — those are found by scanning, not by reading notes).
     const noCandidateStrategies = {
@@ -759,13 +877,9 @@ class _StepBoardView extends StatelessWidget {
       StrategyType.wrongValue,
     };
     final showCandidates = !noCandidateStrategies.contains(step.strategy);
-    final boardValues = board.toValues();
-    final candidates = List.generate(81, (index) {
-      if (!showCandidates) return <int>{};
-      final r = index ~/ 9;
-      final c = index % 9;
-      return board.getCell(r, c).candidates.toSet();
-    });
+    final candidates = showCandidates
+        ? snapshot.candidates
+        : List.generate(81, (_) => <int>{});
 
     // Highlights for the current step.
     final highlightCells = step.involvedCells
@@ -784,7 +898,7 @@ class _StepBoardView extends StatelessWidget {
         child: AspectRatio(
           aspectRatio: 1,
           child: WalkthroughBoardWidget(
-            board: boardValues,
+            board: snapshot.values,
             candidates: candidates,
             highlightCells: highlightCells,
             eliminateCandidates: eliminateCandidates,
