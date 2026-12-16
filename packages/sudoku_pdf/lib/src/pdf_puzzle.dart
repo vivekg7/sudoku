@@ -66,8 +66,12 @@ List<List<int>> solveOrderOf(Puzzle puzzle) {
   return order;
 }
 
-/// Generates one puzzle at [difficulty] ready for the PDF, retrying until
-/// the generator succeeds.
+/// How many times [generatePdfPuzzle] calls the generator before giving up.
+const maxGenerateCalls = 10;
+
+/// Generates one puzzle at [difficulty] ready for the PDF, retrying the
+/// generator up to [maxGenerateCalls] times; throws [StateError] if it never
+/// succeeds.
 ///
 /// Pure and synchronous so callers can run it in an isolate (`Isolate.run`
 /// in the CLI, `compute` in Flutter).
@@ -77,9 +81,11 @@ PdfPuzzle generatePdfPuzzle(
   Random? random,
 }) {
   final generator = PuzzleGenerator(random: random ?? Random());
-  Puzzle? puzzle;
-  while (puzzle == null) {
-    puzzle = generator.generate(difficulty);
+  // Each call already makes many attempts and practically always succeeds;
+  // the bound only keeps a regression from hanging the export forever.
+  for (var call = 0; call < maxGenerateCalls; call++) {
+    final puzzle = generator.generate(difficulty);
+    if (puzzle != null) return PdfPuzzle.fromPuzzle(puzzle, number: number);
   }
-  return PdfPuzzle.fromPuzzle(puzzle, number: number);
+  throw StateError('Could not generate a ${difficulty.label} puzzle');
 }

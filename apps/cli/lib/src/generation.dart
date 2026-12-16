@@ -15,8 +15,11 @@ Future<Puzzle> generatePuzzle(Difficulty difficulty) =>
 /// [generatePuzzle] on the current isolate, for classic mode.
 Puzzle generatePuzzleSync(Difficulty difficulty) {
   final generator = PuzzleGenerator(random: Random());
-  while (true) {
+  // Each call already makes many attempts and practically always succeeds;
+  // the bound only keeps a regression from spinning forever.
+  for (var call = 0; call < 10; call++) {
     final puzzle = generator.generate(difficulty);
     if (puzzle != null) return puzzle;
   }
+  throw StateError('Could not generate a ${difficulty.label} puzzle');
 }
