@@ -6,25 +6,57 @@ import 'package:sudoku_core/sudoku_core.dart';
 
 import '../services/settings_service.dart';
 
+/// Produces a puzzle for a difficulty, or null when generation gave up.
+typedef PuzzleSource = Future<Puzzle?> Function(Difficulty difficulty);
+
 class GameState extends ChangeNotifier {
+  /// [stopwatch] and [puzzleSource] exist so tests can drive the clock and
+  /// puzzle generation; the app uses the defaults.
+  GameState({Stopwatch? stopwatch, PuzzleSource? puzzleSource})
+    : _stopwatch = stopwatch ?? Stopwatch(),
+      _puzzleSource = puzzleSource ?? _generateInBackground;
+
+  final PuzzleSource _puzzleSource;
   Puzzle? _puzzle;
   int? _selectedRow;
   int? _selectedCol;
   int? _activeNumber;
   bool _isPencilMode = false;
   bool _isEraseMode = false;
-  final Stopwatch _stopwatch = Stopwatch();
-  Timer? _timer;
-  int _elapsedSeconds = 0;
-  int _elapsedOffset = 0;
   bool _isPaused = false;
   bool _isSolvedNotified = false;
+  bool _disposed = false;
+
+  /// Bumped by every [newGame] / [resumePuzzle] so a generation that finishes
+  /// after a newer game started is dropped.
+  int _loadToken = 0;
+
+  // -- Clock --
+  //
+  // Game time is the stopwatch plus the seconds carried over from a saved
+  // game. The stopwatch only runs while the player can actually play: not
+  // while paused, not while a hold is active (app in the background, a
+  // confirmation sheet open), and not once the puzzle is finished.
+  final Stopwatch _stopwatch;
+  int _elapsedOffset = 0;
+  final Set<Object> _clockHolds = {};
+  Timer? _ticker;
+  final ValueNotifier<int> _clock = ValueNotifier(0);
+
+  // Board-derived caches, cleared by [_boardChanged].
+  int _boardVersion = 0;
+  Set<(int, int)>? _conflictsCache;
+  List<int>? _digitCountsCache;
 
   // Hint state.
-  final HintGenerator _hintGen = HintGenerator();
+  HintGenerator _hintGen = HintGenerator();
   Hint? _currentHint;
   int _hintLayer = 0; // 0 = none, 1 = nudge, 2 = strategy, 3 = answer
-  DateTime? _hintShownAt;
+  bool _hintLoading = false;
+
+  /// Game-clock second at which the current hint layer was shown. Cooldowns
+  /// count game time, so pausing or backgrounding does not skip them.
+  int? _hintShownAtSecond;
   final Map<HintLevel, int> _hintCounts = {};
   final Map<StrategyType, int> _hintStrategyCounts = {};
   int _mistakeCount = 0;
@@ -52,7 +84,6 @@ class GameState extends ChangeNotifier {
   int? get activeNumber => _activeNumber;
   bool get isPencilMode => _isPencilMode;
   bool get isEraseMode => _isEraseMode;
-  int get elapsedSeconds => _elapsedSeconds;
   bool get isPaused => _isPaused;
   bool get isPlaying => _puzzle != null && !_puzzle!.isSolved;
   bool get isSolved => _puzzle?.isSolved ?? false;
@@ -75,14 +106,20 @@ class GameState extends ChangeNotifier {
   int get totalHints => _hintCounts.values.fold(0, (s, c) => s + c);
   int get mistakeCount => _mistakeCount;
 
-  /// Seconds remaining before the next hint layer can be requested.
+  /// Whether a hint is being computed in the background.
+  bool get isHintLoading => _hintLoading;
+
+  /// Seconds of game time remaining before the next hint layer can be
+  /// requested. Listen to [clock] to follow the countdown.
   int get hintCooldownRemaining {
-    if (_hintShownAt == null || _hintLayer == 0 || _hintLayer >= maxHintLayer) {
+    if (_hintShownAtSecond == null ||
+        _hintLayer == 0 ||
+        _hintLayer >= maxHintLayer) {
       return 0;
     }
     final cooldown = _hintLayer == 1 ? _cooldownNudge : _cooldownStrategy;
-    final elapsed = DateTime.now().difference(_hintShownAt!).inSeconds;
-    return (cooldown - elapsed).clamp(0, cooldown);
+    final waited = elapsedSeconds - _hintShownAtSecond!;
+    return (cooldown - waited).clamp(0, cooldown);
   }
 
   /// Whether the next hint layer would be the answer (layer 3).
@@ -95,9 +132,89 @@ class GameState extends ChangeNotifier {
   bool get isSolvedNotified => _isSolvedNotified;
   void markSolvedNotified() => _isSolvedNotified = true;
 
-  Future<void> newGame(Difficulty difficulty) async {
-    _timer?.cancel();
-    _puzzle = null;
+  // -- Clock --
+
+  /// Exact game time, including the part of the current second.
+  Duration get elapsed =>
+      Duration(seconds: _elapsedOffset) + _stopwatch.elapsed;
+
+  /// Whole seconds of game time, computed on demand (not the last tick).
+  int get elapsedSeconds => elapsed.inSeconds;
+
+  // Kept for [toGameStats], which reads the solve time from here.
+  int get _elapsedSeconds => elapsedSeconds;
+
+  /// Game time in whole seconds, notifying once per second while the clock
+  /// runs. Listen to this instead of the whole [GameState] to show a timer:
+  /// the per-second tick does not rebuild the board.
+  ValueListenable<int> get clock => _clock;
+
+  /// Whether game time is currently advancing.
+  bool get isClockRunning => _stopwatch.isRunning;
+
+  bool get _clockShouldRun =>
+      !_disposed &&
+      _puzzle != null &&
+      !_puzzle!.isSolved &&
+      !_isPaused &&
+      _clockHolds.isEmpty;
+
+  /// Stops the clock until [releaseClock] is called with the same [token],
+  /// without showing the pause screen. Used while the app is in the
+  /// background and while a confirmation sheet covers the board.
+  void holdClock(Object token) {
+    if (_clockHolds.add(token)) _syncClock();
+  }
+
+  /// Releases a hold placed by [holdClock].
+  void releaseClock(Object token) {
+    if (_clockHolds.remove(token)) _syncClock();
+  }
+
+  /// Runs [action] (typically showing a modal sheet) with the clock held.
+  Future<T> whileClockHeld<T>(Future<T> Function() action) async {
+    final token = Object();
+    holdClock(token);
+    try {
+      return await action();
+    } finally {
+      releaseClock(token);
+    }
+  }
+
+  /// Starts or stops the stopwatch and ticker to match [_clockShouldRun].
+  void _syncClock() {
+    if (_clockShouldRun) {
+      if (!_stopwatch.isRunning) {
+        _stopwatch.start();
+        _scheduleTick();
+      }
+    } else {
+      _stopwatch.stop();
+      _ticker?.cancel();
+      _ticker = null;
+    }
+    if (!_disposed) _clock.value = elapsedSeconds;
+  }
+
+  /// Fires at the next whole second of game time to update [clock].
+  void _scheduleTick() {
+    _ticker?.cancel();
+    final intoSecond = elapsed.inMicroseconds % Duration.microsecondsPerSecond;
+    _ticker = Timer(
+      Duration(microseconds: Duration.microsecondsPerSecond - intoSecond),
+      () {
+        if (!_stopwatch.isRunning || _disposed) return;
+        _clock.value = elapsedSeconds;
+        _scheduleTick();
+      },
+    );
+  }
+
+  // -- Game lifecycle --
+
+  /// Clears the per-game state shared by [newGame] and [resumePuzzle].
+  void _resetSession({int elapsedSeconds = 0}) {
     _selectedRow = null;
     _selectedCol = null;
     _activeNumber = null;
@@ -105,21 +222,39 @@ class GameState extends ChangeNotifier {
     _isPencilMode = false;
     _isPaused = false;
     _isSolvedNotified = false;
-    _elapsedSeconds = 0;
-    _elapsedOffset = 0;
-    _stopwatch.reset();
-    _currentHint = null;
-    _hintLayer = 0;
-    _hintShownAt = null;
+    _stopwatch
+      ..stop()
+      ..reset();
+    _elapsedOffset = elapsedSeconds;
+    _clearHint();
+    _hintLoading = false;
+    _hintGen = HintGenerator();
     _hintCounts.clear();
     _hintStrategyCounts.clear();
     _mistakeCount = 0;
+    _playerFilledCount = 0;
+    _wrongCellsAtAnalysis = [];
+    _analysisCache = null;
     _error = null;
+    _boardChanged();
+  }
+
+  Future<void> newGame(Difficulty difficulty) async {
+    final token = ++_loadToken;
+    _puzzle = null;
+    _resetSession();
+    _syncClock();
     notifyListeners();
 
+    // The screen may have been closed, or another game started, while the
+    // generator ran; then this result belongs to nobody.
+    bool stale() => _disposed || token != _loadToken;
+
     try {
-      var puzzle = await compute(_generatePuzzle, difficulty);
-      puzzle ??= await compute(_generatePuzzle, difficulty);
+      var puzzle = await _puzzleSource(difficulty);
+      if (stale()) return;
+      puzzle ??= await _puzzleSource(difficulty);
+      if (stale()) return;
       if (puzzle == null) {
         _error = 'Failed to generate puzzle. Please try again.';
         notifyListeners();
@@ -127,15 +262,19 @@ class GameState extends ChangeNotifier {
       }
       _puzzle = puzzle;
     } catch (e) {
+      if (stale()) return;
       _error = 'Puzzle generation error: $e';
       notifyListeners();
       return;
     }
 
-    _stopwatch.start();
-    _startTimer();
+    _boardChanged();
+    _syncClock();
     notifyListeners();
   }
+
+  static Future<Puzzle?> _generateInBackground(Difficulty difficulty) =>
+      compute(_generatePuzzle, difficulty);
 
   static Puzzle? _generatePuzzle(Difficulty difficulty) {
     return PuzzleGenerator(random: Random()).generate(difficulty);
@@ -149,52 +288,20 @@ class GameState extends ChangeNotifier {
     Map<StrategyType, int> hintsByStrategy = const {},
     int mistakeCount = 0,
   }) {
-    _timer?.cancel();
+    _loadToken++;
     _puzzle = puzzle;
-    _selectedRow = null;
-    _selectedCol = null;
-    _activeNumber = null;
-    _isEraseMode = false;
-    _isPencilMode = false;
-    _isPaused = false;
-    _isSolvedNotified = false;
-    _elapsedOffset = elapsedSeconds;
-    _elapsedSeconds = elapsedSeconds;
-    _stopwatch.reset();
-    _currentHint = null;
-    _hintLayer = 0;
-    _hintShownAt = null;
-    _hintCounts
-      ..clear()
-      ..addAll(hintsByLevel);
-    _hintStrategyCounts
-      ..clear()
-      ..addAll(hintsByStrategy);
+    _resetSession(elapsedSeconds: elapsedSeconds);
+    _hintCounts.addAll(hintsByLevel);
+    _hintStrategyCounts.addAll(hintsByStrategy);
     _mistakeCount = mistakeCount;
-    _stopwatch.start();
-    _startTimer();
+    _syncClock();
     notifyListeners();
-  }
-
-  void _startTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_isPaused) {
-        _elapsedSeconds = _elapsedOffset + _stopwatch.elapsed.inSeconds;
-        notifyListeners();
-      }
-    });
   }
 
   void togglePause() {
     if (_puzzle == null || _puzzle!.isSolved) return;
-    if (_isPaused) {
-      _stopwatch.start();
-      _isPaused = false;
-    } else {
-      _stopwatch.stop();
-      _isPaused = true;
-    }
+    _isPaused = !_isPaused;
+    _syncClock();
     notifyListeners();
   }
 
@@ -223,6 +330,7 @@ class GameState extends ChangeNotifier {
       } else if (cell.isEmpty && cell.candidates.isNotEmpty) {
         final prevCandidates = cell.candidates.copy();
         cell.candidates.clear();
+        _boardChanged();
         _puzzle!.history.push(
           Move(
             row: row,
@@ -245,6 +353,7 @@ class GameState extends ChangeNotifier {
         if (_isPencilMode) {
           final prevCandidates = cell.candidates.copy();
           cell.toggleCandidate(_activeNumber!);
+          _boardChanged();
           final newCandidates = cell.candidates.copy();
           _puzzle!.history.push(
             Move(
@@ -319,6 +428,7 @@ class GameState extends ChangeNotifier {
       if (cell.isFilled) return;
       final prevCandidates = cell.candidates.copy();
       cell.toggleCandidate(value);
+      _boardChanged();
       final newCandidates = cell.candidates.copy();
 
       _puzzle!.history.push(
@@ -353,6 +463,7 @@ class GameState extends ChangeNotifier {
     final prevValue = cell.value;
     final prevCandidates = cell.candidates.copy();
     cell.setValue(value);
+    _boardChanged();
 
     // Auto-remove the placed digit from peer candidates.
     var removedPeers = assistToggles.autoRemoveCandidates
@@ -388,10 +499,7 @@ class GameState extends ChangeNotifier {
       _mistakeCount++;
     }
 
-    if (_puzzle!.isSolved) {
-      _stopwatch.stop();
-      _timer?.cancel();
-    }
+    if (_puzzle!.isSolved) _syncClock();
   }
 
   void clearCell() {
@@ -433,6 +541,7 @@ class GameState extends ChangeNotifier {
       ),
     );
     cell.clearValue();
+    _boardChanged();
     _clearHint();
     notifyListeners();
   }
@@ -475,6 +584,7 @@ class GameState extends ChangeNotifier {
     for (final move in moves.reversed) {
       _applyUndo(move);
     }
+    _boardChanged();
 
     _clearHint();
 
@@ -492,6 +602,7 @@ class GameState extends ChangeNotifier {
     for (final move in moves) {
       _applyRedo(move);
     }
+    _boardChanged();
 
     _clearHint();
 
@@ -499,10 +610,7 @@ class GameState extends ChangeNotifier {
     _selectedCol = moves.last.col;
     _isEraseMode = false;
 
-    if (_puzzle!.isSolved) {
-      _stopwatch.stop();
-      _timer?.cancel();
-    }
+    if (_puzzle!.isSolved) _syncClock();
     notifyListeners();
   }
 
@@ -547,6 +655,7 @@ class GameState extends ChangeNotifier {
 
     if (moves.isEmpty) return;
 
+    _boardChanged();
     _puzzle!.history.pushAll(moves);
     _clearHint();
     notifyListeners();
@@ -604,33 +713,113 @@ class GameState extends ChangeNotifier {
       }
     }
 
+    _boardChanged();
     _puzzle!.completionType = CompletionType.analyzed;
-    _stopwatch.stop();
-    _timer?.cancel();
+    _syncClock();
     _isSolvedNotified = true; // Prevent solved celebration from firing.
     _clearHint();
     notifyListeners();
   }
 
+  PuzzleAnalysis? _analysisCache;
+
+  /// Builds the full [PuzzleAnalysis] for the current puzzle off the UI
+  /// isolate, including the wrong-value correction step recorded by
+  /// [analyzePuzzle].
+  ///
+  /// Generated puzzles carry their solve path, but resumed and scanned ones
+  /// do not (it is not persisted), so the solve is recomputed when missing.
+  Future<PuzzleAnalysis> computeAnalysis() async {
+    final puzzle = _puzzle;
+    if (puzzle == null) throw StateError('No puzzle loaded');
+    final cached = _analysisCache;
+    if (cached != null) return cached;
+    final analysis = await compute(_analyze, (
+      initialBoard: puzzle.initialBoard.clone(),
+      solution: puzzle.solution.clone(),
+      difficulty: puzzle.difficulty,
+      solveResult: puzzle.solveResult,
+      wrongCells: List.of(_wrongCellsAtAnalysis),
+    ));
+    if (identical(puzzle, _puzzle)) _analysisCache = analysis;
+    return analysis;
+  }
+
+  static PuzzleAnalysis _analyze(
+    ({
+      Board initialBoard,
+      Board solution,
+      Difficulty difficulty,
+      SolveResult? solveResult,
+      List<Removal> wrongCells,
+    })
+    args,
+  ) {
+    final solveResult = args.solveResult ?? Solver().solve(args.initialBoard);
+    if (solveResult.steps.isEmpty) {
+      throw StateError('This puzzle cannot be solved logically.');
+    }
+    return PuzzleAnalyzer.analyze(
+      Puzzle(
+        initialBoard: args.initialBoard,
+        solution: args.solution,
+        board: args.initialBoard,
+        difficulty: args.difficulty,
+        solveResult: solveResult,
+      ),
+      wrongCells: args.wrongCells,
+    );
+  }
+
   // -- Hints --
 
-  void requestHint() {
+  /// Shows the next hint layer, generating a fresh hint first when none is
+  /// showing or every allowed layer has been shown.
+  ///
+  /// Hint generation runs the solver, so it happens off the UI isolate.
+  Future<void> requestHint() async {
     if (_puzzle == null || _isPaused || _puzzle!.isSolved) return;
     if (maxHintLayer <= 0) return; // hints disabled
 
     // If we've shown all allowed layers, generate a new hint on next press.
     if (_currentHint == null || _hintLayer >= maxHintLayer) {
-      final result = _hintGen.generateHint(
-        _puzzle!.board,
-        solution: _puzzle!.solution,
-        initialBoard: _puzzle!.initialBoard,
-      );
+      if (_hintLoading) return;
+      final puzzle = _puzzle!;
+      _hintLoading = true;
+      notifyListeners();
+
+      HintResult? result;
+      try {
+        // The player can keep editing while the solver runs; a hint for a
+        // board that has since changed may be wrong, so solve again.
+        for (var attempt = 0; attempt < 3; attempt++) {
+          final version = _boardVersion;
+          final (hint, generator) = await compute(_generateHint, (
+            generator: _hintGen,
+            board: puzzle.board.clone(),
+            solution: puzzle.solution,
+            initialBoard: puzzle.initialBoard,
+          ));
+          if (_disposed || !identical(puzzle, _puzzle)) return;
+          _hintGen = generator;
+          if (version == _boardVersion) {
+            result = hint;
+            break;
+          }
+        }
+      } finally {
+        if (!_disposed && identical(puzzle, _puzzle)) {
+          _hintLoading = false;
+          notifyListeners();
+        }
+      }
+      if (_isPaused || puzzle.isSolved) return;
 
       switch (result) {
         case HintFound(:final hint):
           _currentHint = hint;
           _hintLayer = 0;
-        case HintNotAvailable():
+        case HintNotAvailable() || null:
           return;
         case HintNeedsCandidates(:final placementHint):
           _showCandidatePrompt = true;
@@ -640,21 +829,49 @@ class GameState extends ChangeNotifier {
       }
     }
 
-    _hintLayer++;
-    _hintShownAt = DateTime.now();
+    _showLayer(_hintLayer + 1);
+    notifyListeners();
+  }
+
+  /// Marks hint layer [layer] of [_currentHint] as shown and counts it.
+  void _showLayer(int layer) {
+    _hintLayer = layer;
+    _hintShownAtSecond = _cooldownStartSecond;
     final level = HintLevel.values[_hintLayer - 1];
     _hintCounts[level] = (_hintCounts[level] ?? 0) + 1;
     final strategy = _currentHint!.step.strategy;
     _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
-    notifyListeners();
+  }
+
+  /// The game-clock second a cooldown starting now counts from: rounded up,
+  /// so a cooldown always lasts at least its full length and ends exactly on
+  /// a [clock] tick.
+  int get _cooldownStartSecond {
+    final micros = elapsed.inMicroseconds;
+    return (micros + Duration.microsecondsPerSecond - 1) ~/
+        Duration.microsecondsPerSecond;
+  }
+
+  /// Runs [HintGenerator.generateHint] in a background isolate. The generator
+  /// is sent back so its solve cache survives for the next request.
+  static (HintResult, HintGenerator) _generateHint(
+    ({HintGenerator generator, Board board, Board solution, Board initialBoard})
+    args,
+  ) {
+    final result = args.generator.generateHint(
+      args.board,
+      solution: args.solution,
+      initialBoard: args.initialBoard,
+    );
+    return (result, args.generator);
   }
 
   /// User chose to auto-fill candidates and get a proper hint.
-  void acceptCandidatePrompt() {
+  Future<void> acceptCandidatePrompt() {
     _showCandidatePrompt = false;
     _pendingPlacementHint = null;
     autoFillAllNotes();
-    requestHint();
+    return requestHint();
   }
 
   /// User declined to fill candidates — show the placement-only hint.
@@ -663,11 +880,7 @@ class GameState extends ChangeNotifier {
     if (_pendingPlacementHint != null) {
       _currentHint = _pendingPlacementHint;
       _pendingPlacementHint = null;
-      _hintLayer = 1;
-      _hintShownAt = DateTime.now();
-      _hintCounts[HintLevel.nudge] = (_hintCounts[HintLevel.nudge] ?? 0) + 1;
-      final strategy = _currentHint!.step.strategy;
-      _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
+      _showLayer(1);
     } else {
       _pendingPlacementHint = null;
     }
@@ -690,7 +903,7 @@ class GameState extends ChangeNotifier {
   void _clearHint() {
     _currentHint = null;
     _hintLayer = 0;
-    _hintShownAt = null;
+    _hintShownAtSecond = null;
     _showCandidatePrompt = false;
     _pendingPlacementHint = null;
   }
@@ -709,8 +922,21 @@ class GameState extends ChangeNotifier {
 
   // -- Computed state --
 
+  /// Invalidates everything derived from the board's values or candidates.
+  /// Call after every change to the board.
+  void _boardChanged() {
+    _boardVersion++;
+    _conflictsCache = null;
+    _digitCountsCache = null;
+  }
+
+  /// Cells whose value clashes with a peer. Computed once per board change.
   Set<(int, int)> get conflicts {
-    if (_puzzle == null) return {};
+    if (_puzzle == null) return const {};
+    return _conflictsCache ??= Set.unmodifiable(_computeConflicts());
+  }
+
+  Set<(int, int)> _computeConflicts() {
     final result = <(int, int)>{};
     final board = _puzzle!.board;
 
@@ -776,20 +1002,29 @@ class GameState extends ChangeNotifier {
         (cellValue == 0 && cell.candidates.contains(selValue));
   }
 
+  /// How many more times [value] can be placed (9 minus its count).
   int remainingCount(int value) {
     if (_puzzle == null) return 9;
-    var count = 0;
-    for (var r = 0; r < 9; r++) {
-      for (var c = 0; c < 9; c++) {
-        if (_puzzle!.board.getCell(r, c).value == value) count++;
-      }
-    }
-    return 9 - count;
+    final counts = _digitCountsCache ??= _countDigits();
+    return 9 - counts[value];
   }
 
-  String get formattedTime {
-    final mins = _elapsedSeconds ~/ 60;
-    final secs = _elapsedSeconds % 60;
+  List<int> _countDigits() {
+    final counts = List.filled(10, 0);
+    for (var r = 0; r < 9; r++) {
+      for (var c = 0; c < 9; c++) {
+        counts[_puzzle!.board.getCell(r, c).value]++;
+      }
+    }
+    return counts;
+  }
+
+  String get formattedTime => formatGameTime(elapsedSeconds);
+
+  /// Formats [seconds] of game time as mm:ss.
+  static String formatGameTime(int seconds) {
+    final mins = seconds ~/ 60;
+    final secs = seconds % 60;
     return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
   }
 
@@ -822,7 +1057,10 @@ class GameState extends ChangeNotifier {
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _disposed = true;
+    _stopwatch.stop();
+    _ticker?.cancel();
+    _clock.dispose();
     super.dispose();
   }
 }
