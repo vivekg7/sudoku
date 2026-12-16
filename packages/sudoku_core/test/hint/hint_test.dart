@@ -249,6 +249,107 @@ void main() {
     });
   });
 
+  group('HintGenerator wrong notes', () {
+    const puzzle =
+        '530070000'
+        '600195000'
+        '098000060'
+        '800060003'
+        '400803001'
+        '700020006'
+        '060000280'
+        '000419005'
+        '000080079';
+    const solved =
+        '534678912'
+        '672195348'
+        '198342567'
+        '859761423'
+        '426853791'
+        '713924856'
+        '961537284'
+        '287419635'
+        '345286179';
+
+    late HintGenerator hintGen;
+    late Board solution;
+    late Board initial;
+
+    setUp(() {
+      hintGen = HintGenerator();
+      solution = Board.fromString(solved);
+      initial = Board.fromString(puzzle);
+    });
+
+    test('flags a cell whose notes exclude its correct digit', () {
+      final board = _boardWithCandidates(puzzle);
+      // R1C3's answer is 4; the player removed it from the notes.
+      expect(board.getCell(0, 2).candidates, contains(4));
+      board.getCell(0, 2).removeCandidate(4);
+
+      final hint = _extractHint(
+        hintGen.generateHint(board, solution: solution, initialBoard: initial),
+      )!;
+
+      expect(hint.step.strategy, StrategyType.wrongNote);
+      expect(hint.step.involvedCells, [(row: 0, col: 2)]);
+      // Layer 1 names no cell, layer 2 a box, layer 3 the exact cell.
+      expect(hint.nudge, isNot(matches(RegExp(r'R\dC\d'))));
+      expect(hint.strategyHint, contains('box 1'));
+      expect(hint.answer, contains('R1C3'));
+      // The digit itself is never given away.
+      expect(hint.answer, isNot(contains('4')));
+    });
+
+    test('detects wrong notes without a solution, from logic alone', () {
+      final board = _boardWithCandidates(puzzle);
+      board.getCell(0, 2).removeCandidate(4);
+
+      final hint = _extractHint(hintGen.generateHint(board))!;
+      expect(hint.step.strategy, StrategyType.wrongNote);
+    });
+
+    test('wrong values are reported before wrong notes', () {
+      final board = _boardWithCandidates(puzzle);
+      board.getCell(0, 2).removeCandidate(4);
+      board.getCell(0, 3).setValue(9); // answer is 6
+
+      final hint = _extractHint(
+        hintGen.generateHint(board, solution: solution, initialBoard: initial),
+      )!;
+      expect(hint.step.strategy, StrategyType.wrongValue);
+    });
+
+    test('cells without notes are not mistakes', () {
+      final board = Board.fromString(puzzle);
+      // A single correct note; everything else unnoted.
+      board.getCell(0, 2).addCandidate(4);
+
+      final result = hintGen.generateHint(
+        board,
+        solution: solution,
+        initialBoard: initial,
+      );
+      expect(result, isA<HintNeedsCandidates>());
+    });
+
+    test('correct eliminations are not flagged', () {
+      final board = _boardWithCandidates(puzzle);
+      final solver = Solver();
+      // Apply several real steps' eliminations and placements.
+      for (var i = 0; i < 10; i++) {
+        final step = solver.nextStep(board);
+        if (step == null) break;
+        solver.applyStep(board, step);
+      }
+
+      final hint = _extractHint(
+        hintGen.generateHint(board, solution: solution, initialBoard: initial),
+      );
+      expect(hint?.step.strategy, isNot(StrategyType.wrongNote));
+    });
+  });
+
   group('areCandidatesComplete', () {
     const puzzle =
         '530070000'

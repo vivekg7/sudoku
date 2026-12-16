@@ -30,7 +30,8 @@ Strategy _strategyFor(StrategyType type) => switch (type) {
   StrategyType.almostLockedSet => AlmostLockedSet(),
   StrategyType.sueDeCoq => SueDeCoq(),
   StrategyType.backtracking ||
-  StrategyType.wrongValue => throw ArgumentError('no guide for $type'),
+  StrategyType.wrongValue ||
+  StrategyType.wrongNote => throw ArgumentError('no guide for $type'),
 };
 
 /// Every strategy walkthrough must teach a deduction the solver itself

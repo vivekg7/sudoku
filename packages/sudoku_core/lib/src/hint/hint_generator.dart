@@ -10,7 +10,14 @@ import 'hint.dart';
 /// Uses the [Solver] to find the next logical step, then extracts
 /// three progressively detailed hint layers from it.
 ///
-/// Handles two scenarios:
+/// Before any strategy hint, it checks for mistakes the player can't solve
+/// past, each as its own three-layer hint:
+/// - **Wrong values**: a filled cell disagrees with the solution.
+/// - **Wrong notes**: a cell's pencil marks rule out its correct digit, so
+///   any deduction built on them leads astray - and steps can look already
+///   applied when they aren't.
+///
+/// Then it handles two scenarios:
 /// - **Candidates incomplete**: prompts the user to fill candidates, with
 ///   a fallback hint pointing to the next placement.
 /// - **Candidates complete**: fast-forwards past steps the user has already
@@ -29,11 +36,23 @@ class HintGenerator {
   /// If [solution] and [initialBoard] are provided, checks for wrong
   /// values first. When found, returns a staged hint guiding the player
   /// to the mistake instead of a normal strategy hint.
+  ///
+  /// Then checks for notes that exclude a cell's correct digit, against
+  /// [solution] or, without it, the solution the current values force by
+  /// logic alone.
   HintResult generateHint(Board board, {Board? solution, Board? initialBoard}) {
     // Check for wrong values before normal hint generation.
     if (solution != null && initialBoard != null) {
       final wrongHint = _checkWrongValues(board, solution, initialBoard);
       if (wrongHint != null) return HintFound(wrongHint);
+    }
+
+    final solutionValues = solution != null
+        ? [for (var i = 0; i < 81; i++) solution.getCell(i ~/ 9, i % 9).value]
+        : _solutionFromSolve(board);
+    if (solutionValues != null) {
+      final noteHint = _checkWrongNotes(board, solutionValues);
+      if (noteHint != null) return HintFound(noteHint);
     }
 
     if (areCandidatesComplete(board)) {
@@ -199,6 +218,71 @@ class HintGenerator {
   ) {
     final parts = [for (final w in wrongCells) 'R${w.row + 1}C${w.col + 1}'];
     return '${parts.join(' and ')} ${wrongCells.length == 1 ? 'is' : 'are'} wrong';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Wrong-note detection
+  // ---------------------------------------------------------------------------
+
+  /// The solution implied by the current values, from a purely logical
+  /// solve - or `null` if logic alone can't finish it (e.g. a wrong value
+  /// is in the way), in which case no note can be called wrong.
+  List<int>? _solutionFromSolve(Board board) {
+    final steps = _solveAndCache(board);
+    if (steps.any((s) => s.strategy == StrategyType.backtracking)) return null;
+    final values = [
+      for (var i = 0; i < 81; i++) board.getCell(i ~/ 9, i % 9).value,
+    ];
+    for (final step in steps) {
+      for (final p in step.placements) {
+        values[p.row * 9 + p.col] = p.value;
+      }
+    }
+    return values.contains(0) ? null : values;
+  }
+
+  /// Finds empty cells whose notes exclude their correct digit. Cells with
+  /// no notes at all are not mistakes - the player just hasn't noted them.
+  Hint? _checkWrongNotes(Board board, List<int> solution) {
+    final wrongCells = <({int row, int col})>[];
+    for (var r = 0; r < 9; r++) {
+      for (var c = 0; c < 9; c++) {
+        final cell = board.getCell(r, c);
+        if (cell.isFilled || cell.candidates.isEmpty) continue;
+        if (!cell.candidates.contains(solution[r * 9 + c])) {
+          wrongCells.add((row: r, col: c));
+        }
+      }
+    }
+    if (wrongCells.isEmpty) return null;
+
+    final step = SolveStep(
+      strategy: StrategyType.wrongNote,
+      involvedCells: wrongCells,
+      description: wrongCells.length == 1
+          ? 'The notes in R${wrongCells.first.row + 1}C${wrongCells.first.col + 1} '
+                'rule out its correct digit'
+          : 'The notes in ${wrongCells.length} cells rule out their correct '
+                'digit',
+    );
+
+    // The layers point to the mistake but never reveal the digit itself -
+    // finding which note was removed by mistake is left to the player.
+    final boxes = wrongCells.map((w) => (w.row ~/ 3) * 3 + w.col ~/ 3).toSet();
+    final boxLabels = (boxes.toList()..sort()).map((b) => '${b + 1}');
+    final cells = [for (final w in wrongCells) 'R${w.row + 1}C${w.col + 1}'];
+    return Hint(
+      step: step,
+      nudge:
+          "Your notes can't lead to the solution from here \u2014 "
+          'a digit that belongs was removed from a cell',
+      strategyHint:
+          'Check the notes in '
+          'box${boxes.length > 1 ? 'es' : ''} ${boxLabels.join(' and ')}',
+      answer:
+          '${cells.join(' and ')} ${cells.length == 1 ? 'is' : 'are'} '
+          'missing the correct digit in the notes',
+    );
   }
 
   // ---------------------------------------------------------------------------

@@ -80,7 +80,11 @@ enum StrategyType {
   backtracking('Backtracking', weight: 70, tier: Difficulty.master),
 
   /// A hint that a placed value is wrong. Never part of a solve path.
-  wrongValue('Wrong Value', weight: 0, tier: Difficulty.beginner);
+  wrongValue('Wrong Value', weight: 0, tier: Difficulty.beginner),
+
+  /// A hint that a cell's notes rule out its correct digit. Never part of a
+  /// solve path.
+  wrongNote('Wrong Note', weight: 0, tier: Difficulty.beginner);
 
   /// Human-readable name.
   final String label;
@@ -102,7 +106,8 @@ enum StrategyType {
   /// Whether this is a logical solving technique (shown in the Difficulty
   /// Reference and strategy guides), as opposed to backtracking or a
   /// mistake-correction hint.
-  bool get isLogical => this != backtracking && this != wrongValue;
+  bool get isLogical =>
+      this != backtracking && this != wrongValue && this != wrongNote;
 
   /// The logical strategies of [tier], in teaching order.
   static List<StrategyType> ofTier(Difficulty tier) => [
