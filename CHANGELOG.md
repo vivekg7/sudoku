@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v1.6.1 — 2026-12-16
+
+- Updated to the latest Flutter and all packages
+- Importing data now works with files that have no direct path on Android (e.g. picked from a cloud drive)
+- macOS app now requires macOS 14 or newer
+
+---
+
 ## v1.6.0 — 2026-04-04
 
 - 4 new training games: Candidate Fill, Bulls & Cows, Spot the Pattern, Candidate Killer
