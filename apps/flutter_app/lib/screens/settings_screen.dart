@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart' show DataImportException;
 
+import '../app_version.dart';
 import '../services/data_transfer_service.dart';
 import '../services/settings_service.dart';
 import '../services/training_storage_service.dart';
@@ -113,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: const Text('About Sudoku'),
-              subtitle: const Text('v1.6.1'),
+              subtitle: const Text('v$appVersion'),
               onTap: () => _showAbout(context),
             ),
           ],
@@ -477,7 +478,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AboutDialog(
         applicationName: 'Sudoku',
-        applicationVersion: 'v1.6.1',
+        applicationVersion: 'v$appVersion',
         applicationIcon: const AppLogo(size: 48),
         children: const [
           Text(
