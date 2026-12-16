@@ -525,7 +525,8 @@ class GameState extends ChangeNotifier {
   }
 
   void _clearCellAt(int row, int col) {
-    if (_isPaused) return;
+    // A finished puzzle stays finished.
+    if (_isPaused || _puzzle!.isSolved) return;
 
     final cell = _puzzle!.board.getCell(row, col);
     if (cell.isGiven || cell.isEmpty) return;
@@ -577,7 +578,9 @@ class GameState extends ChangeNotifier {
   }
 
   void undo() {
-    if (_puzzle == null || _isPaused) return;
+    // A finished puzzle stays finished: undoing would reopen a game whose
+    // stats are already recorded.
+    if (_puzzle == null || _isPaused || _puzzle!.isSolved) return;
     final moves = _puzzle!.history.undo();
     if (moves == null) return;
 
@@ -595,7 +598,7 @@ class GameState extends ChangeNotifier {
   }
 
   void redo() {
-    if (_puzzle == null || _isPaused) return;
+    if (_puzzle == null || _isPaused || _puzzle!.isSolved) return;
     final moves = _puzzle!.history.redo();
     if (moves == null) return;
 

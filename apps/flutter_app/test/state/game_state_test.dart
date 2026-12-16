@@ -280,6 +280,12 @@ void main() {
       advance(100);
       expect(state.elapsedSeconds, solvedAt);
       expect(solvedAt, state.puzzle!.totalToFill);
+
+      // Finished means finished: no undo, no erasing.
+      state.undo();
+      state.clearCellAt(0, 2);
+      expect(state.isSolved, isTrue);
+      expect(state.isClockRunning, isFalse);
     });
   });
 

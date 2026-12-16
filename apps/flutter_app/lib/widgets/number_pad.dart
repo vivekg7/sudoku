@@ -79,7 +79,8 @@ class NumberPad extends StatelessWidget {
                   context,
                   icon: Icons.undo,
                   label: 'Undo',
-                  onPressed: gameState.puzzle?.history.canUndo == true
+                  onPressed:
+                      gameState.isPlaying && gameState.puzzle!.history.canUndo
                       ? gameState.undo
                       : null,
                 ),
@@ -87,7 +88,8 @@ class NumberPad extends StatelessWidget {
                   context,
                   icon: Icons.redo,
                   label: 'Redo',
-                  onPressed: gameState.puzzle?.history.canRedo == true
+                  onPressed:
+                      gameState.isPlaying && gameState.puzzle!.history.canRedo
                       ? gameState.redo
                       : null,
                 ),
