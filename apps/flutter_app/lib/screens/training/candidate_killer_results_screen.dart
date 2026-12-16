@@ -3,19 +3,29 @@ import 'package:sudoku_core/sudoku_core.dart';
 
 import '../../services/settings_service.dart';
 import '../../services/training_storage_service.dart';
-import '../strategy_walkthrough_screen.dart';
+import '../../widgets/training/training_board.dart';
+import '../../widgets/training/training_colors.dart';
+import '../../widgets/training/training_format.dart';
+import '../../widgets/training/training_results_scaffold.dart';
 import 'candidate_killer_screen.dart';
+import 'challenges/candidate_killer_challenge.dart';
+import 'strategy_reveal.dart';
 
 class CandidateKillerResultsScreen extends StatelessWidget {
   final TrainingScore score;
   final int? rank;
   final CandidateKillerMode mode;
-  final bool phantom; // true = wrong elimination, false = timeout only
+
+  /// True when time ran out; false after a wrong elimination.
   final bool timedOut;
+
+  /// The round that ended the run.
   final KillerChallenge challenge;
   final Set<(int, int, int)> markedEliminations;
   final Set<(int, int, int)> correctEliminations;
-  final List<(StrategyType, int, int)> roundHistory; // (strategy, found, total)
+
+  /// Each round's (strategy, eliminations found, eliminations in total).
+  final List<(StrategyType, int, int)> roundHistory;
   final SettingsService settings;
   final TrainingStorageService trainingStorage;
 
@@ -24,7 +34,6 @@ class CandidateKillerResultsScreen extends StatelessWidget {
     required this.score,
     required this.rank,
     required this.mode,
-    required this.phantom,
     required this.timedOut,
     required this.challenge,
     required this.markedEliminations,
@@ -37,417 +46,147 @@ class CandidateKillerResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final strategy = challenge.step.strategy;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Candidate Killer'),
-        automaticallyImplyLeading: false,
+    return TrainingResultsScaffold(
+      title: 'Candidate Killer',
+      icon: timedOut ? Icons.timer_off_outlined : Icons.close_rounded,
+      iconColor: timedOut ? colorScheme.onSurfaceVariant : colorScheme.error,
+      heading: timedOut ? 'Time\'s Up' : 'Wrong Elimination',
+      leading: StrategyReveal(
+        strategy: challenge.step.strategy,
+        description: challenge.step.description,
+        board: _board(context),
       ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Header icon.
-                Icon(
-                  timedOut ? Icons.timer_off_outlined : Icons.close_rounded,
-                  size: 48,
-                  color: timedOut
-                      ? colorScheme.onSurfaceVariant
-                      : colorScheme.error,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  timedOut ? "Time's Up" : 'Wrong Elimination',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Mini board with error overlay.
-                _buildErrorBoard(context),
-                const SizedBox(height: 16),
-
-                // Strategy name.
-                Text(
-                  strategy.label,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-
-                // Step description.
-                if (challenge.step.description.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      challenge.step.description,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 4),
-
-                // Strategy intro.
-                if (strategyGuides.containsKey(strategy))
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      strategyGuides[strategy]!.intro,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.7,
-                        ),
-                        fontStyle: FontStyle.italic,
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-
-                // Learn link.
-                if (strategyGuides.containsKey(strategy))
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            StrategyWalkthroughScreen(strategy: strategy),
-                      ),
-                    ),
-                    child: Text('Learn ${strategy.label} \u2192'),
-                  ),
-                const SizedBox(height: 16),
-
-                // Streak score.
-                Text(
-                  '${score.streak}',
-                  style: TextStyle(
-                    fontSize: 64,
-                    fontWeight: FontWeight.w700,
-                    color: colorScheme.primary,
-                    height: 1,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  score.streak == 1 ? 'round' : 'rounds',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Leaderboard rank.
-                if (rank == 1)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      'New Record!',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                  )
-                else if (rank != null)
-                  Text(
-                    '#$rank on the leaderboard',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                const SizedBox(height: 16),
-
-                // Stats.
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _statChip(
-                      context,
-                      label: 'Total',
-                      value: _formatTime(score.totalTimeMs),
-                    ),
-                    const SizedBox(width: 16),
-                    if (score.streak > 0)
-                      _statChip(
-                        context,
-                        label: 'Avg',
-                        value: '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // Round breakdown.
-                if (roundHistory.isNotEmpty) ...[
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'Round breakdown',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      for (final (strategy, found, total) in roundHistory)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: found == total
-                                ? Colors.green.withValues(alpha: 0.1)
-                                : found > 0
-                                ? Colors.amber.withValues(alpha: 0.1)
-                                : Colors.red.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            found == total
-                                ? '\u2713 ${strategy.label}'
-                                : found > 0
-                                ? '\u21BB ${strategy.label} ($found/$total)'
-                                : '\u2717 ${strategy.label}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: found == total
-                                  ? Colors.green.shade700
-                                  : found > 0
-                                  ? Colors.amber.shade800
-                                  : Colors.red.shade700,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                ],
-
-                // Action buttons.
-                SizedBox(
-                  width: 220,
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                        builder: (_) => CandidateKillerScreen(
-                          mode: mode,
-                          settings: settings,
-                          trainingStorage: trainingStorage,
-                        ),
-                      ),
-                    ),
-                    child: const Text('Play Again'),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: 220,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Back to Training'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      score: TrainingBigScore(
+        value: '${score.streak}',
+        unit: score.streak == 1 ? 'round' : 'rounds',
       ),
-    );
-  }
-
-  Widget _buildErrorBoard(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: AspectRatio(
-        aspectRatio: 1.0,
-        child: GridView.builder(
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 9,
-          ),
-          itemCount: 81,
-          itemBuilder: (context, index) {
-            final row = index ~/ 9;
-            final col = index % 9;
-            final value = challenge.boardValues[row][col];
-            final cellCandidates = challenge.candidates[index];
-            final isHighlighted = challenge.step.involvedCells.any(
-              (c) => c.row == row && c.col == col,
-            );
-
-            Color bg;
-            if (isHighlighted) {
-              bg = colorScheme.primary.withValues(alpha: 0.1);
-            } else {
-              bg = colorScheme.surface;
-            }
-
-            Widget content;
-            if (value == 0 && cellCandidates.isNotEmpty) {
-              content = Padding(
-                padding: const EdgeInsets.all(0.5),
-                child: GridView.count(
-                  crossAxisCount: 3,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  children: List.generate(9, (i) {
-                    final digit = i + 1;
-                    if (!cellCandidates.contains(digit)) {
-                      return const SizedBox.shrink();
-                    }
-
-                    final mark = (row, col, digit);
-                    final isCorrectElim = correctEliminations.contains(mark);
-                    final isPlayerMarked = markedEliminations.contains(mark);
-
-                    Color textColor;
-                    TextDecoration? decoration;
-
-                    if (isPlayerMarked && isCorrectElim) {
-                      // Correct mark.
-                      textColor = Colors.green;
-                      decoration = null;
-                    } else if (isPlayerMarked && !isCorrectElim) {
-                      // Phantom.
-                      textColor = colorScheme.error;
-                      decoration = TextDecoration.lineThrough;
-                    } else if (!isPlayerMarked && isCorrectElim) {
-                      // Missed.
-                      textColor = Colors.amber.shade700;
-                      decoration = null;
-                    } else {
-                      // Normal candidate.
-                      textColor = colorScheme.onSurface.withValues(alpha: 0.5);
-                      decoration = null;
-                    }
-
-                    return Center(
-                      child: Text(
-                        '$digit',
-                        style: TextStyle(
-                          fontSize: 5.5,
-                          fontWeight: (isCorrectElim || isPlayerMarked)
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                          color: textColor,
-                          decoration: decoration,
-                          decorationColor: textColor,
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              );
-            } else if (value != 0) {
-              content = Center(
-                child: FittedBox(
-                  child: Text(
-                    '$value',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w400,
-                      color: colorScheme.onSurface.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ),
-              );
-            } else {
-              content = const SizedBox.shrink();
-            }
-
-            final borderSide = BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-              width: 0.5,
-            );
-            final thickSide = BorderSide(
-              color: colorScheme.outline.withValues(alpha: 0.5),
-              width: 1.0,
-            );
-
-            return Container(
-              decoration: BoxDecoration(
-                color: bg,
-                border: Border(
-                  top: row % 3 == 0 ? thickSide : borderSide,
-                  left: col % 3 == 0 ? thickSide : borderSide,
-                  bottom: row == 8 ? thickSide : BorderSide.none,
-                  right: col == 8 ? thickSide : BorderSide.none,
-                ),
-              ),
-              child: content,
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _statChip(
-    BuildContext context, {
-    required String label,
-    required String value,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: colorScheme.onSurface,
-          ),
-        ),
-        Text(
-          label,
-          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
-        ),
+      rank: rank,
+      stats: [
+        TrainingStat('Total', formatTrainingTime(score.totalTimeMs)),
+        if (score.streak > 0)
+          TrainingStat('Avg', '${score.avgTimePerAnswer.toStringAsFixed(1)}s'),
       ],
+      details: [
+        if (roundHistory.isNotEmpty)
+          RoundBreakdown(
+            rounds: [
+              for (final (strategy, found, total) in roundHistory)
+                found == total
+                    ? (strategy.label, RoundOutcome.correct)
+                    : found > 0
+                    ? (
+                        '${strategy.label} ($found/$total)',
+                        RoundOutcome.partial,
+                      )
+                    : (strategy.label, RoundOutcome.wrong),
+            ],
+          ),
+      ],
+      onPlayAgain: () => Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => CandidateKillerScreen(
+            mode: mode,
+            settings: settings,
+            trainingStorage: trainingStorage,
+          ),
+        ),
+      ),
     );
   }
 
-  String _formatTime(int ms) {
-    final seconds = ms / 1000;
-    if (seconds < 60) return '${seconds.toStringAsFixed(1)}s';
-    final mins = seconds ~/ 60;
-    final secs = (seconds % 60).toStringAsFixed(0);
-    return '${mins}m ${secs}s';
+  /// The final board: the pattern's cells highlighted; the player's right
+  /// eliminations in the success colour, wrong ones struck through in the
+  /// error colour, and missed ones in the warning colour.
+  Widget _board(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final colors = TrainingColors.of(context);
+    final involved = {
+      for (final c in challenge.step.involvedCells) (c.row, c.col),
+    };
+
+    return TrainingBoard(
+      compact: true,
+      maxSize: 320,
+      cellAt: (r, c) {
+        final value = challenge.boardValues[r][c];
+        final candidates = challenge.candidates[r * 9 + c];
+        final background = involved.contains((r, c))
+            ? colorScheme.primary.withValues(alpha: 0.1)
+            : null;
+
+        if (value == 0 && candidates.isNotEmpty) {
+          List<int> where(bool Function(int d) test) => [
+            for (final d in candidates)
+              if (test(d)) d,
+          ];
+          final found = where(
+            (d) =>
+                markedEliminations.contains((r, c, d)) &&
+                correctEliminations.contains((r, c, d)),
+          );
+          final wrong = where(
+            (d) =>
+                markedEliminations.contains((r, c, d)) &&
+                !correctEliminations.contains((r, c, d)),
+          );
+          final missed = where(
+            (d) =>
+                !markedEliminations.contains((r, c, d)) &&
+                correctEliminations.contains((r, c, d)),
+          );
+          return TrainingCell(
+            background: background,
+            description: [
+              describeCandidates(candidates),
+              if (found.isNotEmpty) 'eliminated ${found.join(', ')}',
+              if (wrong.isNotEmpty) 'wrongly eliminated ${wrong.join(', ')}',
+              if (missed.isNotEmpty) 'missed ${missed.join(', ')}',
+            ].join(', '),
+            child: CandidateMarks(
+              digits: candidates,
+              styleFor: (d) {
+                if (found.contains(d)) {
+                  return TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colors.success,
+                  );
+                }
+                if (wrong.contains(d)) {
+                  return TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colors.error,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: colors.error,
+                  );
+                }
+                if (missed.contains(d)) {
+                  return TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: colors.warning,
+                  );
+                }
+                return TextStyle(
+                  color: colorScheme.onSurface.withValues(alpha: 0.5),
+                );
+              },
+            ),
+          );
+        }
+        return TrainingCell(
+          background: background,
+          description: value == 0 ? 'empty' : '$value',
+          child: value == 0
+              ? null
+              : BoardDigit(
+                  value,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: colorScheme.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
+        );
+      },
+    );
   }
 }
