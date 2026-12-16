@@ -2,6 +2,59 @@
 
 All notable changes to this project will be documented in this file.
 
+## v1.7.0 — 2026-12-18
+
+**Privacy and your data**
+
+- Truly offline: QR codes are now read on-device by the open-source ZXing library. Google ML Kit, Firebase usage logging and the internet permission are gone, and the Android app is about 9 MB smaller
+- Saves are crash-safe: a damaged file is set aside instead of wiping your stats, and one unreadable record no longer loses the rest
+- Import shows what the file holds and asks whether to merge or replace, backs up your current data first, and can be undone
+- Export now also includes settings and training scores
+- Android backup is limited to game data, and the privacy policy now explains it
+
+**Puzzles and solving**
+
+- Difficulty levels now match the in-app Difficulty Reference: a puzzle's level is the hardest strategy it needs. Every level is harder than before, and Master now really needs Master techniques
+- Puzzle generation no longer fails on Hard and Master
+- X-Chain no longer suggests wrong eliminations in hints and analysis
+- XY-Wing, Unique Rectangles (now in both orientations), Simple Coloring (colour wrap) and Sue de Coq (now the real technique) find every pattern they should
+- Forcing Chain is now the last resort, after ALS and Sue de Coq
+- Hints point out pencil marks that rule out a cell's real answer
+- Analysis bottlenecks now show the advanced step that unlocked a placement
+- Fixed four strategy walkthroughs that taught the wrong thing
+
+**Playing**
+
+- Continue your last game from the home screen, and open the analysis straight from the solved dialog
+- Analyze now works for resumed and scanned puzzles
+- Bookmarks are kept when you play or solve a bookmarked puzzle
+- The clock pauses while the app is in the background or a confirmation is open, hint cooldowns count game time, and solve times are exact
+- Stats now record solved, analyzed and abandoned games, so completion rate and streaks are meaningful
+- Smoother play: the board no longer redraws every second, and hints and analysis run in the background
+
+**Layouts and accessibility**
+
+- Side-by-side layout on tablets, foldables and desktop windows; phones stay in portrait
+- Screen reader support, high-contrast colours and large-text layouts
+- Full keyboard play on desktop (see the README)
+- On desktop, scan by opening an image of the QR code or pasting the puzzle code; windows are titled and sized for the board
+
+**Training**
+
+- Challenges are prepared in the background, so rounds no longer stall
+- Leaving a run asks first, and rounds pause while the app is in the background
+- Keyboard and screen reader support in every game
+- Fixed Candidate Killer's Chill mode freezing the app, and Bulls & Cows losing the score if you left during the final pause
+
+**Command-line app**
+
+- The terminal is always restored, even after Ctrl-C, `kill` or a crash; the game uses the alternate screen and follows window resizes
+- Saves and stats live in your user data folder (old files are moved there), and overwriting a save asks first
+- Hints have the same cooldowns as the app; `--import` checks the puzzle has exactly one solution; new `--version`
+- PDF export uses every CPU core and shares the app's layout
+
+---
+
 ## v1.6.1 — 2026-12-16
 
 - Updated to the latest Flutter and all packages
