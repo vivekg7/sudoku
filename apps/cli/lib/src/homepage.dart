@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:sudoku_core/sudoku_core.dart';
 
+import 'frame.dart';
 import 'input_handler.dart';
 import 'terminal.dart';
 
@@ -39,10 +40,16 @@ class ViewStatsAction extends HomeAction {}
 class QuitAction extends HomeAction {}
 
 /// Interactive TUI homepage menu.
+///
+/// Borrows the session's [Terminal] and [InputHandler]; the caller enters
+/// and leaves raw mode.
 class TuiHomepage {
   final Terminal _terminal;
   final InputHandler _input;
-  final bool _ownsTerminal;
+
+  /// One-off messages shown under the menu, e.g. that a game was saved.
+  final List<String> notices;
+
   final Completer<HomeAction> _actionComplete = Completer<HomeAction>();
 
   int _selectedIndex = 0;
@@ -76,32 +83,30 @@ class TuiHomepage {
     'Generate',
   ];
 
-  /// Creates a TUI homepage. If [terminal] and [input] are provided, they are
-  /// borrowed (not disposed on exit). Otherwise new ones are created and owned.
-  TuiHomepage({Terminal? terminal, InputHandler? input})
-    : _terminal = terminal ?? Terminal(),
-      _input = input ?? InputHandler(),
-      _ownsTerminal = terminal == null;
+  TuiHomepage({
+    required this._terminal,
+    required this._input,
+    this.notices = const [],
+  });
 
   /// Show the homepage and return the user's chosen action.
   Future<HomeAction> show() async {
-    if (_ownsTerminal) _terminal.init();
     _terminal.clear();
+    _redraw();
+    final keys = _input.keys.listen(_onKey);
+    final resizes = _terminal.resizes.listen((_) => _redraw());
     try {
-      if (_ownsTerminal) _input.start();
-      _redraw();
-
-      final subscription = _input.keys.listen(_onKey);
-      final action = await _actionComplete.future;
-
-      await subscription.cancel();
-      return action;
+      return await _actionComplete.future;
     } finally {
-      if (_ownsTerminal) {
-        await _input.stop();
-        _terminal.dispose();
-      }
+      await keys.cancel();
+      await resizes.cancel();
     }
+  }
+
+  /// Several keys can arrive before the subscription is cancelled; only the
+  /// first action counts.
+  void _complete(HomeAction action) {
+    if (!_actionComplete.isCompleted) _actionComplete.complete(action);
   }
 
   void _onKey(KeyEvent event) {
@@ -143,10 +148,10 @@ class TuiHomepage {
             _selectedIndex = 3;
             _selectMainItem();
           case 'q':
-            _actionComplete.complete(QuitAction());
+            _complete(QuitAction());
         }
       case EscapeKey() || InterruptKey():
-        _actionComplete.complete(QuitAction());
+        _complete(QuitAction());
       default:
         break;
     }
@@ -159,15 +164,15 @@ class TuiHomepage {
         _difficultyIndex = 0;
         _redraw();
       case 1:
-        _actionComplete.complete(LoadGameAction());
+        _complete(LoadGameAction());
       case 2:
         _screen = _Screen.pdfOptions;
         _pdfOptionIndex = 0;
         _redraw();
       case 3:
-        _actionComplete.complete(ViewStatsAction());
+        _complete(ViewStatsAction());
       case 4:
-        _actionComplete.complete(QuitAction());
+        _complete(QuitAction());
     }
   }
 
@@ -182,21 +187,17 @@ class TuiHomepage {
         _difficultyIndex = (_difficultyIndex + 1) % _difficulties.length;
         _redraw();
       case EnterKey():
-        _actionComplete.complete(
-          NewGameAction(_difficulties[_difficultyIndex]),
-        );
+        _complete(NewGameAction(_difficulties[_difficultyIndex]));
       case CharKey(char: final c):
         if (c == ' ') {
-          _actionComplete.complete(
-            NewGameAction(_difficulties[_difficultyIndex]),
-          );
+          _complete(NewGameAction(_difficulties[_difficultyIndex]));
         } else {
           final idx = _difficultyShortcut(c);
           if (idx != null) {
-            _actionComplete.complete(NewGameAction(_difficulties[idx]));
+            _complete(NewGameAction(_difficulties[idx]));
           }
         }
-      case EscapeKey():
+      case EscapeKey() || InterruptKey():
         _screen = _Screen.main;
         _redraw();
       default:
@@ -246,7 +247,7 @@ class TuiHomepage {
           _adjustPdfOption(1);
           _redraw();
         }
-      case EscapeKey():
+      case EscapeKey() || InterruptKey():
         _screen = _Screen.main;
         _redraw();
       default:
@@ -277,7 +278,7 @@ class TuiHomepage {
     final gridTag = _pdfRoughGrid ? '_grid' : '';
     final filename = 'sudoku_${diff.name}_${_pdfCount}x$hintsTag$gridTag.pdf';
 
-    _actionComplete.complete(
+    _complete(
       ExportPdfAction(
         difficulty: diff,
         count: _pdfCount,
@@ -291,17 +292,15 @@ class TuiHomepage {
 
   void _redraw() {
     final buf = StringBuffer();
-    buf.write('\x1B[2J\x1B[H'); // clear screen
-
     buf.writeln();
     buf.writeln(
-      '${Ansi.bold}${Ansi.fgCyan}  ┏━━━━━━━━━━━━━━━━━━━━━┓${Ansi.reset}',
+      '${Ansi.bold}${Ansi.fgCyan}  ┏━━━━━━━━━━━━━━━━━━━━━━━┓${Ansi.reset}',
     );
     buf.writeln(
       '${Ansi.bold}${Ansi.fgCyan}  ┃      S U D O K U      ┃${Ansi.reset}',
     );
     buf.writeln(
-      '${Ansi.bold}${Ansi.fgCyan}  ┗━━━━━━━━━━━━━━━━━━━━━┛${Ansi.reset}',
+      '${Ansi.bold}${Ansi.fgCyan}  ┗━━━━━━━━━━━━━━━━━━━━━━━┛${Ansi.reset}',
     );
     buf.writeln();
 
@@ -314,7 +313,25 @@ class TuiHomepage {
         _drawPdfOptions(buf);
     }
 
-    stdout.write(buf);
+    final width = _terminal.width;
+    final height = _terminal.height;
+    final lines = buf.toString().split('\n');
+    if (lines.last.isEmpty) lines.removeLast();
+    if (notices.isNotEmpty && _screen == _Screen.main) {
+      lines.add('');
+      for (final notice in notices) {
+        for (final line in wrap(notice, width - 2)) {
+          lines.add('${Ansi.fgYellow}  $line${Ansi.reset}');
+        }
+      }
+    }
+    _terminal.write(
+      composeFrame(
+        fits(lines, width, height)
+            ? lines
+            : tooSmallLines(sizeOf(lines), width, height),
+      ),
+    );
   }
 
   void _drawMainMenu(StringBuffer buf) {
@@ -391,6 +408,9 @@ class ClassicHomepage {
       print('');
       stdout.write('Choose (1-5): ');
       final choice = stdin.readLineSync()?.trim();
+      // End of input (Ctrl-D, or a pipe that ran dry): nothing more will
+      // ever be chosen, so quit rather than spin on "Invalid choice".
+      if (choice == null) return QuitAction();
 
       switch (choice) {
         case '1' || 'n':

@@ -1,7 +1,8 @@
-import 'dart:io';
+import 'dart:math';
 
 import 'package:sudoku_core/sudoku_core.dart';
 
+import 'frame.dart';
 import 'terminal.dart';
 
 /// All state needed to render a single frame.
@@ -22,6 +23,12 @@ class RenderState {
   final Set<(int, int)> hintCells;
   final int? quoteId;
 
+  /// The hint currently shown, if any.
+  final String? hintText;
+
+  /// What pressing `h` again will do (or how long until it can).
+  final String? hintFooter;
+
   const RenderState({
     required this.board,
     required this.cursorRow,
@@ -38,32 +45,106 @@ class RenderState {
     this.conflictCells = const {},
     this.hintCells = const {},
     this.quoteId,
+    this.hintText,
+    this.hintFooter,
   });
 }
 
 /// Renders the Sudoku board with ANSI colors and styling.
 class TuiRenderer {
-  /// Renders a complete frame to a string buffer, then writes it all at once.
-  void renderFrame(RenderState state) {
-    final buf = StringBuffer();
-    buf.write('\x1B[2J\x1B[H'); // Clear screen, cursor home
+  static const _helpItems = [
+    'Arrows/WASD:move',
+    '1-9:place',
+    '0/Del:clear',
+    'n:notes',
+    'f:fill notes',
+    'c:candidates',
+    'h:hint',
+    'u:undo',
+    'r:redo',
+    'p:pause',
+    'x:reveal',
+    '!:analyze',
+    'q:quit',
+  ];
 
-    _renderHeader(buf, state);
-    _renderQuote(buf, state);
-    buf.writeln();
-
-    if (state.showCandidates) {
-      _renderBoardWithCandidates(buf, state);
-    } else {
-      _renderBoard(buf, state);
+  /// Builds the lines of one frame for a [width] x [height] window.
+  ///
+  /// Spacing, the quote and finally the key help are dropped when the
+  /// window is short. The candidate board needs about 60 x 41; in a smaller
+  /// window the plain board is shown instead, with a note. If even that
+  /// doesn't fit, the frame says how big the window needs to be.
+  List<String> frameLines(RenderState state, int width, int height) {
+    final layouts = _layouts(
+      state,
+      width,
+      height,
+      candidates: state.showCandidates,
+    );
+    for (final lines in layouts) {
+      if (fits(lines, width, height)) return lines;
     }
+    if (state.showCandidates) {
+      final (needW, needH) = sizeOf(layouts.last);
+      final plain = _layouts(
+        state,
+        width,
+        height,
+        candidates: false,
+        note: 'Window too small to show candidates (needs $needW x $needH).',
+      );
+      for (final lines in plain) {
+        if (fits(lines, width, height)) return lines;
+      }
+      return tooSmallLines(sizeOf(plain.last), width, height);
+    }
+    return tooSmallLines(sizeOf(layouts.last), width, height);
+  }
 
-    buf.writeln();
-    _renderStatusBar(buf, state);
-    buf.writeln();
-    _renderHelpBar(buf, state);
+  /// Candidate layouts for one frame, roomiest first.
+  List<List<String>> _layouts(
+    RenderState state,
+    int width,
+    int height, {
+    required bool candidates,
+    String? note,
+  }) {
+    final header = _bufferLines((buf) => _renderHeader(buf, state));
+    final quote = _quoteLine(state, width);
+    final board = _bufferLines(
+      (buf) => candidates
+          ? _renderBoardWithCandidates(buf, state)
+          : _renderBoard(buf, state),
+    );
+    var status = _statusLines(state, width);
+    if (note != null) {
+      final noteLine = '${Ansi.fgYellow}  ${truncate(note, width - 2)}';
+      // Take the place of an empty status line rather than add a row.
+      status = status.length == 1 && status.single.isEmpty
+          ? [noteLine]
+          : [noteLine, ...status];
+    }
+    final help = _helpLines(width);
+    final room = max(height - header.length - board.length, 1);
+    return [
+      [...header, ?quote, '', ...board, '', ...status, '', ...help],
+      [...header, ?quote, ...board, ...status, ...help],
+      [...header, ...board, ...status, ...help],
+      // Last resort: no key help, and as much status as fits.
+      [...header, ...board, ...status.take(room)],
+    ];
+  }
 
-    stdout.write(buf.toString());
+  /// Builds a complete frame ready to write to the terminal.
+  String renderFrame(RenderState state, int width, int height) =>
+      composeFrame(frameLines(state, width, height));
+
+  static List<String> _bufferLines(void Function(StringBuffer) render) {
+    final buf = StringBuffer();
+    render(buf);
+    final lines = buf.toString().split('\n');
+    if (lines.last.isEmpty) lines.removeLast();
+    return lines;
   }
 
   void _renderHeader(StringBuffer buf, RenderState state) {
@@ -94,14 +175,12 @@ class TuiRenderer {
     buf.writeln();
   }
 
-  void _renderQuote(StringBuffer buf, RenderState state) {
-    if (state.quoteId == null) return;
+  String? _quoteLine(RenderState state, int width) {
+    if (state.quoteId == null) return null;
     final quote = QuoteRepository.instance.getById(state.quoteId!);
-    if (quote == null) return;
-    buf.write(
-      '${Ansi.fgGray}${Ansi.dim}  "${quote.text}" - ${quote.author}${Ansi.reset}',
-    );
-    buf.writeln();
+    if (quote == null) return null;
+    final text = truncate('"${quote.text}" - ${quote.author}', width - 2);
+    return '${Ansi.fgGray}${Ansi.dim}  $text${Ansi.reset}';
   }
 
   void _renderBoard(StringBuffer buf, RenderState state) {
@@ -444,35 +523,49 @@ class TuiRenderer {
     );
   }
 
-  void _renderStatusBar(StringBuffer buf, RenderState state) {
+  /// Status, prompt and hint lines; always at least one line so the help
+  /// bar doesn't jump up and down as messages come and go.
+  List<String> _statusLines(RenderState state, int width) {
+    final lines = <String>[];
+    void add(String style, String text) {
+      for (final line in wrap(text, width - 2)) {
+        lines.add('$style  $line${Ansi.reset}');
+      }
+    }
+
     if (state.solved) {
-      buf.write('${Ansi.bold}${Ansi.fgGreen}  ');
-      buf.write('Congratulations! Puzzle solved in ${state.timerText}');
-      buf.write(Ansi.reset);
-      buf.writeln();
-      return;
-    }
-
-    if (state.confirmPrompt != null) {
-      buf.write(
-        '${Ansi.bold}${Ansi.fgYellow}  ${state.confirmPrompt}${Ansi.reset}',
+      add(
+        '${Ansi.bold}${Ansi.fgGreen}',
+        'Congratulations! Puzzle solved in ${state.timerText}. '
+            'Press any key to continue.',
       );
-      buf.writeln();
-      return;
+      return lines;
     }
-
-    if (state.statusMessage != null) {
-      buf.write('${Ansi.fgWhite}  ${state.statusMessage}${Ansi.reset}');
-      buf.writeln();
+    if (state.confirmPrompt != null) {
+      add('${Ansi.bold}${Ansi.fgYellow}', state.confirmPrompt!);
+    } else if (state.statusMessage != null) {
+      add(Ansi.fgWhite, state.statusMessage!);
     }
+    if (state.hintText != null) add(Ansi.fgGreen, state.hintText!);
+    if (state.hintFooter != null) add(Ansi.fgGray, state.hintFooter!);
+    if (lines.isEmpty) lines.add('');
+    return lines;
   }
 
-  void _renderHelpBar(StringBuffer buf, RenderState state) {
-    buf.write('${Ansi.fgGray}  ');
-    buf.write('Arrows/WASD:move  1-9:place  n:notes  h:hint  ');
-    buf.write('u:undo  r:redo  c:candidates  p:pause  q:quit');
-    buf.write(Ansi.reset);
-    buf.writeln();
+  List<String> _helpLines(int width) {
+    final lines = <String>[];
+    var line = '';
+    for (final item in _helpItems) {
+      final candidate = line.isEmpty ? item : '$line  $item';
+      if (candidate.length <= width - 2 || line.isEmpty) {
+        line = candidate;
+      } else {
+        lines.add(line);
+        line = item;
+      }
+    }
+    lines.add(line);
+    return [for (final l in lines) '${Ansi.fgGray}  $l${Ansi.reset}'];
   }
 
   bool _isRelated(int r, int c, int cursorRow, int cursorCol) {

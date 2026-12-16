@@ -3,19 +3,22 @@ import 'dart:async';
 import 'package:sudoku_core/sudoku_core.dart';
 
 import 'game_timer.dart';
+import 'hint_ladder.dart';
 import 'input_handler.dart';
 import 'terminal.dart';
 import 'tui_renderer.dart';
 
 /// Interactive TUI Sudoku game with raw keyboard input and real-time updates.
+///
+/// Borrows the session's [Terminal] and [InputHandler]; the caller enters
+/// and leaves raw mode.
 class TuiGame {
   final Puzzle puzzle;
   final Terminal _terminal;
   final InputHandler _input;
-  final bool _ownsTerminal;
   final TuiRenderer _renderer = TuiRenderer();
   final GameTimer _timer = GameTimer();
-  final HintGenerator _hintGen = HintGenerator();
+  final HintLadder _hints;
 
   int _cursorRow = 0;
   int _cursorCol = 0;
@@ -23,15 +26,9 @@ class TuiGame {
   bool _showCandidates = false;
   bool _paused = false;
 
-  // Hint state
-  Hint? _currentHint;
-  int _hintLayer = 0;
-  final Map<HintLevel, int> _hintCounts = {};
-  final Map<StrategyType, int> _hintStrategyCounts = {};
+  int _mistakeCount;
 
-  int _mistakeCount = 0;
-
-  // Analysis result (printed after TUI exits).
+  // Analysis result, shown after the game ends.
   PuzzleAnalysis? _analysis;
 
   // Status messages
@@ -44,18 +41,21 @@ class TuiGame {
 
   // Game completion
   final Completer<void> _gameComplete = Completer<void>();
-  Timer? _timerTick;
 
-  /// Creates a TUI game. If [terminal] and [input] are provided, they are
-  /// borrowed (not disposed on exit). Otherwise new ones are created and owned.
+  /// Creates a game. [initialElapsedSeconds], [hintsByLevel],
+  /// [hintsByStrategy] and [mistakeCount] restore a saved game's progress.
   TuiGame(
     this.puzzle, {
-    Terminal? terminal,
-    InputHandler? input,
+    required this._terminal,
+    required this._input,
     int initialElapsedSeconds = 0,
-  }) : _terminal = terminal ?? Terminal(),
-       _input = input ?? InputHandler(),
-       _ownsTerminal = terminal == null {
+    Map<HintLevel, int> hintsByLevel = const {},
+    Map<StrategyType, int> hintsByStrategy = const {},
+    this._mistakeCount = 0,
+  }) : _hints = HintLadder(
+         counts: hintsByLevel,
+         strategyCounts: hintsByStrategy,
+       ) {
     if (initialElapsedSeconds > 0) {
       _timer.setInitialOffset(initialElapsedSeconds);
     }
@@ -64,39 +64,41 @@ class TuiGame {
   /// Current elapsed seconds (for saving).
   int get elapsedSeconds => _timer.elapsedSeconds;
 
-  /// Runs the TUI game loop. Returns when the game is finished.
+  /// Hints taken so far, by layer (for saving).
+  Map<HintLevel, int> get hintsByLevel => _hints.counts;
+
+  /// Hints taken so far, by strategy (for saving).
+  Map<StrategyType, int> get hintsByStrategy => _hints.strategyCounts;
+
+  /// Conflicting placements so far (for saving).
+  int get mistakeCount => _mistakeCount;
+
+  /// Runs the game until the player quits or finishes.
   Future<void> run() async {
-    if (_ownsTerminal) _terminal.init();
     _terminal.clear();
+    _timer.start();
+    _redraw();
+
+    // Redraw every second for the clock and the hint cooldown countdown.
+    final tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!puzzle.isSolved) _redraw();
+    });
+    final keys = _input.keys.listen(_onKey);
+    final resizes = _terminal.resizes.listen((_) => _redraw());
     try {
-      _timer.start();
-      if (_ownsTerminal) _input.start();
-
-      _redraw();
-
-      _timerTick = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => _onTimerTick(),
-      );
-
-      final subscription = _input.keys.listen(_onKey);
-
       await _gameComplete.future;
-
-      _timerTick?.cancel();
-      await subscription.cancel();
     } finally {
-      if (_ownsTerminal) {
-        await _input.stop();
-        _terminal.dispose();
-      }
+      tick.cancel();
+      _timer.pause();
+      await keys.cancel();
+      await resizes.cancel();
     }
   }
 
-  void _onTimerTick() {
-    if (!_paused && !puzzle.isSolved) {
-      _redraw();
-    }
+  /// Ends [run]. Several keys can arrive before the key subscription is
+  /// cancelled, so this must tolerate being called again.
+  void _finish() {
+    if (!_gameComplete.isCompleted) _gameComplete.complete();
   }
 
   void _onKey(KeyEvent event) {
@@ -106,17 +108,24 @@ class TuiGame {
       return;
     }
 
+    // When solved, any key exits
+    if (puzzle.isSolved) {
+      _finish();
+      return;
+    }
+
+    // Ctrl-C asks before quitting, like q; a second Ctrl-C confirms.
+    if (event is InterruptKey) {
+      _pendingConfirm = _ConfirmAction.quit;
+      _redraw();
+      return;
+    }
+
     // When paused, only handle unpause
     if (_paused) {
       if (event is CharKey && (event.char == 'p' || event.char == ' ')) {
         _togglePause();
       }
-      return;
-    }
-
-    // When solved, any key exits
-    if (puzzle.isSolved) {
-      _gameComplete.complete();
       return;
     }
 
@@ -133,11 +142,7 @@ class TuiGame {
           _statusMessage = null;
           _redraw();
         }
-      case InterruptKey():
-        _handleChar('q');
-      case EnterKey():
-        break;
-      case UnknownKey():
+      case EnterKey() || InterruptKey() || UnknownKey():
         break;
     }
   }
@@ -204,36 +209,32 @@ class TuiGame {
   }
 
   void _handleConfirmation(KeyEvent event) {
-    if (event is! CharKey) {
-      _pendingConfirm = null;
+    final action = _pendingConfirm!;
+    _pendingConfirm = null;
+
+    final confirmed = switch (event) {
+      CharKey(:final char) => char.toLowerCase() == 'y',
+      InterruptKey() => action == _ConfirmAction.quit,
+      _ => false,
+    };
+
+    if (!confirmed) {
+      _statusMessage = 'Cancelled.';
       _redraw();
       return;
     }
 
-    final answer = event.char.toLowerCase();
-    final action = _pendingConfirm!;
-    _pendingConfirm = null;
-
-    if (answer == 'y') {
-      switch (action) {
-        case _ConfirmAction.quit:
-          _timer.pause();
-          _gameComplete.complete();
-          return;
-        case _ConfirmAction.solve:
-          _solvePuzzle();
-          return;
-        case _ConfirmAction.save:
-          _saveAndQuit();
-          return;
-        case _ConfirmAction.analyze:
-          _analyzePuzzle();
-          return;
-      }
+    switch (action) {
+      case _ConfirmAction.quit:
+        _finish();
+      case _ConfirmAction.solve:
+        _solvePuzzle();
+      case _ConfirmAction.analyze:
+        _analyzePuzzle();
+      case _ConfirmAction.revealAnswer:
+        _hints.revealAnswer();
+        _showHint();
     }
-
-    _statusMessage = 'Cancelled.';
-    _redraw();
   }
 
   void _moveCursor(Direction dir) {
@@ -407,52 +408,35 @@ class TuiGame {
   }
 
   void _handleHint() {
-    if (_currentHint == null || _hintLayer >= 3) {
-      final result = _hintGen.generateHint(puzzle.board);
-      _hintLayer = 0;
-
-      switch (result) {
-        case HintFound(:final hint):
-          _currentHint = hint;
-        case HintNeedsCandidates(:final placementHint):
-          // Auto-fill candidates in CLI mode for better hints.
-          computeCandidates(puzzle.board);
-          final retry = _hintGen.generateHint(puzzle.board);
-          _currentHint = switch (retry) {
-            HintFound(:final hint) => hint,
-            _ => placementHint,
-          };
-        case HintNotAvailable():
-          _currentHint = null;
-      }
-
-      if (_currentHint == null) {
+    switch (_hints.request(puzzle, fillCandidates: _fillForHint)) {
+      case HintStep.shown:
+        _showHint();
+      case HintStep.coolingDown:
+        // The footer already counts down; nothing else to say.
+        _redraw();
+      case HintStep.needsConfirmation:
+        _pendingConfirm = _ConfirmAction.revealAnswer;
+        _redraw();
+      case HintStep.unavailable:
         _statusMessage = 'No hint available.';
         _hintCells = {};
         _redraw();
-        return;
-      }
     }
+  }
 
-    _hintLayer++;
-    final level = HintLevel.values[_hintLayer - 1];
-    final text = _currentHint!.textForLevel(level);
-
-    _hintCounts[level] = (_hintCounts[level] ?? 0) + 1;
-    final strategy = _currentHint!.step.strategy;
-    _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
-
-    _statusMessage = 'Hint (${level.name}): $text';
-
-    // Show involved cells on full hint
-    if (_hintLayer >= 3) {
-      _hintCells = _currentHint!.step.involvedCells
-          .map((c) => (c.row, c.col))
-          .toSet();
-    } else {
-      _hintCells = {};
+  void _fillForHint() {
+    if (_fillCandidates(show: false) > 0) {
+      _statusMessage =
+          'Filled in candidates so the hint can use them '
+          '(u to undo).';
     }
+  }
 
+  void _showHint() {
+    // Highlight the cells involved once the answer is revealed.
+    _hintCells = _hints.layer >= 3
+        ? {for (final c in _hints.hint!.step.involvedCells) (c.row, c.col)}
+        : {};
     _redraw();
   }
 
@@ -469,6 +453,8 @@ class TuiGame {
   }
 
   void _solvePuzzle() {
+    // A revealed solution is not a solve: keep it out of the solved stats.
+    puzzle.completionType = CompletionType.analyzed;
     for (var r = 0; r < 9; r++) {
       for (var c = 0; c < 9; c++) {
         final cell = puzzle.board.getCell(r, c);
@@ -482,12 +468,18 @@ class TuiGame {
     _redraw();
   }
 
-  void _saveAndQuit() {
-    _timer.pause();
-    _gameComplete.complete();
+  void _handleFill() {
+    final filled = _fillCandidates();
+    _statusMessage = filled == 0
+        ? 'All candidates already filled.'
+        : 'Filled candidates for $filled cells.';
+    _redraw();
   }
 
-  void _handleFill() {
+  /// Fills every empty cell's candidates from its peers as one undoable
+  /// move; returns how many cells changed. [show] switches the board to the
+  /// candidate view.
+  int _fillCandidates({bool show = true}) {
     final board = puzzle.board;
     final moves = <Move>[];
 
@@ -520,15 +512,12 @@ class TuiGame {
       }
     }
 
-    if (moves.isEmpty) {
-      _statusMessage = 'All candidates already filled.';
-    } else {
+    if (moves.isNotEmpty) {
       puzzle.history.pushAll(moves);
       _clearHint();
-      if (!_showCandidates) _showCandidates = true;
-      _statusMessage = 'Filled candidates for ${moves.length} cells.';
+      if (show) _showCandidates = true;
     }
-    _redraw();
+    return moves.length;
   }
 
   void _analyzePuzzle() {
@@ -550,15 +539,14 @@ class TuiGame {
 
     _statusMessage = null;
     _redraw();
-    _gameComplete.complete();
+    _finish();
   }
 
   /// Analysis result, available after analyze is called.
   PuzzleAnalysis? get analysis => _analysis;
 
   void _clearHint() {
-    _currentHint = null;
-    _hintLayer = 0;
+    _hints.reset();
     _hintCells = {};
   }
 
@@ -586,6 +574,7 @@ class TuiGame {
   }
 
   void _redraw() {
+    final showHint = !puzzle.isSolved && _hints.text != null;
     final state = RenderState(
       board: puzzle.board,
       cursorRow: _cursorRow,
@@ -602,16 +591,22 @@ class TuiGame {
       conflictCells: _conflictCells,
       hintCells: _hintCells,
       quoteId: puzzle.quoteId,
+      hintText: showHint
+          ? 'Hint (${_hints.level!.name}): ${_hints.text}'
+          : null,
+      hintFooter: showHint ? _hints.footer() : null,
     );
-    _renderer.renderFrame(state);
+    _terminal.write(
+      _renderer.renderFrame(state, _terminal.width, _terminal.height),
+    );
   }
 
   String _confirmPromptText() {
     return switch (_pendingConfirm!) {
       _ConfirmAction.quit => 'Quit game? (y/n)',
       _ConfirmAction.solve => 'Reveal solution? This ends the game. (y/n)',
-      _ConfirmAction.save => 'Save game before quitting? (y/n)',
       _ConfirmAction.analyze => 'Analyze puzzle? This ends the game. (y/n)',
+      _ConfirmAction.revealAnswer => 'Reveal the answer? (y/n)',
     };
   }
 
@@ -622,8 +617,8 @@ class TuiGame {
     solveTimeSeconds: _timer.elapsedSeconds,
     completed:
         puzzle.isSolved && puzzle.completionType != CompletionType.analyzed,
-    hintsByLevel: Map.of(_hintCounts),
-    hintsByStrategy: Map.of(_hintStrategyCounts),
+    hintsByLevel: Map.of(_hints.counts),
+    hintsByStrategy: Map.of(_hints.strategyCounts),
     playedAt: DateTime.now(),
     puzzleId: puzzle.initialBoard.toFlatString(),
     mistakeCount: _mistakeCount,
@@ -633,4 +628,4 @@ class TuiGame {
   );
 }
 
-enum _ConfirmAction { quit, solve, save, analyze }
+enum _ConfirmAction { quit, solve, analyze, revealAnswer }

@@ -206,7 +206,7 @@ class InputHandler {
 
   InputHandler({
     Stream<List<int>>? source,
-    this.escapeTimeout = const Duration(milliseconds: 50),
+    this.escapeTimeout = const Duration(milliseconds: 100),
   }) : _source = source ?? stdin;
 
   /// Parsed key events.

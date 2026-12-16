@@ -4,29 +4,35 @@ import 'package:sudoku_core/sudoku_core.dart';
 
 import 'board_renderer.dart';
 import 'game_timer.dart';
+import 'hint_ladder.dart';
 
 /// Interactive Sudoku game session for the CLI.
 class Game {
   final Puzzle puzzle;
   final BoardRenderer _renderer = BoardRenderer();
   final GameTimer _timer = GameTimer();
-  final HintGenerator _hintGen = HintGenerator();
+  final HintLadder _hints;
 
   int _cursorRow = 0;
   int _cursorCol = 0;
   bool _showCandidates = false;
-  int _mistakeCount = 0;
-
-  // Hint state.
-  Hint? _currentHint;
-  int _hintLayer = 0; // 0 = none shown, 1 = nudge, 2 = strategy, 3 = answer
-  final Map<HintLevel, int> _hintCounts = {};
-  final Map<StrategyType, int> _hintStrategyCounts = {};
+  int _mistakeCount;
 
   // Analysis result (printed after game loop exits).
   PuzzleAnalysis? _analysis;
 
-  Game(this.puzzle, {int initialElapsedSeconds = 0}) {
+  /// Creates a game. [initialElapsedSeconds], [hintsByLevel],
+  /// [hintsByStrategy] and [mistakeCount] restore a saved game's progress.
+  Game(
+    this.puzzle, {
+    int initialElapsedSeconds = 0,
+    Map<HintLevel, int> hintsByLevel = const {},
+    Map<StrategyType, int> hintsByStrategy = const {},
+    this._mistakeCount = 0,
+  }) : _hints = HintLadder(
+         counts: hintsByLevel,
+         strategyCounts: hintsByStrategy,
+       ) {
     if (initialElapsedSeconds > 0) {
       _timer.setInitialOffset(initialElapsedSeconds);
     }
@@ -34,6 +40,15 @@ class Game {
 
   /// Current elapsed seconds (for saving).
   int get elapsedSeconds => _timer.elapsedSeconds;
+
+  /// Hints taken so far, by layer (for saving).
+  Map<HintLevel, int> get hintsByLevel => _hints.counts;
+
+  /// Hints taken so far, by strategy (for saving).
+  Map<StrategyType, int> get hintsByStrategy => _hints.strategyCounts;
+
+  /// Conflicting placements so far (for saving).
+  int get mistakeCount => _mistakeCount;
 
   /// Runs the interactive game loop.
   void run() {
@@ -44,7 +59,13 @@ class Game {
     while (!puzzle.isSolved) {
       stdout.write('\n> ');
       final line = stdin.readLineSync()?.trim();
-      if (line == null || line.isEmpty) continue;
+      // End of input (Ctrl-D, or a pipe that ran dry): stop rather than spin.
+      if (line == null) {
+        _timer.pause();
+        print('');
+        break;
+      }
+      if (line.isEmpty) continue;
 
       if (!_handleCommand(line)) break;
 
@@ -53,7 +74,7 @@ class Game {
         _printBoard();
         print('\nCongratulations! Puzzle solved!');
         print('Time: ${_timer.formatted}');
-        print('Hints used: ${_totalHints()}');
+        print('Hints used: ${_hints.total}');
         break;
       }
     }
@@ -355,60 +376,55 @@ class Game {
   }
 
   void _handleHint() {
-    if (_currentHint == null || _hintLayer >= 3) {
-      // Generate a new hint.
-      final result = _hintGen.generateHint(puzzle.board);
-      _hintLayer = 0;
+    final step = _hints.request(
+      puzzle,
+      fillCandidates: () {
+        if (_fillCandidates() > 0) {
+          print(
+            'Filled in candidates so the hint can use them (undo to '
+            'take them back).',
+          );
+        }
+      },
+    );
 
-      switch (result) {
-        case HintFound(:final hint):
-          _currentHint = hint;
-        case HintNeedsCandidates(:final placementHint):
-          // Auto-fill candidates in CLI mode for better hints.
-          computeCandidates(puzzle.board);
-          final retry = _hintGen.generateHint(puzzle.board);
-          _currentHint = switch (retry) {
-            HintFound(:final hint) => hint,
-            _ => placementHint,
-          };
-        case HintNotAvailable():
-          _currentHint = null;
-      }
-
-      if (_currentHint == null) {
+    switch (step) {
+      case HintStep.unavailable:
         print('No hint available - the board may be in an invalid state.');
         return;
-      }
+      case HintStep.coolingDown:
+        print(_hints.footer(key: '"hint"') ?? '');
+        return;
+      case HintStep.needsConfirmation:
+        stdout.write('Reveal the answer? (y/n): ');
+        final answer = stdin.readLineSync()?.trim().toLowerCase();
+        if (answer != 'y') {
+          print('Cancelled.');
+          return;
+        }
+        _hints.revealAnswer();
+      case HintStep.shown:
+        break;
     }
 
-    _hintLayer++;
-    final level = HintLevel.values[_hintLayer - 1];
-    final text = _currentHint!.textForLevel(level);
+    print('Hint (${_hints.level!.name}): ${_hints.text}');
 
-    // Track hint usage.
-    _hintCounts[level] = (_hintCounts[level] ?? 0) + 1;
-    final strategy = _currentHint!.step.strategy;
-    _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
-
-    print('Hint (${level.name}): $text');
-
-    if (_hintLayer >= 3) {
+    if (_hints.layer >= 3) {
       // Show involved cells.
-      final cells = _currentHint!.step.involvedCells;
+      final cells = _hints.hint!.step.involvedCells;
       if (cells.isNotEmpty) {
-        final highlights = cells.toSet();
         print('');
         print(
           _renderer.render(
             puzzle.board,
             selectedRow: _cursorRow,
             selectedCol: _cursorCol,
-            highlights: highlights,
+            highlights: cells.toSet(),
           ),
         );
       }
-      print('Type "hint" again for the next step.');
     }
+    print(_hints.footer(key: '"hint"') ?? '');
   }
 
   void _handleSolve() {
@@ -418,6 +434,9 @@ class Game {
       print('Cancelled.');
       return;
     }
+
+    // A revealed solution is not a solve: keep it out of the solved stats.
+    puzzle.completionType = CompletionType.analyzed;
 
     // Fill in the solution.
     for (var r = 0; r < 9; r++) {
@@ -435,8 +454,8 @@ class Game {
   }
 
   void _printBoard() {
-    // Clear screen for a cleaner experience.
-    print('\x1B[2J\x1B[H');
+    // Clear screen for a cleaner experience (not when output is piped).
+    if (stdout.hasTerminal) stdout.write('\x1B[2J\x1B[H');
     print(
       'Sudoku - ${puzzle.difficulty.label}    Time: ${_timer.formatted}'
       '    Empty: ${puzzle.emptyCellCount}',
@@ -485,24 +504,32 @@ class Game {
     print('Time: ${_timer.formatted}');
     print('Cells remaining: ${puzzle.emptyCellCount}');
     print('Mistakes: $_mistakeCount');
-    print('Hints used: ${_totalHints()}');
-    if (_hintCounts.isNotEmpty) {
-      for (final e in _hintCounts.entries) {
-        print('  ${e.key.name}: ${e.value}');
-      }
+    print('Hints used: ${_hints.total}');
+    for (final e in _hints.counts.entries) {
+      print('  ${e.key.name}: ${e.value}');
     }
-    if (_hintStrategyCounts.isNotEmpty) {
+    if (_hints.strategyCounts.isNotEmpty) {
       print('Hints by strategy:');
-      for (final e in _hintStrategyCounts.entries) {
+      for (final e in _hints.strategyCounts.entries) {
         print('  ${e.key.label}: ${e.value}');
       }
     }
     print('Moves: ${puzzle.history.undoCount}');
   }
 
-  int _totalHints() => _hintCounts.values.fold(0, (sum, c) => sum + c);
-
   void _handleFill() {
+    final filled = _fillCandidates();
+    if (filled == 0) {
+      print('All candidates already filled.');
+      return;
+    }
+    _printBoard();
+    print('Filled candidates for $filled cells.');
+  }
+
+  /// Fills every empty cell's candidates from its peers as one undoable
+  /// move; returns how many cells changed.
+  int _fillCandidates() {
     final board = puzzle.board;
     final moves = <Move>[];
 
@@ -535,16 +562,12 @@ class Game {
       }
     }
 
-    if (moves.isEmpty) {
-      print('All candidates already filled.');
-      return;
+    if (moves.isNotEmpty) {
+      puzzle.history.pushAll(moves);
+      _clearHint();
+      _showCandidates = true;
     }
-
-    puzzle.history.pushAll(moves);
-    _clearHint();
-    if (!_showCandidates) _showCandidates = true;
-    _printBoard();
-    print('Filled candidates for ${moves.length} cells.');
+    return moves.length;
   }
 
   void _handleAnalyze() {
@@ -618,10 +641,7 @@ class Game {
   /// Analysis result, available after [_handleAnalyze] is called.
   PuzzleAnalysis? get analysis => _analysis;
 
-  void _clearHint() {
-    _currentHint = null;
-    _hintLayer = 0;
-  }
+  void _clearHint() => _hints.reset();
 
   (int, int)? _parsePosition(String s) {
     if (s.length != 2) {
@@ -687,8 +707,8 @@ class Game {
     solveTimeSeconds: _timer.elapsedSeconds,
     completed:
         puzzle.isSolved && puzzle.completionType != CompletionType.analyzed,
-    hintsByLevel: Map.of(_hintCounts),
-    hintsByStrategy: Map.of(_hintStrategyCounts),
+    hintsByLevel: Map.of(_hints.counts),
+    hintsByStrategy: Map.of(_hints.strategyCounts),
     playedAt: DateTime.now(),
     puzzleId: puzzle.initialBoard.toFlatString(),
     mistakeCount: _mistakeCount,
