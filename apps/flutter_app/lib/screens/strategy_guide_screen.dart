@@ -24,34 +24,44 @@ class StrategyGuideScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Strategy Guide')),
-      body: ListView.builder(
-        padding: const EdgeInsets.only(bottom: 24),
-        itemCount: listItemCount,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return _difficultyReferenceLink(context, colorScheme);
-          }
-          final item = _getItem(grouped, index - 1);
-          if (item is Difficulty) {
-            return _DifficultyHeader(difficulty: item);
-          }
-          final guide = item as StrategyGuide;
-          return ListTile(
-            title: Text(guide.strategy.label),
-            subtitle: Text(
-              guide.intro,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            trailing: Icon(
-              Icons.chevron_right,
-              color: colorScheme.onSurfaceVariant,
-            ),
-            onTap: () => _openWalkthrough(context, guide.strategy),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          // Keep lines readable on wide windows: centre the list, but let
+          // the whole width scroll.
+          final side = ((constraints.maxWidth - 720) / 2).clamp(
+            0.0,
+            double.infinity,
+          );
+          return ListView.builder(
+            padding: EdgeInsets.fromLTRB(side, 0, side, 24),
+            itemCount: listItemCount,
+            itemBuilder: (context, index) {
+              if (index == 0) {
+                return _difficultyReferenceLink(context, colorScheme);
+              }
+              final item = _getItem(grouped, index - 1);
+              if (item is Difficulty) {
+                return _DifficultyHeader(difficulty: item);
+              }
+              final guide = item as StrategyGuide;
+              return ListTile(
+                title: Text(guide.strategy.label),
+                subtitle: Text(
+                  guide.intro,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Icon(
+                  Icons.chevron_right,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onTap: () => _openWalkthrough(context, guide.strategy),
+              );
+            },
           );
         },
       ),
@@ -138,13 +148,16 @@ class _DifficultyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-      child: Text(
-        difficulty.label,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          color: Theme.of(context).colorScheme.primary,
-          letterSpacing: 0.5,
+      child: Semantics(
+        header: true,
+        child: Text(
+          difficulty.label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.primary,
+            letterSpacing: 0.5,
+          ),
         ),
       ),
     );

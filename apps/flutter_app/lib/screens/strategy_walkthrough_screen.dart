@@ -65,6 +65,7 @@ class _StrategyWalkthroughScreenState extends State<StrategyWalkthroughScreen> {
                   IconButton.outlined(
                     onPressed: _step > 0 ? _previousStep : null,
                     icon: const Icon(Icons.chevron_left),
+                    tooltip: 'Previous step',
                   ),
                   Text(
                     '${_step + 1} of $_totalSteps',
@@ -77,6 +78,7 @@ class _StrategyWalkthroughScreenState extends State<StrategyWalkthroughScreen> {
                   IconButton.outlined(
                     onPressed: _step < _totalSteps - 1 ? _nextStep : null,
                     icon: const Icon(Icons.chevron_right),
+                    tooltip: 'Next step',
                   ),
                 ],
               ),
@@ -112,49 +114,67 @@ class _StrategyWalkthroughScreenState extends State<StrategyWalkthroughScreen> {
 
     final caption = step == 0 ? _guide.intro : _guide.steps[step - 1].caption;
 
-    return Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 500),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: WalkthroughBoardWidget(
-                  board: _guide.board,
-                  candidates: _guide.candidates,
-                  highlightCells: highlightCells,
-                  highlightCandidates: highlightCandidates,
-                  eliminateCandidates: eliminateCandidates,
-                  placeCells: placeCells,
-                  blockedCells: blockedCells,
-                  removedCandidates: removedCandidates,
-                  colorACells: colorACells,
-                  colorBCells: colorBCells,
-                ),
-              ),
-            ),
+    final board = Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 500),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: WalkthroughBoardWidget(
+            board: _guide.board,
+            candidates: _guide.candidates,
+            highlightCells: highlightCells,
+            highlightCandidates: highlightCandidates,
+            eliminateCandidates: eliminateCandidates,
+            placeCells: placeCells,
+            blockedCells: blockedCells,
+            removedCandidates: removedCandidates,
+            colorACells: colorACells,
+            colorBCells: colorBCells,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Center(
-              child: Text(
-                caption,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.5,
-                  color: colorScheme.onSurface,
+      ),
+    );
+    final captionText = Text(
+      caption,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 15, height: 1.5, color: colorScheme.onSurface),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Landscape tablets and desktop windows: caption beside the board,
+        // so the board can use the full height.
+        if (constraints.maxWidth >= 600 &&
+            constraints.maxWidth > constraints.maxHeight * 1.2) {
+          return Row(
+            children: [
+              Expanded(child: board),
+              SizedBox(
+                width: (constraints.maxWidth * 0.35).clamp(260.0, 420.0),
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
+                    child: captionText,
+                  ),
                 ),
               ),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: board),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 64),
+                child: Center(child: captionText),
+              ),
             ),
-          ),
-        ),
-        const SizedBox(height: 16),
-      ],
+            const SizedBox(height: 16),
+          ],
+        );
+      },
     );
   }
 
