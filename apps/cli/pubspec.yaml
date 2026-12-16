@@ -9,9 +9,10 @@ environment:
 # Add regular dependencies here.
 dependencies:
   args: ^2.7.0
-  pdf: ^3.13.1
   sudoku_core:
     path: ../../packages/sudoku_core
+  sudoku_pdf:
+    path: ../../packages/sudoku_pdf
 
 dev_dependencies:
   lints: ^6.1.0
