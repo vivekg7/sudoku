@@ -162,7 +162,7 @@ void main() {
       );
       storage.recordStats(stats);
       storage.recordStats(stats);
-      expect(storage.readStats().totalGames, 2);
+      expect(storage.readStats().all.totalGames, 2);
 
       File(storage.statsPath).writeAsStringSync('not json');
       expect(

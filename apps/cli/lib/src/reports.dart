@@ -33,12 +33,15 @@ List<String> analysisLines(PuzzleAnalysis analysis) {
 }
 
 /// Accumulated stats as plain text lines.
-List<String> statsLines(StatsStore store) {
+List<String> statsLines(StatsStore stats) {
+  final store = stats.all;
   if (store.totalGames == 0) return ['No stats recorded yet.'];
   return [
     '--- Accumulated Stats ---',
     'Games played: ${store.totalGames}',
-    'Completed: ${store.completedGames}',
+    'Solved: ${store.completedGames}',
+    if (store.analyzedGames > 0) 'Analyzed: ${store.analyzedGames}',
+    if (store.abandonedGames > 0) 'Abandoned: ${store.abandonedGames}',
     'Completion rate: ${(store.completionRate * 100).toStringAsFixed(1)}%',
     if (store.completedGames > 0) ...[
       'Average solve time: ${formatSeconds(store.averageSolveTime.round())}',
