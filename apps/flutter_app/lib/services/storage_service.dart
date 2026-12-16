@@ -127,11 +127,4 @@ class StorageService extends ChangeNotifier {
     await Future.wait([_saveStats(), _savePuzzles()]);
     return (gamesAdded: gamesAdded, puzzlesAdded: puzzlesAdded);
   }
-
-  String exportData() =>
-      DataExport(stats: stats, puzzles: puzzles).toJsonString();
-
-  Future<void> importData(String jsonString) async {
-    await applyImport(DataExport.fromJsonString(jsonString), replace: true);
-  }
 }

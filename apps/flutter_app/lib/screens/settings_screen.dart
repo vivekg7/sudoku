@@ -1,29 +1,43 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sudoku_core/sudoku_core.dart' show DataImportException;
 
+import '../services/data_transfer_service.dart';
 import '../services/settings_service.dart';
+import '../services/training_storage_service.dart';
 import '../widgets/app_logo.dart';
 import '../services/storage_service.dart';
+import '../widgets/import_data_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
   final SettingsService settings;
   final StorageService storage;
+  final TrainingStorageService trainingStorage;
 
   const SettingsScreen({
     super.key,
     required this.settings,
     required this.storage,
+    required this.trainingStorage,
   });
+
+  DataTransferService get _transfer => DataTransferService(
+    storage: storage,
+    settings: settings,
+    training: trainingStorage,
+  );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListenableBuilder(
-        listenable: settings,
+        // Storage too, so the undo-import tile appears after an import.
+        listenable: Listenable.merge([settings, storage]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
@@ -71,14 +85,29 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.upload_file),
               title: const Text('Export data'),
+              subtitle: const Text(
+                'Stats, saved puzzles, settings and training scores',
+              ),
               onTap: () => _exportData(context),
             ),
             const Divider(),
             ListTile(
               leading: const Icon(Icons.download),
               title: const Text('Import data'),
+              subtitle: const Text('Merge or replace from an export file'),
               onTap: () => _importData(context),
             ),
+            if (_transfer.latestBackup case final backup?) ...[
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.restore),
+                title: const Text('Undo last import'),
+                subtitle: const Text(
+                  'Restore the data saved just before the last import',
+                ),
+                onTap: () => _restoreBackup(context, backup),
+              ),
+            ],
             const SizedBox(height: 16),
             _sectionHeader(context, 'About'),
             ListTile(
@@ -490,7 +519,7 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _exportData(BuildContext context) async {
     try {
-      final jsonString = storage.exportData();
+      final jsonString = _transfer.exportJson();
       final result = await FilePicker.saveFile(
         dialogTitle: 'Export Sudoku Data',
         fileName: 'sudoku_export.json',
@@ -515,6 +544,8 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Future<void> _importData(BuildContext context) async {
+    final transfer = _transfer;
+    final ImportPreview preview;
     try {
       final file = await FilePicker.pickFile(
         dialogTitle: 'Import Sudoku Data',
@@ -525,20 +556,47 @@ class SettingsScreen extends StatelessWidget {
 
       // Read through the picker rather than File(path): on Android the pick
       // can be a content:// document with no file path.
-      final jsonString = utf8.decode(await file.readAsBytes());
-      await storage.importData(jsonString);
+      final bytes = await file.readAsBytes();
+      preview = await transfer.readImport(
+        utf8.decode(bytes, allowMalformed: true),
+      );
+    } on DataImportException catch (e) {
+      if (context.mounted) _showMessage(context, 'Cannot import: $e');
+      return;
+    } catch (e) {
+      if (context.mounted) _showMessage(context, 'Cannot read file: $e');
+      return;
+    }
+    if (!context.mounted) return;
 
+    final mode = await showImportDataDialog(context, preview);
+    if (mode == null) return;
+    try {
+      final summary = await transfer.import(preview, mode);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Data imported successfully.')),
-        );
+        _showMessage(context, describeImport(summary, mode));
       }
     } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Import failed: $e')));
-      }
+      if (context.mounted) _showMessage(context, 'Import failed: $e');
     }
+  }
+
+  Future<void> _restoreBackup(BuildContext context, File backup) async {
+    final confirmed = await showRestoreBackupDialog(context);
+    if (!confirmed) return;
+    try {
+      await _transfer.restoreBackup(backup);
+      if (context.mounted) {
+        _showMessage(context, 'Data restored to before the last import.');
+      }
+    } catch (e) {
+      if (context.mounted) _showMessage(context, 'Restore failed: $e');
+    }
+  }
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

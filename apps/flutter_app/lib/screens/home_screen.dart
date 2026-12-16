@@ -230,7 +230,11 @@ class HomeScreen extends StatelessWidget {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SettingsScreen(settings: settings, storage: storage),
+        builder: (_) => SettingsScreen(
+          settings: settings,
+          storage: storage,
+          trainingStorage: trainingStorage,
+        ),
       ),
     );
   }
