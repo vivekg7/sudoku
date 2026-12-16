@@ -6,6 +6,7 @@ import '../services/settings_service.dart';
 import '../services/storage_service.dart';
 import '../state/game_state.dart';
 import '../widgets/board_widget.dart';
+import '../widgets/confirm_sheet.dart';
 import '../widgets/hint_panel.dart';
 import '../widgets/number_pad.dart';
 import '../widgets/quote_banner.dart';
@@ -31,21 +32,37 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
+class _GameScreenState extends State<GameScreen>
+    with WidgetsBindingObserver, SingleTickerProviderStateMixin {
+  /// Width from which the board and the controls sit side by side, provided
+  /// the window is also clearly wider than tall.
+  static const double _sideBySideMinWidth = 600;
+
+  /// How long H must be held to take a hint, same as the Hint button.
+  static const Duration _hintHoldDuration = Duration(milliseconds: 1500);
+
+  /// Clock hold token while the app is not in the foreground.
+  static const Object _backgroundHold = #background;
+
   late final GameState _gameState;
-  final FocusNode _focusNode = FocusNode();
+  final FocusNode _focusNode = FocusNode(debugLabel: 'GameScreen');
+  late final AnimationController _hintKeyHold;
   String? _puzzleEntryId;
   bool _celebrating = false;
+  bool _analysisLoading = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _hintKeyHold = AnimationController(vsync: this, duration: _hintHoldDuration)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) _onHintKeyHoldComplete();
+      });
     _gameState = GameState();
     _gameState.maxHintLayer = widget.settings.hintLimit.maxLayer;
     _gameState.notesEnabled = widget.settings.notesEnabled;
     _gameState.assistToggles = widget.settings.assistToggles;
-    _gameState.addListener(_restoreKeyboardFocus);
 
     if (widget.resumeEntry != null) {
       _puzzleEntryId = widget.resumeEntry!.id;
@@ -59,28 +76,41 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     } else {
       _gameState.newGame(widget.difficulty);
     }
+    // After the first load: that notifies during initState, before the
+    // screen is in the tree.
+    _gameState.addListener(_ensureKeyboardFocus);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _gameState.removeListener(_restoreKeyboardFocus);
+    _gameState.removeListener(_ensureKeyboardFocus);
     _gameState.dispose();
+    _hintKeyHold.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) {
+    // Time spent outside the app is not solve time. Hold the clock quietly
+    // instead of pausing, so the player comes back to the board, not to
+    // the pause screen.
+    if (state == AppLifecycleState.resumed) {
+      _gameState.releaseClock(_backgroundHold);
+    } else {
+      _gameState.holdClock(_backgroundHold);
       _saveCurrentPuzzle();
     }
   }
 
-  void _restoreKeyboardFocus() {
-    if (mounted && _gameState.isPlaying && !_gameState.isPaused) {
-      _focusNode.requestFocus();
-    }
+  /// Takes keyboard focus back if nothing inside the game screen has it,
+  /// e.g. after the widget that held it was removed. Focus inside the
+  /// screen is left alone: key events bubble up to [_onKeyEvent] anyway.
+  void _ensureKeyboardFocus() {
+    if (!mounted || _focusNode.hasFocus) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    _focusNode.requestFocus();
   }
 
   /// Save the current puzzle for later resumption. The storage keeps the
@@ -124,79 +154,95 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _saveCurrentPuzzle();
       },
-      child: ListenableBuilder(
-        listenable: _gameState,
-        builder: (context, _) {
-          _checkSolved();
+      child: Focus(
+        focusNode: _focusNode,
+        autofocus: true,
+        onKeyEvent: _onKeyEvent,
+        child: ListenableBuilder(
+          listenable: _gameState,
+          builder: (context, _) {
+            _checkSolved();
 
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(
-                _gameState.puzzle != null
-                    ? _gameState.puzzle!.difficulty.label
-                    : '',
-              ),
-              actions: [
-                if (_gameState.puzzle != null) ...[
-                  if (widget.settings.assistToggles.showConflicts &&
-                      _gameState.mistakeCount > 0)
-                    _mistakeDisplay(),
-                  if (widget.settings.showTimer) ...[
-                    _timerDisplay(),
-                    _pauseButton(),
+            return Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  _gameState.puzzle != null
+                      ? _gameState.puzzle!.difficulty.label
+                      : '',
+                ),
+                actions: [
+                  if (_gameState.puzzle != null) ...[
+                    if (widget.settings.assistToggles.showConflicts &&
+                        _gameState.mistakeCount > 0)
+                      _mistakeDisplay(),
+                    if (widget.settings.showTimer) ...[
+                      _timerDisplay(),
+                      _pauseButton(),
+                    ],
+                    _analysisButton(),
+                    const SizedBox(width: 8),
                   ],
-                  _analysisButton(),
-                  const SizedBox(width: 8),
                 ],
-              ],
-            ),
-            body: _gameState.error != null
-                ? _errorView()
-                : _gameState.puzzle == null
-                ? const Center(child: CircularProgressIndicator())
-                : _gameState.isPaused
-                ? _pausedView()
-                : _gameView(),
-          );
-        },
+              ),
+              body: _gameState.error != null
+                  ? _errorView()
+                  : _gameState.puzzle == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : _gameState.isPaused
+                  ? _pausedView()
+                  : _gameView(),
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _mistakeDisplay() {
     final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.close_rounded, size: 14, color: colorScheme.error),
-            const SizedBox(width: 2),
-            Text(
-              '${_gameState.mistakeCount}',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.error,
-                fontFeatures: const [FontFeature.tabularFigures()],
+    final count = _gameState.mistakeCount;
+    return Semantics(
+      label: count == 1 ? '1 mistake' : '$count mistakes',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.close_rounded, size: 14, color: colorScheme.error),
+              const SizedBox(width: 2),
+              Text(
+                '$count',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.error,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// The running time. Only this text listens to the per-second clock, so
+  /// the tick does not rebuild the rest of the screen.
   Widget _timerDisplay() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Center(
-        child: Text(
-          _gameState.formattedTime,
-          style: const TextStyle(
-            fontSize: 16,
-            fontFeatures: [FontFeature.tabularFigures()],
+        child: ValueListenableBuilder<int>(
+          valueListenable: _gameState.clock,
+          builder: (context, seconds, _) => Text(
+            GameState.formatGameTime(seconds),
+            semanticsLabel: 'Time ${GameState.formatGameTime(seconds)}',
+            style: const TextStyle(
+              fontSize: 16,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ),
@@ -234,6 +280,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Widget _analysisButton() {
+    if (_analysisLoading) {
+      return const Padding(
+        padding: EdgeInsets.all(12),
+        child: SizedBox.square(
+          dimension: 24,
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+      );
+    }
     return IconButton(
       icon: const Icon(Icons.analytics_outlined),
       onPressed: () {
@@ -248,81 +303,46 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _showAnalysisConfirmation() {
-    final colorScheme = Theme.of(context).colorScheme;
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.analytics_outlined,
-                size: 32,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Analyze this puzzle?',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'This will reveal the complete solution and end your '
-                'solve attempt. You won\'t be able to continue playing '
-                'this puzzle.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _gameState.analyzePuzzle();
-                        // Also finishes the saved entry (see _recordStats).
-                        _recordStats();
-                        _openAnalysis();
-                      },
-                      child: const Text('Analyze'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+  Future<void> _showAnalysisConfirmation() async {
+    final confirmed = await _gameState.whileClockHeld(
+      () => showConfirmSheet(
+        context: context,
+        icon: Icons.analytics_outlined,
+        title: 'Analyze this puzzle?',
+        message:
+            'This will reveal the complete solution and end your '
+            'solve attempt. You won\'t be able to continue playing '
+            'this puzzle.',
+        confirmLabel: 'Analyze',
       ),
     );
+    if (!confirmed || !mounted) return;
+    _gameState.analyzePuzzle();
+    // Also finishes the saved entry (see _recordStats).
+    _recordStats();
+    _openAnalysis();
   }
 
-  void _openAnalysis() {
+  /// Computes the analysis in the background, then opens it.
+  Future<void> _openAnalysis() async {
     final puzzle = _gameState.puzzle;
-    if (puzzle == null || puzzle.solveResult == null) return;
+    if (puzzle == null || _analysisLoading) return;
 
-    final analysis = PuzzleAnalyzer.analyze(
-      puzzle,
-      wrongCells: _gameState.wrongCellsAtAnalysis,
-    );
-    Navigator.of(context).push(
+    setState(() => _analysisLoading = true);
+    PuzzleAnalysis analysis;
+    try {
+      analysis = await _gameState.computeAnalysis();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _analysisLoading = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Analysis failed: $e')));
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _analysisLoading = false);
+
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AnalysisScreen(
           analysis: analysis,
@@ -397,56 +417,112 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   Widget _gameView() {
-    return KeyboardListener(
-      focusNode: _focusNode,
-      autofocus: true,
-      onKeyEvent: _handleKeyEvent,
-      child: SafeArea(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _gameState.deselect,
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 500),
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: _buildBoardArea(),
-                    ),
-                  ),
-                ),
-              ),
-              if (widget.settings.quotesEnabled)
-                QuoteBanner(quoteId: _gameState.puzzle?.quoteId),
-              AnimatedSize(
-                duration: widget.settings.animationsEnabled
-                    ? const Duration(milliseconds: 300)
-                    : Duration.zero,
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topCenter,
-                clipBehavior: Clip.hardEdge,
-                child: HintPanel(
-                  gameState: _gameState,
-                  animationsEnabled: widget.settings.animationsEnabled,
-                  onRequestAnswer: _showAnswerConfirmation,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: NumberPad(
-                  gameState: _gameState,
-                  boardLayout: widget.settings.boardLayout,
-                  assistToggles: widget.settings.assistToggles,
-                  animationsEnabled: widget.settings.animationsEnabled,
-                ),
-              ),
-            ],
-          ),
+    return SafeArea(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _gameState.deselect,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final sideBySide =
+                constraints.maxWidth >= _sideBySideMinWidth &&
+                constraints.maxWidth > constraints.maxHeight * 1.2;
+            return sideBySide
+                ? _sideBySideLayout(constraints)
+                : _stackedLayout();
+          },
         ),
       ),
     );
+  }
+
+  /// Portrait: board on top, controls underneath.
+  Widget _stackedLayout() {
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: _buildBoardArea(),
+              ),
+            ),
+          ),
+        ),
+        ..._controls(),
+      ],
+    );
+  }
+
+  /// Landscape and wide windows: the board fills the height on the left,
+  /// the controls sit in a column on the right.
+  Widget _sideBySideLayout(BoxConstraints constraints) {
+    final panelWidth = (constraints.maxWidth * 0.4).clamp(300.0, 440.0);
+    return Row(
+      children: [
+        Expanded(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: _buildBoardArea(),
+            ),
+          ),
+        ),
+        SizedBox(
+          width: panelWidth,
+          child: LayoutBuilder(
+            builder: (context, panel) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: panel.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: _controls(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Quote, hint panel and number pad, shared by both layouts.
+  List<Widget> _controls() {
+    final animate = widget.settings.animationsEnabled;
+    final hintPanel = HintPanel(
+      gameState: _gameState,
+      animationsEnabled: animate,
+      onRequestAnswer: _showAnswerConfirmation,
+      keyboardHoldProgress: _hintKeyHold,
+    );
+    return [
+      if (widget.settings.quotesEnabled)
+        QuoteBanner(quoteId: _gameState.puzzle?.quoteId),
+      // A zero-duration AnimatedSize finishes its animation inside layout
+      // and trips "mutated in its own performLayout", so skip it entirely
+      // when animations are off.
+      if (animate)
+        AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          clipBehavior: Clip.hardEdge,
+          child: hintPanel,
+        )
+      else
+        hintPanel,
+      Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: NumberPad(
+          gameState: _gameState,
+          boardLayout: widget.settings.boardLayout,
+          assistToggles: widget.settings.assistToggles,
+          animationsEnabled: widget.settings.animationsEnabled,
+          keyboardHoldProgress: _hintKeyHold,
+        ),
+      ),
+    ];
   }
 
   Widget _buildBoardArea() {
@@ -502,12 +578,37 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) return;
+  // -- Keyboard --
 
+  /// Handles keys for the whole screen, paused or not. Keys the game uses
+  /// are marked handled so they do not also move focus or trigger other
+  /// shortcuts; everything else bubbles on.
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.keyH) return _onHintKey(event);
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    if (_gameState.puzzle == null) return KeyEventResult.ignored;
 
-    if (key == LogicalKeyboardKey.arrowUp) {
+    final keyboard = HardwareKeyboard.instance;
+    final shortcutModifier =
+        keyboard.isControlPressed || keyboard.isMetaPressed;
+
+    // Paused: the board is hidden, so only resuming makes sense.
+    if (_gameState.isPaused) {
+      if (event is KeyDownEvent &&
+          (key == LogicalKeyboardKey.space ||
+              key == LogicalKeyboardKey.enter ||
+              key == LogicalKeyboardKey.numpadEnter)) {
+        _gameState.togglePause();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+
+    final digit = _digitFor(key);
+    if (digit != null && !shortcutModifier) {
+      _gameState.enterValue(digit);
+    } else if (key == LogicalKeyboardKey.arrowUp) {
       _gameState.moveSelection(-1, 0);
     } else if (key == LogicalKeyboardKey.arrowDown) {
       _gameState.moveSelection(1, 0);
@@ -515,95 +616,90 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       _gameState.moveSelection(0, -1);
     } else if (key == LogicalKeyboardKey.arrowRight) {
       _gameState.moveSelection(0, 1);
-    } else if (key.keyId >= LogicalKeyboardKey.digit1.keyId &&
-        key.keyId <= LogicalKeyboardKey.digit9.keyId) {
-      _gameState.enterValue(key.keyId - LogicalKeyboardKey.digit0.keyId);
-    } else if (key.keyId >= LogicalKeyboardKey.numpad1.keyId &&
-        key.keyId <= LogicalKeyboardKey.numpad9.keyId) {
-      _gameState.enterValue(key.keyId - LogicalKeyboardKey.numpad0.keyId);
     } else if (key == LogicalKeyboardKey.delete ||
         key == LogicalKeyboardKey.backspace) {
       _gameState.clearCell();
-    } else if (key == LogicalKeyboardKey.keyP) {
+    } else if (key == LogicalKeyboardKey.escape) {
+      _gameState.deselect();
+    } else if (key == LogicalKeyboardKey.keyP ||
+        key == LogicalKeyboardKey.keyN) {
       _gameState.togglePencilMode();
-    } else if (key == LogicalKeyboardKey.keyZ) {
-      if (HardwareKeyboard.instance.isControlPressed ||
-          HardwareKeyboard.instance.isMetaPressed) {
-        if (HardwareKeyboard.instance.isShiftPressed) {
-          _gameState.redo();
-        } else {
-          _gameState.undo();
-        }
-      }
-    } else if (key == LogicalKeyboardKey.keyY) {
-      if (HardwareKeyboard.instance.isControlPressed ||
-          HardwareKeyboard.instance.isMetaPressed) {
+    } else if (key == LogicalKeyboardKey.keyZ && shortcutModifier) {
+      if (keyboard.isShiftPressed) {
         _gameState.redo();
+      } else {
+        _gameState.undo();
       }
-    } else if (key == LogicalKeyboardKey.space) {
+    } else if (key == LogicalKeyboardKey.keyY && shortcutModifier) {
+      _gameState.redo();
+    } else if (key == LogicalKeyboardKey.space && event is KeyDownEvent) {
       _gameState.togglePause();
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
+
+  static int? _digitFor(LogicalKeyboardKey key) {
+    final id = key.keyId;
+    if (id >= LogicalKeyboardKey.digit1.keyId &&
+        id <= LogicalKeyboardKey.digit9.keyId) {
+      return id - LogicalKeyboardKey.digit0.keyId;
+    }
+    if (id >= LogicalKeyboardKey.numpad1.keyId &&
+        id <= LogicalKeyboardKey.numpad9.keyId) {
+      return id - LogicalKeyboardKey.numpad0.keyId;
+    }
+    return null;
+  }
+
+  /// Hold H for the same 1.5 s as the Hint button to take the next hint
+  /// layer. Releasing early cancels, so the keyboard keeps the friction.
+  KeyEventResult _onHintKey(KeyEvent event) {
+    if (event is KeyDownEvent) {
+      if (_canAdvanceHint) _hintKeyHold.forward(from: 0);
+    } else if (event is KeyUpEvent) {
+      if (_hintKeyHold.isAnimating) _hintKeyHold.reset();
+    }
+    return KeyEventResult.handled;
+  }
+
+  /// Whether a hint action is available right now: a new hint, or the next
+  /// layer once its cooldown has passed.
+  bool get _canAdvanceHint {
+    final gs = _gameState;
+    if (!gs.isPlaying || gs.isPaused || gs.maxHintLayer <= 0) return false;
+    if (gs.isHintLoading || gs.showCandidatePrompt) return false;
+    if (gs.currentHint == null || gs.hintLayer >= gs.maxHintLayer) return true;
+    return gs.hintCooldownRemaining == 0;
+  }
+
+  void _onHintKeyHoldComplete() {
+    _hintKeyHold.reset();
+    if (!_canAdvanceHint) return;
+    HapticFeedback.mediumImpact();
+    final gs = _gameState;
+    final startsNewHint =
+        gs.currentHint == null || gs.hintLayer >= gs.maxHintLayer;
+    if (!startsNewHint && gs.nextHintIsAnswer) {
+      _showAnswerConfirmation();
+    } else {
+      gs.requestHint();
     }
   }
 
-  void _showAnswerConfirmation() {
-    final colorScheme = Theme.of(context).colorScheme;
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.visibility_outlined,
-                size: 32,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Reveal the answer?',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'This will show you exactly where to place the digit.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Keep trying'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _gameState.requestHint();
-                      },
-                      child: const Text('Show answer'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+  Future<void> _showAnswerConfirmation() async {
+    final confirmed = await _gameState.whileClockHeld(
+      () => showConfirmSheet(
+        context: context,
+        icon: Icons.visibility_outlined,
+        title: 'Reveal the answer?',
+        message: 'This will show you exactly where to place the digit.',
+        cancelLabel: 'Keep trying',
+        confirmLabel: 'Show answer',
       ),
     );
+    if (confirmed && mounted) _gameState.requestHint();
   }
 
   void _checkSolved() {
@@ -636,6 +732,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       hints: _gameState.totalHints,
       animationsEnabled: widget.settings.animationsEnabled,
       onHome: () => Navigator.of(context).pop(),
+      onAnalysis: _openAnalysis,
       onNewGame: () {
         _puzzleEntryId = null;
         _gameState.newGame(widget.difficulty);

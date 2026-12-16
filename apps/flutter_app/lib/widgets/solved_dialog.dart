@@ -30,6 +30,7 @@ void showSolvedDialog({
   required bool animationsEnabled,
   required VoidCallback onHome,
   required VoidCallback onNewGame,
+  VoidCallback? onAnalysis,
 }) {
   final praise = _solvedWords[Random().nextInt(_solvedWords.length)];
   showDialog(
@@ -43,6 +44,7 @@ void showSolvedDialog({
       animationsEnabled: animationsEnabled,
       onHome: onHome,
       onNewGame: onNewGame,
+      onAnalysis: onAnalysis,
     ),
   );
 }
@@ -56,6 +58,9 @@ class _SolvedDialog extends StatefulWidget {
   final VoidCallback onHome;
   final VoidCallback onNewGame;
 
+  /// Opens the puzzle analysis; the button is hidden when null.
+  final VoidCallback? onAnalysis;
+
   const _SolvedDialog({
     required this.praise,
     required this.difficulty,
@@ -64,6 +69,7 @@ class _SolvedDialog extends StatefulWidget {
     required this.animationsEnabled,
     required this.onHome,
     required this.onNewGame,
+    this.onAnalysis,
   });
 
   @override
@@ -156,9 +162,20 @@ class _SolvedDialogState extends State<_SolvedDialog>
                   ),
                 ),
                 const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  overflowAlignment: OverflowBarAlignment.end,
+                  spacing: 8,
+                  overflowSpacing: 4,
                   children: [
+                    if (widget.onAnalysis != null)
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          widget.onAnalysis!();
+                        },
+                        child: const Text('See analysis'),
+                      ),
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).pop();
@@ -166,7 +183,6 @@ class _SolvedDialogState extends State<_SolvedDialog>
                       },
                       child: const Text('Home'),
                     ),
-                    const SizedBox(width: 8),
                     FilledButton(
                       onPressed: () {
                         Navigator.of(context).pop();
