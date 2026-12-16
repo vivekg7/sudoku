@@ -443,7 +443,7 @@ void _showStats(String saveFile) {
     return;
   }
   final json = jsonDecode(statsFile.readAsStringSync()) as Map<String, dynamic>;
-  final store = StatsStore.fromJson(json);
+  final store = StatsStore.fromJson(json).all;
 
   print('--- Accumulated Stats ---');
   print('Games played: ${store.totalGames}');

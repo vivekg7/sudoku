@@ -1,130 +1,48 @@
-import '../hint/hint.dart';
 import '../models/difficulty.dart';
-import '../solver/strategy_type.dart';
 import 'game_stats.dart';
+import 'stats_slice.dart';
 
-/// Accumulates stats across games and computes aggregates.
+/// The player's game history. Aggregates live in [StatsSlice]: use [all]
+/// for every game or [forDifficulty] for one level.
 class StatsStore {
   StatsStore();
 
+  /// Version of the JSON layout written by [toJson].
+  ///
+  /// 1 had no version field; 2 added it along with UTC timestamps and an
+  /// explicit completion type on every game.
+  static const schemaVersion = 2;
+
   final List<GameStats> _games = [];
 
-  /// All recorded game stats, newest first.
+  /// Records that could not be read by [StatsStore.fromJson] and were
+  /// skipped.
+  int skippedRecords = 0;
+
+  /// All recorded game stats, oldest first (by [GameStats.playedAt]).
+  ///
+  /// Streaks read this order, so it is kept sorted even after an import
+  /// merges in games from another device.
   List<GameStats> get games => List.unmodifiable(_games);
 
-  /// Adds a completed game's stats.
+  /// Aggregates over every game.
+  StatsSlice get all => StatsSlice(_games);
+
+  /// Aggregates over the games of one difficulty.
+  StatsSlice forDifficulty(Difficulty d) => StatsSlice(gamesForDifficulty(d));
+
+  /// Records a finished game.
   void record(GameStats stats) {
     _games.add(stats);
-  }
-
-  /// Total number of games played.
-  int get totalGames => _games.length;
-
-  /// Number of completed games.
-  int get completedGames => _games.where((g) => g.completed).length;
-
-  /// Completion rate as a fraction (0.0-1.0).
-  double get completionRate =>
-      _games.isEmpty ? 0.0 : completedGames / totalGames;
-
-  /// Average solve time in seconds (completed games only).
-  double get averageSolveTime {
-    final completed = _games.where((g) => g.completed).toList();
-    if (completed.isEmpty) return 0.0;
-    final total = completed.fold<int>(0, (sum, g) => sum + g.solveTimeSeconds);
-    return total / completed.length;
-  }
-
-  /// Best (shortest) solve time in seconds (completed games only).
-  int? get bestSolveTime {
-    final completed = _games.where((g) => g.completed).toList();
-    if (completed.isEmpty) return null;
-    return completed
-        .map((g) => g.solveTimeSeconds)
-        .reduce((a, b) => a < b ? a : b);
-  }
-
-  /// Current streak of consecutive completed games (most recent first).
-  int get currentStreak {
-    var streak = 0;
-    for (var i = _games.length - 1; i >= 0; i--) {
-      if (_games[i].completed) {
-        streak++;
-      } else {
-        break;
-      }
+    // Games are recorded as they finish, so this is almost always already
+    // in order; only a clock change can put a game out of place.
+    if (_games.length > 1 &&
+        stats.playedAt.isBefore(_games[_games.length - 2].playedAt)) {
+      _sort();
     }
-    return streak;
   }
 
-  /// Longest streak of consecutive completed games ever.
-  int get longestStreak {
-    var longest = 0;
-    var current = 0;
-    for (final game in _games) {
-      if (game.completed) {
-        current++;
-        if (current > longest) longest = current;
-      } else {
-        current = 0;
-      }
-    }
-    return longest;
-  }
-
-  /// Number of completed games per difficulty level.
-  Map<Difficulty, int> get gamesByDifficulty {
-    final counts = <Difficulty, int>{};
-    for (final game in _games.where((g) => g.completed)) {
-      counts[game.difficulty] = (counts[game.difficulty] ?? 0) + 1;
-    }
-    return counts;
-  }
-
-  /// Average solve time per difficulty level (completed games only).
-  Map<Difficulty, double> get averageTimeByDifficulty {
-    final times = <Difficulty, List<int>>{};
-    for (final game in _games.where((g) => g.completed)) {
-      times.putIfAbsent(game.difficulty, () => []).add(game.solveTimeSeconds);
-    }
-    return {
-      for (final e in times.entries)
-        e.key: e.value.fold<int>(0, (s, t) => s + t) / e.value.length,
-    };
-  }
-
-  /// Total hints taken across all games, broken down by level.
-  Map<HintLevel, int> get totalHintsByLevel {
-    final counts = <HintLevel, int>{};
-    for (final game in _games) {
-      for (final e in game.hintsByLevel.entries) {
-        counts[e.key] = (counts[e.key] ?? 0) + e.value;
-      }
-    }
-    return counts;
-  }
-
-  /// Total hints taken across all games, broken down by strategy.
-  /// Shows which strategies the player needs help with most.
-  Map<StrategyType, int> get totalHintsByStrategy {
-    final counts = <StrategyType, int>{};
-    for (final game in _games) {
-      for (final e in game.hintsByStrategy.entries) {
-        counts[e.key] = (counts[e.key] ?? 0) + e.value;
-      }
-    }
-    return counts;
-  }
-
-  /// Percentage of games completed without any hints.
-  double get noHintRate {
-    final completed = _games.where((g) => g.completed).toList();
-    if (completed.isEmpty) return 0.0;
-    final noHint = completed.where((g) => !g.usedHints).length;
-    return noHint / completed.length;
-  }
-
-  /// Games filtered to a single difficulty.
+  /// Games filtered to a single difficulty, oldest first.
   List<GameStats> gamesForDifficulty(Difficulty d) =>
       _games.where((g) => g.difficulty == d).toList();
 
@@ -148,16 +66,55 @@ class StatsStore {
     return sorted.take(limit).toList();
   }
 
+  /// Adds the games in [other] whose [GameStats.id] is not already recorded.
+  /// Returns the number of games added.
+  int merge(StatsStore other) {
+    final known = {for (final g in _games) g.id};
+    var added = 0;
+    for (final g in other._games) {
+      if (known.add(g.id)) {
+        _games.add(g);
+        added++;
+      }
+    }
+    if (added > 0) _sort();
+    return added;
+  }
+
+  /// Sorts by [GameStats.playedAt], keeping the recorded order for equal
+  /// times (`List.sort` is not stable, and streaks depend on order).
+  void _sort() {
+    final indexed = _games.indexed.toList()
+      ..sort((a, b) {
+        final byTime = a.$2.playedAt.compareTo(b.$2.playedAt);
+        return byTime != 0 ? byTime : a.$1.compareTo(b.$1);
+      });
+    _games
+      ..clear()
+      ..addAll(indexed.map((e) => e.$2));
+  }
+
   Map<String, dynamic> toJson() => {
+    'version': schemaVersion,
     'games': _games.map((g) => g.toJson()).toList(),
   };
 
+  /// Reads a store, skipping (and counting in [skippedRecords]) games that
+  /// cannot be read rather than failing the whole file.
   factory StatsStore.fromJson(Map<String, dynamic> json) {
     final store = StatsStore();
-    final games = json['games'] as List<dynamic>;
+    final games = json['games'];
+    if (games is! List) return store;
     for (final g in games) {
-      store.record(GameStats.fromJson(g as Map<String, dynamic>));
+      try {
+        store._games.add(GameStats.fromJson(g as Map<String, dynamic>));
+      } catch (_) {
+        // One unreadable game (wrong type, unknown difficulty) must not lose
+        // the whole history.
+        store.skippedRecords++;
+      }
     }
+    store._sort();
     return store;
   }
 }

@@ -11,8 +11,9 @@ class StatsDifficultySummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final byDifficulty = store.gamesByDifficulty;
-    final avgByDifficulty = store.averageTimeByDifficulty;
+    final all = store.all;
+    final byDifficulty = all.gamesByDifficulty;
+    final avgByDifficulty = all.averageTimeByDifficulty;
     if (byDifficulty.isEmpty) return const SizedBox.shrink();
 
     return StatsCard(
