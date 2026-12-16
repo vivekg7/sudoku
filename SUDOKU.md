@@ -100,12 +100,12 @@ Strategies are listed in approximate order of difficulty, from easiest to hardes
 
 ### Intermediate — Uniqueness
 
-| Strategy                      | Description                                                                                                                                                                                                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Unique Rectangle (Type 1)** | Four cells in two rows, two columns, and two boxes form a rectangle with the same two candidates — if three corners are bivalue, the fourth must not hold both digits (otherwise two solutions exist), so extra candidates in the fourth corner allow eliminations. |
-| **Unique Rectangle (Type 2)** | Three corners of the rectangle are bivalue; the fourth has one extra candidate — that extra candidate can be eliminated from peers that see all cells containing it in the rectangle.                                                                               |
-| **Unique Rectangle (Type 3)** | The rectangle has extra candidates that form a naked subset with other cells in the unit, allowing eliminations.                                                                                                                                                    |
-| **Unique Rectangle (Type 4)** | One of the two rectangle digits is confined to the two non-bivalue cells within their shared unit — the other rectangle digit can be eliminated from those cells.                                                                                                   |
+| Strategy                      | Description                                                                                                                                                                                                                                                                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unique Rectangle (Type 1)** | Four cells in two rows, two columns, and exactly two boxes form a rectangle with the same two candidates — if three corners are bivalue, the fourth must not hold both digits (otherwise two solutions exist), so the two rectangle digits can be eliminated from the fourth corner. Works whether the rectangle's sides run along rows or columns. |
+| **Unique Rectangle (Type 2)** | Two corners (the floor) are bivalue; the other two (the roof) hold the rectangle digits plus the same single extra candidate — one roof cell must take that extra, so it can be eliminated from every cell that sees both roof cells.                                                                                                               |
+| **Unique Rectangle (Type 3)** | The rectangle has extra candidates that form a naked subset with other cells in the unit, allowing eliminations.                                                                                                                                                                                                                                    |
+| **Unique Rectangle (Type 4)** | One of the two rectangle digits is confined to the two roof cells within a house they share (row, column or box) — the other rectangle digit can be eliminated from both roof cells.                                                                                                                                                                |
 
 ### Advanced — Coloring & Chains
 
@@ -119,10 +119,10 @@ Strategies are listed in approximate order of difficulty, from easiest to hardes
 
 ### Advanced — Set-Based
 
-| Strategy                    | Description                                                                                                                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Almost Locked Set (ALS)** | A group of N cells with N+1 candidates — two ALS groups that share a restricted common candidate can force eliminations on any other common candidate visible to both groups.                    |
-| **Sue de Coq**              | An intersection of a box and a line contains candidates that split into two subsets, each locking with an ALS outside the intersection — candidates not part of either subset can be eliminated. |
+| Strategy                    | Description                                                                                                                                                                                                                                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Almost Locked Set (ALS)** | A group of N cells with N+1 candidates — two ALS groups that share a restricted common candidate can force eliminations on any other common candidate visible to both groups.                                                                                                                                                                     |
+| **Sue de Coq**              | Two or three cells in a box/line intersection hold N+2 candidates for N cells. Add a group of cells from the rest of the line and one from the rest of the box that share no digit; if all these cells together hold exactly as many digits as cells, each digit is locked to its house and can be eliminated from the other cells of that house. |
 
 ### Fallback
 
