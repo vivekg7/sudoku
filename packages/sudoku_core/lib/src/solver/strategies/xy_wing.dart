@@ -38,7 +38,11 @@ class XYWing extends Strategy {
         final z1 = p1.candidates.firstWhere((v) => v != x);
         if (z1 == y) continue; // would be {X, Y} again
 
-        for (var j = i + 1; j < peerBiCells.length; j++) {
+        // Every other peer may be the {Y, Z} pincer, wherever it sits in
+        // the peer list: starting at i + 1 missed wings whose {Y, Z} cell
+        // came before the {X, Z} cell.
+        for (var j = 0; j < peerBiCells.length; j++) {
+          if (j == i) continue;
           final p2 = peerBiCells[j];
           if (!p2.candidates.contains(y)) continue;
           final z2 = p2.candidates.firstWhere((v) => v != y);
