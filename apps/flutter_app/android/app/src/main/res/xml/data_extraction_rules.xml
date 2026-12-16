@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+). Which app data Android may copy to the user's
+     Google account backup and to a new device during device-to-device
+     transfer. Both are run by the operating system, never by the app, and
+     the user turns them on or off in system settings.
+
+     Everything the app keeps lives in getApplicationDocumentsDirectory(),
+     which on Android is <data dir>/app_flutter/: sudoku_puzzles.json (saved
+     games), sudoku_stats.json, sudoku_settings.json and
+     sudoku_training.json. Listing the directory rather than each file
+     keeps new files covered. Caches (temporary PDFs and share images) are
+     never backed up.
+
+     Keep in sync with backup_rules.xml (Android 11 and older). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="root" path="app_flutter/" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="root" path="app_flutter/" />
+    </device-transfer>
+</data-extraction-rules>

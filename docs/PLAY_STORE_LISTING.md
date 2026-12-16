@@ -71,3 +71,27 @@ Full-Featured Gameplay
 Open Source
 The entire source code is public. No secrets, no hidden tracking. GPLv3 licensed.
 https://github.com/vivekg7/sudoku
+
+## Data Safety Form Notes
+
+Not part of the listing text: what to answer in Play Console's Data safety
+form, and why. Re-check against the merged release manifest
+(`build/app/intermediates/merged_manifest/release/`) after any dependency
+change.
+
+- **Data collected: none. Data shared: none.** The app has no network
+  access (the merged manifest has no `INTERNET` permission) and no SDK that
+  sends data anywhere, so nothing reaches the developer or a third party.
+- **Android backup.** The app keeps Android Auto Backup on
+  (`android:allowBackup`, with `data_extraction_rules.xml` and
+  `backup_rules.xml` limited to the game data in `app_flutter/`), so saves,
+  stats and settings survive a reinstall or a new phone. The backup is made
+  by Android into the user's own Google account, the developer cannot read
+  it, and the user controls it in system settings. Play's guidance treats
+  data the developer never receives as not collected; confirm against the
+  current Play Console help when filling in the form, and keep the privacy
+  policy's "Local Storage" section in step with it.
+- **Permissions.** Only `CAMERA`, used to scan the QR codes on exported
+  PDFs; frames are decoded on the device by zxing-cpp and never stored or
+  sent. The camera is declared optional, so the app installs on devices
+  without one.
