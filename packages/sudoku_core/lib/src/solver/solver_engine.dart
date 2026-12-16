@@ -14,42 +14,52 @@ import 'strategies/strategies.dart';
 /// the simplest applicable strategy at each step. It returns the full solve
 /// path and classifies the puzzle's difficulty from a human perspective.
 class Solver {
-  /// Strategies ordered from easiest to hardest.
+  /// Strategies in ascending [StrategyType.weight] order, so the solver
+  /// always takes the easiest step a human could find.
   ///
-  /// Hidden singles come before naked singles because humans find them
-  /// easier - you scan a house for where a digit can go rather than
-  /// eliminating all but one candidate from a cell.
+  /// Each entry's `type` is the lightest strategy the object can report
+  /// (e.g. [UniqueRectangle] reports types 1-4 and sits at type 1's weight).
+  /// Because weights never decrease across tiers, every strategy of a tier
+  /// runs before any strategy of a harder tier.
+  ///
+  /// Forcing Chain is trial-like ("assume each candidate, see what follows"),
+  /// so it is the heaviest strategy and runs last, after ALS and Sue de Coq.
   static final List<({StrategyType type, Strategy strategy})> _strategies = [
-    // Beginner: hidden singles are easiest for humans
+    // Beginner
     (type: StrategyType.hiddenSingle, strategy: HiddenSingle()),
     (type: StrategyType.nakedSingle, strategy: NakedSingle()),
-    // Easy: intersections and pairs
+    // Easy
     (type: StrategyType.pointingPair, strategy: Pointing()),
     (type: StrategyType.boxLineReduction, strategy: BoxLineReduction()),
     (type: StrategyType.nakedPair, strategy: NakedSubset(2)),
     (type: StrategyType.hiddenPair, strategy: HiddenSubset(2)),
-    // Medium: larger subsets and basic fish
+    // Medium
     (type: StrategyType.nakedTriple, strategy: NakedSubset(3)),
     (type: StrategyType.hiddenTriple, strategy: HiddenSubset(3)),
     (type: StrategyType.nakedQuad, strategy: NakedSubset(4)),
     (type: StrategyType.hiddenQuad, strategy: HiddenSubset(4)),
     (type: StrategyType.xWing, strategy: Fish(2)),
     (type: StrategyType.swordfish, strategy: Fish(3)),
-    // Hard: larger fish, wings, unique rectangles
+    // Hard
     (type: StrategyType.jellyfish, strategy: Fish(4)),
+    (type: StrategyType.uniqueRectangleType1, strategy: UniqueRectangle()),
     (type: StrategyType.xyWing, strategy: XYWing()),
     (type: StrategyType.xyzWing, strategy: XYZWing()),
-    (type: StrategyType.uniqueRectangleType1, strategy: UniqueRectangle()),
-    // Expert: coloring and chains
+    // Expert
     (type: StrategyType.simpleColoring, strategy: SimpleColoring()),
     (type: StrategyType.xChain, strategy: XChain()),
     (type: StrategyType.xyChain, strategy: XYChain()),
     (type: StrategyType.alternatingInferenceChain, strategy: AIC()),
-    // Master: forcing chains, ALS, Sue de Coq
-    (type: StrategyType.forcingChain, strategy: ForcingChain()),
+    // Master
     (type: StrategyType.almostLockedSet, strategy: AlmostLockedSet()),
     (type: StrategyType.sueDeCoq, strategy: SueDeCoq()),
+    (type: StrategyType.forcingChain, strategy: ForcingChain()),
   ];
+
+  /// The order in which the solver tries strategies (one entry per strategy
+  /// object, see [_strategies]).
+  static List<StrategyType> get strategyOrder =>
+      List.unmodifiable(_strategies.map((e) => e.type));
 
   static final Backtracking _backtracking = Backtracking();
 

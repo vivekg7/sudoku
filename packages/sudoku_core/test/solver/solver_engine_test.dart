@@ -374,6 +374,40 @@ void main() {
     });
   });
 
+  group('Solver strategy order', () {
+    test('strategies run in ascending weight order', () {
+      final order = Solver.strategyOrder;
+      for (var i = 1; i < order.length; i++) {
+        expect(
+          order[i].weight,
+          greaterThanOrEqualTo(order[i - 1].weight),
+          reason: '${order[i].label} runs after ${order[i - 1].label}',
+        );
+      }
+    });
+
+    test('forcing chain is the last resort before backtracking', () {
+      final order = Solver.strategyOrder;
+      expect(order.last, StrategyType.forcingChain);
+      expect(
+        order.indexOf(StrategyType.almostLockedSet),
+        lessThan(order.indexOf(StrategyType.forcingChain)),
+      );
+      expect(
+        order.indexOf(StrategyType.sueDeCoq),
+        lessThan(order.indexOf(StrategyType.forcingChain)),
+      );
+    });
+
+    test('unique rectangles run before XY-Wing and XYZ-Wing', () {
+      final order = Solver.strategyOrder;
+      expect(
+        order.indexOf(StrategyType.uniqueRectangleType1),
+        lessThan(order.indexOf(StrategyType.xyWing)),
+      );
+    });
+  });
+
   group('StrategyType', () {
     test('weights never decrease from one tier to the next', () {
       for (final a in StrategyType.values.where((s) => s.isLogical)) {
