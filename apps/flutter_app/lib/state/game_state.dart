@@ -813,7 +813,13 @@ class GameState extends ChangeNotifier {
     showTimer: showTimer,
     boardLayout: boardLayout,
     mistakeCount: _mistakeCount,
-    completionType: _puzzle!.completionType?.name,
+    // Only an analysis sets a type on the puzzle; any other finished game
+    // was solved by the player or, if unsolved, abandoned.
+    completionType:
+        _puzzle!.completionType ??
+        (_puzzle!.isSolved
+            ? CompletionType.solved
+            : CompletionType.abandoned),
   );
 
   @override

@@ -9,14 +9,16 @@ void main() {
     bool completed = true,
     Map<HintLevel, int> hints = const {},
     String assistLevel = 'full',
+    CompletionType? type,
   }) => GameStats(
     id: id,
     difficulty: difficulty,
     solveTimeSeconds: time,
-    completed: completed,
+    completed: type == null ? completed : type == CompletionType.solved,
     hintsByLevel: hints,
     playedAt: DateTime(2026),
     assistLevel: assistLevel,
+    completionType: type,
   );
 
   group('StatsSlice', () {
@@ -32,7 +34,54 @@ void main() {
       expect(slice.noHintRate, 0.0);
     });
 
-    test('computes aggregates identically to StatsStore', () {
+    test('counts each way a game can end', () {
+      final slice = StatsSlice([
+        makeGame(id: '1', type: CompletionType.solved),
+        makeGame(id: '2', type: CompletionType.analyzed),
+        makeGame(id: '3', type: CompletionType.abandoned),
+        makeGame(id: '4', type: CompletionType.abandoned),
+      ]);
+
+      expect(slice.totalGames, 4);
+      expect(slice.completedGames, 1);
+      expect(slice.analyzedGames, 1);
+      expect(slice.abandonedGames, 2);
+      expect(slice.completionRate, 0.25);
+    });
+
+    test('analyzed and abandoned games break streaks', () {
+      final slice = StatsSlice([
+        makeGame(id: '1', type: CompletionType.solved),
+        makeGame(id: '2', type: CompletionType.solved),
+        makeGame(id: '3', type: CompletionType.analyzed),
+        makeGame(id: '4', type: CompletionType.solved),
+        makeGame(id: '5', type: CompletionType.abandoned),
+      ]);
+
+      expect(slice.currentStreak, 0);
+      expect(slice.longestStreak, 2);
+    });
+
+    test('only solved games feed solve times and the no-hint rate', () {
+      final slice = StatsSlice([
+        makeGame(id: '1', time: 300, type: CompletionType.solved),
+        makeGame(id: '2', time: 10, type: CompletionType.analyzed),
+        makeGame(
+          id: '3',
+          time: 5,
+          type: CompletionType.abandoned,
+          hints: {HintLevel.nudge: 1},
+        ),
+      ]);
+
+      expect(slice.bestSolveTime, 300);
+      expect(slice.averageSolveTime, 300.0);
+      expect(slice.noHintRate, 1.0);
+      // Hints taken in an abandoned game still count as hints taken.
+      expect(slice.totalHintsByLevel[HintLevel.nudge], 1);
+    });
+
+    test('computes aggregates over mixed games', () {
       final games = [
         makeGame(id: '1', time: 200),
         makeGame(id: '2', time: 100),

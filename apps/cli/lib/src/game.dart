@@ -692,7 +692,7 @@ class Game {
     playedAt: DateTime.now(),
     puzzleId: puzzle.initialBoard.toFlatString(),
     mistakeCount: _mistakeCount,
-    completionType: puzzle.completionType?.name,
+    completionType: puzzle.completionType,
     boardLayout: 'cli',
     assistLevel: 'none',
   );

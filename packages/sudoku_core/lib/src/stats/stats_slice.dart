@@ -1,3 +1,4 @@
+import '../analysis/puzzle_analysis.dart';
 import '../hint/hint.dart';
 import '../models/difficulty.dart';
 import '../solver/strategy_type.dart';
@@ -7,15 +8,32 @@ import 'game_stats.dart';
 ///
 /// This allows computing identical metrics for a filtered list
 /// (e.g. a single difficulty) without duplicating logic.
+///
+/// Every finished game counts as played: solved by the player, analyzed
+/// (solution revealed) or abandoned (in-progress save deleted). Only solved
+/// games count as completed, feed solve times and extend streaks.
 class StatsSlice {
+  /// The games, oldest first.
   final List<GameStats> games;
 
   const StatsSlice(this.games);
 
+  /// Games finished in any way.
   int get totalGames => games.length;
 
-  int get completedGames => games.where((g) => g.completed).length;
+  /// Games the player solved themselves.
+  int get completedGames => _count(CompletionType.solved);
 
+  /// Games ended by revealing the solution through analysis.
+  int get analyzedGames => _count(CompletionType.analyzed);
+
+  /// Games whose in-progress save the player deleted.
+  int get abandonedGames => _count(CompletionType.abandoned);
+
+  int _count(CompletionType type) =>
+      games.where((g) => g.completionType == type).length;
+
+  /// Share of finished games the player solved (0.0-1.0).
   double get completionRate =>
       games.isEmpty ? 0.0 : completedGames / totalGames;
 
@@ -34,6 +52,8 @@ class StatsSlice {
         .reduce((a, b) => a < b ? a : b);
   }
 
+  /// Consecutive solved games ending with the most recent game. An analyzed
+  /// or abandoned game ends a streak.
   int get currentStreak {
     var streak = 0;
     for (var i = games.length - 1; i >= 0; i--) {
@@ -46,6 +66,7 @@ class StatsSlice {
     return streak;
   }
 
+  /// Longest run of consecutive solved games.
   int get longestStreak {
     var longest = 0;
     var current = 0;
@@ -60,6 +81,7 @@ class StatsSlice {
     return longest;
   }
 
+  /// Solved games per difficulty.
   Map<Difficulty, int> get gamesByDifficulty {
     final counts = <Difficulty, int>{};
     for (final game in games.where((g) => g.completed)) {
@@ -102,7 +124,7 @@ class StatsSlice {
   /// Total mistakes across all games.
   int get totalMistakes => games.fold<int>(0, (sum, g) => sum + g.mistakeCount);
 
-  /// Average mistakes per completed game.
+  /// Average mistakes per solved game.
   double get averageMistakes {
     final completed = games.where((g) => g.completed).toList();
     if (completed.isEmpty) return 0.0;
@@ -110,6 +132,7 @@ class StatsSlice {
     return total / completed.length;
   }
 
+  /// Share of solved games finished without any hint.
   double get noHintRate {
     final completed = games.where((g) => g.completed).toList();
     if (completed.isEmpty) return 0.0;

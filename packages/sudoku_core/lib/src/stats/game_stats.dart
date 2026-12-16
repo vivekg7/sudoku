@@ -1,8 +1,11 @@
+import '../analysis/puzzle_analysis.dart';
 import '../hint/hint.dart';
 import '../models/difficulty.dart';
 import '../solver/strategy_type.dart';
+import 'json_helpers.dart';
 
-/// Stats recorded for a single completed (or abandoned) game.
+/// Stats recorded for a single finished game: solved, analyzed (solution
+/// revealed) or abandoned (in-progress save deleted).
 class GameStats {
   /// Unique identifier for the game.
   final String id;
@@ -13,7 +16,10 @@ class GameStats {
   /// Total solve time in seconds.
   final int solveTimeSeconds;
 
-  /// Whether the player completed the puzzle.
+  /// Whether the player solved the puzzle themselves.
+  ///
+  /// Kept alongside [completionType] for older readers of exported files;
+  /// it is true exactly when [completionType] is [CompletionType.solved].
   final bool completed;
 
   /// Hints taken, broken down by layer.
@@ -48,9 +54,13 @@ class GameStats {
   /// Individual assist toggle states active during the game.
   final Map<String, dynamic> assistToggles;
 
-  /// How the game ended: 'solved', 'analyzed', or 'abandoned'.
-  /// Null for games recorded before this field was added.
-  final String? completionType;
+  /// How the game ended.
+  ///
+  /// Records written before this was tracked for every game have no value;
+  /// they are read as [CompletionType.solved] when [completed] and
+  /// [CompletionType.abandoned] otherwise (the only unsolved games recorded
+  /// without a type were CLI sessions quit before solving).
+  final CompletionType completionType;
 
   const GameStats({
     required this.id,
@@ -67,8 +77,15 @@ class GameStats {
     this.boardLayout = 'circular',
     this.mistakeCount = 0,
     this.assistToggles = const {},
-    this.completionType,
-  });
+    CompletionType? completionType,
+  }) : assert(
+         completionType == null ||
+             (completionType == CompletionType.solved) == completed,
+         'completed must be true exactly for solved games',
+       ),
+       completionType =
+           completionType ??
+           (completed ? CompletionType.solved : CompletionType.abandoned);
 
   /// Total number of hints taken across all layers.
   int get totalHints =>
@@ -82,11 +99,9 @@ class GameStats {
     'difficulty': difficulty.name,
     'solveTimeSeconds': solveTimeSeconds,
     'completed': completed,
-    'hintsByLevel': {for (final e in hintsByLevel.entries) e.key.name: e.value},
-    'hintsByStrategy': {
-      for (final e in hintsByStrategy.entries) e.key.name: e.value,
-    },
-    'playedAt': playedAt.toIso8601String(),
+    'hintsByLevel': enumCountMapToJson(hintsByLevel),
+    'hintsByStrategy': enumCountMapToJson(hintsByStrategy),
+    'playedAt': timestampToJson(playedAt),
     'puzzleId': puzzleId,
     'assistLevel': assistLevel,
     'notesEnabled': notesEnabled,
@@ -94,30 +109,55 @@ class GameStats {
     'boardLayout': boardLayout,
     'mistakeCount': mistakeCount,
     'assistToggles': assistToggles,
-    if (completionType != null) 'completionType': completionType,
+    'completionType': completionType.name,
   };
 
-  factory GameStats.fromJson(Map<String, dynamic> json) => GameStats(
-    id: json['id'] as String,
-    difficulty: Difficulty.values.byName(json['difficulty'] as String),
-    solveTimeSeconds: json['solveTimeSeconds'] as int,
-    completed: json['completed'] as bool,
-    hintsByLevel: {
-      for (final e in (json['hintsByLevel'] as Map<String, dynamic>).entries)
-        HintLevel.values.byName(e.key): e.value as int,
-    },
-    hintsByStrategy: {
-      for (final e in (json['hintsByStrategy'] as Map<String, dynamic>).entries)
-        StrategyType.values.byName(e.key): e.value as int,
-    },
-    playedAt: DateTime.parse(json['playedAt'] as String),
-    puzzleId: (json['puzzleId'] as String?) ?? '',
-    assistLevel: (json['assistLevel'] as String?) ?? 'full',
-    notesEnabled: (json['notesEnabled'] as bool?) ?? true,
-    showTimer: (json['showTimer'] as bool?) ?? true,
-    boardLayout: (json['boardLayout'] as String?) ?? 'circular',
-    mistakeCount: (json['mistakeCount'] as int?) ?? 0,
-    assistToggles: (json['assistToggles'] as Map<String, dynamic>?) ?? const {},
-    completionType: json['completionType'] as String?,
-  );
+  /// Reads a record, tolerating unknown hint levels and strategies (they
+  /// are dropped) and missing optional fields (defaults).
+  ///
+  /// Throws [RecordFormatException] when the record cannot be used at all:
+  /// no id, an unknown difficulty, or no valid time or date.
+  factory GameStats.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final difficulty = enumByNameOrNull(Difficulty.values, json['difficulty']);
+    final solveTime = intOrNull(json['solveTimeSeconds']);
+    final playedAt = timestampFromJson(json['playedAt']);
+    if (id is! String || difficulty == null) {
+      throw RecordFormatException('Unreadable game: id=$id');
+    }
+    if (solveTime == null || playedAt == null) {
+      throw RecordFormatException('Game $id has no valid time or date');
+    }
+    final completionType = enumByNameOrNull(
+      CompletionType.values,
+      json['completionType'],
+    );
+    final completed =
+        json['completed'] as bool? ?? completionType == CompletionType.solved;
+    final toggles = json['assistToggles'];
+    return GameStats(
+      id: id,
+      difficulty: difficulty,
+      solveTimeSeconds: solveTime,
+      // A stored type wins over the legacy flag, so the two can never
+      // disagree after a load.
+      completed: completionType == null
+          ? completed
+          : completionType == CompletionType.solved,
+      hintsByLevel: enumCountMap(HintLevel.values, json['hintsByLevel']),
+      hintsByStrategy: enumCountMap(
+        StrategyType.values,
+        json['hintsByStrategy'],
+      ),
+      playedAt: playedAt,
+      puzzleId: json['puzzleId'] as String? ?? '',
+      assistLevel: json['assistLevel'] as String? ?? 'full',
+      notesEnabled: json['notesEnabled'] as bool? ?? true,
+      showTimer: json['showTimer'] as bool? ?? true,
+      boardLayout: json['boardLayout'] as String? ?? 'circular',
+      mistakeCount: intOrNull(json['mistakeCount']) ?? 0,
+      assistToggles: toggles is Map<String, dynamic> ? toggles : const {},
+      completionType: completionType,
+    );
+  }
 }
