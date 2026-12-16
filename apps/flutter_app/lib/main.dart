@@ -5,6 +5,7 @@ import 'services/settings_service.dart';
 import 'services/storage_service.dart';
 import 'services/training_storage_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/data_recovery_dialog.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,20 @@ void main() async {
       trainingStorage: trainingStorage,
     ),
   );
+
+  // Files that failed to load were set aside rather than overwritten; say
+  // so once, after the first frame gives the navigator a context.
+  final setAside = [
+    ...storage.quarantinedFiles,
+    ...settings.quarantinedFiles,
+    ...trainingStorage.quarantinedFiles,
+  ];
+  if (setAside.isNotEmpty) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = SudokuApp.navigatorKey.currentContext;
+      if (context != null) showDataRecoveryDialog(context, setAside);
+    });
+  }
 }
 
 class SudokuApp extends StatelessWidget {
@@ -33,11 +48,15 @@ class SudokuApp extends StatelessWidget {
     required this.trainingStorage,
   });
 
+  /// Lets startup code show a dialog once the first frame is up.
+  static final navigatorKey = GlobalKey<NavigatorState>();
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) => MaterialApp(
+        navigatorKey: navigatorKey,
         title: 'Sudoku',
         debugShowCheckedModeBanner: false,
         themeMode: settings.appThemeMode.flutterThemeMode,
