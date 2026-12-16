@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 const _givens =
     '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
 
-Puzzle _puzzleFrom(String givens, Difficulty difficulty) {
+Puzzle _puzzleFrom(String givens, Difficulty difficulty, {int? quoteId}) {
   final board = Board.fromString(givens);
   final result = Solver().solve(board);
   final solution = board.clone();
@@ -24,6 +24,7 @@ Puzzle _puzzleFrom(String givens, Difficulty difficulty) {
     board: board.clone(),
     difficulty: difficulty,
     solveResult: result,
+    quoteId: quoteId,
   );
 }
 
@@ -172,6 +173,31 @@ void main() {
       expect(_pageCount(pdf), 3);
       expect(pdf, isNot(contains('[(Hints)]TJ')));
       expect(pdf, isNot(contains('[(Rough)]TJ')));
+    });
+
+    test('prints quotes outside Latin-1 without placeholder boxes', () async {
+      // Quote 104 contains an em dash and quote 135 is by Matsuo Bashō;
+      // neither character exists in the built-in PDF fonts.
+      final pdf = _pdfText(
+        await buildSudokuPdf(
+          [
+            for (final (i, id) in [104, 135].indexed)
+              PdfPuzzle.fromPuzzle(
+                _puzzleFrom(_givens, Difficulty.medium, quoteId: id),
+                number: i + 1,
+              ),
+          ],
+          includeHints: false,
+          compress: false,
+        ),
+      );
+      expect(pdf, contains('[(heroes)]TJ'));
+      expect(
+        RegExp(r'\[\(heroes\)\]TJ ET BT [^\[]*\[\(-\)\]TJ').hasMatch(pdf),
+        isTrue,
+        reason: 'the em dash should print as a hyphen',
+      );
+      expect(pdf, contains('[(Basho)]TJ'));
     });
 
     test('rejects an empty puzzle list', () {

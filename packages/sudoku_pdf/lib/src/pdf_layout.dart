@@ -181,7 +181,7 @@ pw.Widget _buildQuoteLine(int? quoteId) {
   return pw.Padding(
     padding: const pw.EdgeInsets.only(top: 8, left: 20, right: 20),
     child: pw.Text(
-      '"${quote.text}" - ${quote.author}',
+      _latin1('"${quote.text}" - ${quote.author}'),
       textAlign: pw.TextAlign.center,
       style: pw.TextStyle(
         fontSize: 9,
@@ -190,6 +190,41 @@ pw.Widget _buildQuoteLine(int? quoteId) {
       ),
     ),
   );
+}
+
+/// Replacements for characters outside Latin-1 that the quotes use.
+const _latin1Fallbacks = {
+  '\u2013': '-', // en dash
+  '\u2014': '-', // em dash
+  '\u2018': "'",
+  '\u2019': "'",
+  '\u201C': '"',
+  '\u201D': '"',
+  '\u2026': '...',
+  '\u0100': 'A', // macrons, as in romanised Japanese and Sanskrit
+  '\u0101': 'a',
+  '\u0112': 'E',
+  '\u0113': 'e',
+  '\u012A': 'I',
+  '\u012B': 'i',
+  '\u014C': 'O',
+  '\u014D': 'o',
+  '\u016A': 'U',
+  '\u016B': 'u',
+};
+
+/// Makes [text] printable with the built-in PDF fonts.
+///
+/// Helvetica and friends only cover Latin-1; any other character is drawn
+/// as an empty placeholder box, so "Bashō" would print as "Bash□". Known
+/// characters get an ASCII stand-in and anything else becomes "?".
+String _latin1(String text) {
+  final out = StringBuffer();
+  for (final rune in text.runes) {
+    final char = String.fromCharCode(rune);
+    out.write(rune <= 0xFF ? char : _latin1Fallbacks[char] ?? '?');
+  }
+  return out.toString();
 }
 
 pw.Widget _buildGrid(Board board, [double gridSize = 360.0]) {
