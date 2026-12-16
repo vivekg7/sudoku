@@ -4,60 +4,72 @@ import '../../models/cell.dart';
 import '../solve_step.dart';
 import '../strategy.dart';
 import '../strategy_type.dart';
+import '../strategy_utils.dart';
 
-/// Unique Rectangle: If a deadly pattern (two values in exactly four cells
-/// forming a rectangle across two boxes) would create two solutions, we
-/// can eliminate candidates to prevent it.
+/// Unique Rectangle: four unsolved cells at the corners of a rectangle
+/// (two rows, two columns, exactly two boxes) that could all hold the same
+/// two digits {x, y}. If they were left with only those two digits the
+/// puzzle would have two solutions - the x's and y's could be swapped - so
+/// some cell must break the pattern.
+///
+/// **Assumption:** the puzzle has exactly one solution. Every puzzle the
+/// app generates does; these deductions are not valid on a puzzle with
+/// several solutions.
+///
+/// The two *floor* cells hold only {x, y} and share a row or a column; the
+/// two *roof* cells are the opposite side, holding {x, y} plus extras.
+/// - Type 1: one roof is also just {x, y} - the other roof can't be x or y.
+/// - Type 2: both roofs have the same single extra z - one of them is z, so
+///   z goes from every cell that sees both roofs.
+/// - Type 3: the roof extras act as one virtual cell that forms a naked
+///   subset with other cells of a house both roofs share.
+/// - Type 4: in a house both roofs share, x (or y) fits only in the roofs -
+///   so one roof is x, and neither roof may be y.
 class UniqueRectangle extends Strategy {
   @override
   SolveStep? apply(Board board) {
-    // Find all bi-value cells.
     final biCells = <Cell>[];
     for (var r = 0; r < 9; r++) {
       for (var c = 0; c < 9; c++) {
         final cell = board.getCell(r, c);
-        if (cell.isEmpty && cell.candidates.length == 2) {
-          biCells.add(cell);
-        }
+        if (cell.isEmpty && cell.candidates.length == 2) biCells.add(cell);
       }
     }
 
-    // Try all pairs of bi-value cells with the same candidates in the same row.
+    // Every pair of identical bi-value cells in one row or one column is a
+    // possible floor; the roof is the parallel row or column.
     for (var i = 0; i < biCells.length; i++) {
       for (var j = i + 1; j < biCells.length; j++) {
         final a = biCells[i];
         final b = biCells[j];
-
-        if (a.row != b.row) continue;
-        if (a.box == b.box) continue; // must span two boxes
         if (!_sameCandidates(a, b)) continue;
+        final sameRow = a.row == b.row;
+        if (!sameRow && a.col != b.col) continue;
 
-        final pair = a.candidates.toList()..sort();
+        final pair = a.candidates.toList();
         final x = pair[0];
         final y = pair[1];
 
-        // Look for the other two corners in a different row.
-        for (var r2 = 0; r2 < 9; r2++) {
-          if (r2 == a.row) continue;
-          final c1 = board.getCell(r2, a.col);
-          final c2 = board.getCell(r2, b.col);
+        for (var line = 0; line < 9; line++) {
+          if (line == (sameRow ? a.row : a.col)) continue;
+          final roof1 = sameRow
+              ? board.getCell(line, a.col)
+              : board.getCell(a.row, line);
+          final roof2 = sameRow
+              ? board.getCell(line, b.col)
+              : board.getCell(b.row, line);
 
-          if (c1.isFilled || c2.isFilled) continue;
-          if (!c1.candidates.contains(x) || !c1.candidates.contains(y)) {
+          if (roof1.isFilled || roof2.isFilled) continue;
+          if (!roof1.candidates.contains(x) || !roof1.candidates.contains(y)) {
             continue;
           }
-          if (!c2.candidates.contains(x) || !c2.candidates.contains(y)) {
+          if (!roof2.candidates.contains(x) || !roof2.candidates.contains(y)) {
             continue;
           }
+          if ({a.box, b.box, roof1.box, roof2.box}.length != 2) continue;
 
-          // Must span exactly 2 boxes.
-          final boxes = {a.box, b.box, c1.box, c2.box};
-          if (boxes.length != 2) continue;
-
-          // Now classify the UR type based on the floor/roof cells.
-          // a, b are "floor" (bi-value). c1, c2 are "roof".
-          final result = _classifyAndSolve(board, a, b, c1, c2, x, y);
-          if (result != null) return result;
+          final step = _classifyAndSolve(board, a, b, roof1, roof2, x, y);
+          if (step != null) return step;
         }
       }
     }
@@ -73,162 +85,16 @@ class UniqueRectangle extends Strategy {
     int x,
     int y,
   ) {
-    final roofCells = [roof1, roof2];
-    final allCells = [floor1, floor2, roof1, roof2];
-    final involved = allCells.map((c) => (row: c.row, col: c.col)).toList();
+    final ur = [floor1, floor2, roof1, roof2];
+    final involved = [for (final c in ur) (row: c.row, col: c.col)];
 
-    // Type 1: One roof cell is bi-value {x,y}, the other has extra candidates.
-    // The bi-value roof would complete the deadly pattern, so the other roof
-    // must not contain both x and y → eliminate x and y from the non-bi-value roof.
-    for (var i = 0; i < 2; i++) {
-      final biRoof = roofCells[i];
-      final otherRoof = roofCells[1 - i];
-
-      if (biRoof.candidates.length == 2 &&
-          _sameCandidates(biRoof, floor1) &&
-          otherRoof.candidates.length > 2) {
-        final eliminations = <Elimination>[];
-        if (otherRoof.candidates.contains(x)) {
-          eliminations.add(Elimination(otherRoof.row, otherRoof.col, x));
-        }
-        if (otherRoof.candidates.contains(y)) {
-          eliminations.add(Elimination(otherRoof.row, otherRoof.col, y));
-        }
-        if (eliminations.isNotEmpty) {
-          return SolveStep(
-            strategy: StrategyType.uniqueRectangleType1,
-            eliminations: eliminations,
-            involvedCells: involved,
-            description:
-                'UR Type 1: {$x,$y} at '
-                '${_cellName(floor1)},${_cellName(floor2)},'
-                '${_cellName(biRoof)} → eliminate from '
-                '${_cellName(otherRoof)}',
-          );
-        }
-      }
-    }
-
-    // Type 2: Both roof cells have the same extra candidate Z beyond {x,y}.
-    // Z can be eliminated from cells that see both roof cells.
-    if (roof1.candidates.length == 3 &&
-        roof2.candidates.length == 3 &&
-        _sameCandidates(roof1, roof2)) {
-      final extras = roof1.candidates.where((v) => v != x && v != y).toList();
-      if (extras.length == 1) {
-        final z = extras.first;
-        final r1Peers = board.peers(roof1.row, roof1.col).toSet();
-        final r2Peers = board.peers(roof2.row, roof2.col).toSet();
-        final commonPeers = r1Peers.intersection(r2Peers);
-
-        final eliminations = <Elimination>[];
-        for (final cell in commonPeers) {
-          if (allCells.any((c) => c.row == cell.row && c.col == cell.col)) {
-            continue;
-          }
-          if (cell.candidates.contains(z)) {
-            eliminations.add(Elimination(cell.row, cell.col, z));
-          }
-        }
-
-        if (eliminations.isNotEmpty) {
-          return SolveStep(
-            strategy: StrategyType.uniqueRectangleType2,
-            eliminations: eliminations,
-            involvedCells: involved,
-            description:
-                'UR Type 2: {$x,$y} rectangle, both roofs have $z '
-                '→ eliminate $z from common peers',
-          );
-        }
-      }
-    }
-
-    // Type 3: One or both roof cells have extra candidates. The extras in
-    // the roof cells, combined, form a naked subset with other cells in
-    // a shared house → eliminations from that house.
-    // (Simplified: check if extras from both roofs form a pair with a
-    // cell in a shared row/column/box.)
-    final result = _type3(board, floor1, floor2, roof1, roof2, x, y, involved);
-    if (result != null) return result;
-
-    // Type 4: Lock one of {x,y} into the rectangle by showing it can only
-    // appear in the roof cells within their shared row/column/box.
-    // The other value is eliminated from both roof cells.
-    for (final v in [x, y]) {
-      final other = v == x ? y : x;
-
-      // Check if v is locked to roof cells in their shared row.
-      if (roof1.row == roof2.row) {
-        final row = board.getRow(roof1.row);
-        final vCells = row
-            .where(
-              (c) =>
-                  c.candidates.contains(v) &&
-                  !(c.row == roof1.row && c.col == roof1.col) &&
-                  !(c.row == roof2.row && c.col == roof2.col),
-            )
-            .toList();
-        if (vCells.isEmpty) {
-          // v is locked to roof cells in this row.
-          final eliminations = <Elimination>[];
-          if (roof1.candidates.contains(other)) {
-            eliminations.add(Elimination(roof1.row, roof1.col, other));
-          }
-          if (roof2.candidates.contains(other)) {
-            eliminations.add(Elimination(roof2.row, roof2.col, other));
-          }
-          if (eliminations.isNotEmpty) {
-            return SolveStep(
-              strategy: StrategyType.uniqueRectangleType4,
-              eliminations: eliminations,
-              involvedCells: involved,
-              description:
-                  'UR Type 4: $v locked in roof row → eliminate $other '
-                  'from roof cells',
-            );
-          }
-        }
-      }
-
-      // Check shared column.
-      if (roof1.col == roof2.col) {
-        final col = board.getColumn(roof1.col);
-        final vCells = col
-            .where(
-              (c) =>
-                  c.candidates.contains(v) &&
-                  !(c.row == roof1.row && c.col == roof1.col) &&
-                  !(c.row == roof2.row && c.col == roof2.col),
-            )
-            .toList();
-        if (vCells.isEmpty) {
-          final eliminations = <Elimination>[];
-          if (roof1.candidates.contains(other)) {
-            eliminations.add(Elimination(roof1.row, roof1.col, other));
-          }
-          if (roof2.candidates.contains(other)) {
-            eliminations.add(Elimination(roof2.row, roof2.col, other));
-          }
-          if (eliminations.isNotEmpty) {
-            return SolveStep(
-              strategy: StrategyType.uniqueRectangleType4,
-              eliminations: eliminations,
-              involvedCells: involved,
-              description:
-                  'UR Type 4: $v locked in roof column → eliminate $other '
-                  'from roof cells',
-            );
-          }
-        }
-      }
-    }
-
-    return null;
+    return _type1(floor1, floor2, roof1, roof2, x, y, involved) ??
+        _type2(board, ur, roof1, roof2, x, y, involved) ??
+        _type3(board, roof1, roof2, x, y, involved) ??
+        _type4(board, roof1, roof2, x, y, involved);
   }
 
-  SolveStep? _type3(
-    Board board,
+  SolveStep? _type1(
     Cell floor1,
     Cell floor2,
     Cell roof1,
@@ -237,114 +103,164 @@ class UniqueRectangle extends Strategy {
     int y,
     List<({int row, int col})> involved,
   ) {
-    // Collect extra candidates from both roof cells.
-    final extras = CandidateSet();
-    for (final v in roof1.candidates) {
-      if (v != x && v != y) extras.add(v);
-    }
-    for (final v in roof2.candidates) {
-      if (v != x && v != y) extras.add(v);
-    }
-
-    if (extras.isEmpty) return null;
-
-    // If both roof cells are in the same row, check that row for a naked
-    // subset with the extras.
-    if (roof1.row == roof2.row) {
-      final result = _type3InHouse(
-        board.getRow(roof1.row),
-        'row ${roof1.row + 1}',
-        roof1,
-        roof2,
-        extras,
-        x,
-        y,
-        involved,
+    for (final (biRoof, otherRoof) in [(roof1, roof2), (roof2, roof1)]) {
+      if (biRoof.candidates.length != 2 || otherRoof.candidates.length <= 2) {
+        continue;
+      }
+      return SolveStep(
+        strategy: StrategyType.uniqueRectangleType1,
+        eliminations: [
+          Elimination(otherRoof.row, otherRoof.col, x),
+          Elimination(otherRoof.row, otherRoof.col, y),
+        ],
+        involvedCells: involved,
+        description:
+            'UR Type 1: {$x,$y} at '
+            '${_cellName(floor1)},${_cellName(floor2)},'
+            '${_cellName(biRoof)} → eliminate from '
+            '${_cellName(otherRoof)}',
       );
-      if (result != null) return result;
     }
-
-    // Both roofs always share a row (they're in the same row by construction
-    // of the rectangle). But they might also share a box.
-    if (roof1.box == roof2.box) {
-      final result = _type3InHouse(
-        board.getBox(roof1.box),
-        'box ${roof1.box + 1}',
-        roof1,
-        roof2,
-        extras,
-        x,
-        y,
-        involved,
-      );
-      if (result != null) return result;
-    }
-
     return null;
   }
 
-  SolveStep? _type3InHouse(
-    List<Cell> house,
-    String houseName,
+  SolveStep? _type2(
+    Board board,
+    List<Cell> ur,
     Cell roof1,
     Cell roof2,
-    CandidateSet extras,
     int x,
     int y,
     List<({int row, int col})> involved,
   ) {
-    // Find cells in the house (not part of UR) whose candidates are a
-    // subset of extras.
-    final otherCells = house.where((c) {
-      if (c.isFilled) return false;
-      if (c.row == roof1.row && c.col == roof1.col) return false;
-      if (c.row == roof2.row && c.col == roof2.col) return false;
-      return c.candidates.isNotEmpty &&
-          c.candidates.every((v) => extras.contains(v));
-    }).toList();
+    if (roof1.candidates.length != 3 || !_sameCandidates(roof1, roof2)) {
+      return null;
+    }
+    final z = roof1.candidates.firstWhere((v) => v != x && v != y);
 
-    // Check if extras + any subset of otherCells forms a naked set of
-    // size = extras.length. Simplest case: extras.length == 1 and one
-    // other cell has exactly that candidate.
-    // For now, handle the common case: extras form a pair with one cell.
-    if (extras.length == 1) return null; // need at least a pair
+    final eliminations = <Elimination>[];
+    for (final cell in board.peers(roof1.row, roof1.col)) {
+      if (ur.contains(cell) || !cell.candidates.contains(z)) continue;
+      if (isPeer(cell.row, cell.col, roof2.row, roof2.col)) {
+        eliminations.add(Elimination(cell.row, cell.col, z));
+      }
+    }
+    if (eliminations.isEmpty) return null;
 
-    for (final cell in otherCells) {
-      final combined = extras.union(cell.candidates);
-      if (combined.length == extras.length && extras.length == 2) {
-        // We have a naked pair between the UR extras and this cell.
-        final eliminations = <Elimination>[];
-        for (final hCell in house) {
-          if (hCell.isFilled) continue;
-          if (hCell.row == roof1.row && hCell.col == roof1.col) continue;
-          if (hCell.row == roof2.row && hCell.col == roof2.col) continue;
-          if (hCell.row == cell.row && hCell.col == cell.col) continue;
-          for (final v in extras) {
-            if (hCell.candidates.contains(v)) {
-              eliminations.add(Elimination(hCell.row, hCell.col, v));
-            }
+    return SolveStep(
+      strategy: StrategyType.uniqueRectangleType2,
+      eliminations: eliminations,
+      involvedCells: involved,
+      description:
+          'UR Type 2: {$x,$y} rectangle, both roofs have $z '
+          '→ eliminate $z from common peers',
+    );
+  }
+
+  SolveStep? _type3(
+    Board board,
+    Cell roof1,
+    Cell roof2,
+    int x,
+    int y,
+    List<({int row, int col})> involved,
+  ) {
+    // One roof must hold an extra, so the roofs together behave like one
+    // cell whose candidates are the extras.
+    final extras = roof1.candidates
+        .union(roof2.candidates)
+        .difference(CandidateSet.of([x, y]));
+    if (extras.isEmpty) return null;
+
+    for (final (house, name) in _sharedHouses(board, roof1, roof2)) {
+      final others = [
+        for (final c in house)
+          if (c.isEmpty && c.candidates.isNotEmpty && c != roof1 && c != roof2)
+            c,
+      ];
+      // A naked subset of k real cells plus the virtual cell: k + 1
+      // digits in k + 1 "cells".
+      for (var k = 1; k <= 3 && k < others.length; k++) {
+        for (final combo in combinations(others, k)) {
+          final digits = extras.copy();
+          for (final c in combo) {
+            digits.addAll(c.candidates);
           }
-        }
+          if (digits.length != k + 1) continue;
 
-        if (eliminations.isNotEmpty) {
+          final eliminations = <Elimination>[
+            for (final c in others)
+              if (!combo.contains(c))
+                for (final v in digits)
+                  if (c.candidates.contains(v)) Elimination(c.row, c.col, v),
+          ];
+          if (eliminations.isEmpty) continue;
+
+          final subset = digits.toList();
           return SolveStep(
             strategy: StrategyType.uniqueRectangleType3,
             eliminations: eliminations,
-            involvedCells: [...involved, (row: cell.row, col: cell.col)],
+            involvedCells: [
+              ...involved,
+              for (final c in combo) (row: c.row, col: c.col),
+            ],
             description:
-                'UR Type 3: extras {${extras.toList()..sort()}} form '
-                'naked pair with ${_cellName(cell)} in $houseName',
+                'UR Type 3: roof extras {${extras.join(',')}} with '
+                '${combo.map(_cellName).join(',')} form a naked set '
+                '{${subset.join(',')}} in $name',
           );
         }
       }
     }
-
     return null;
   }
 
+  SolveStep? _type4(
+    Board board,
+    Cell roof1,
+    Cell roof2,
+    int x,
+    int y,
+    List<({int row, int col})> involved,
+  ) {
+    for (final (house, name) in _sharedHouses(board, roof1, roof2)) {
+      for (final (v, other) in [(x, y), (y, x)]) {
+        final locked = house.every(
+          (c) => c == roof1 || c == roof2 || !c.candidates.contains(v),
+        );
+        if (!locked) continue;
+
+        // v must go in one roof. If the other roof were `other`, the four
+        // corners would be the deadly pattern - so neither roof is `other`.
+        final eliminations = [
+          for (final roof in [roof1, roof2])
+            if (roof.candidates.contains(other))
+              Elimination(roof.row, roof.col, other),
+        ];
+        if (eliminations.isEmpty) continue;
+
+        return SolveStep(
+          strategy: StrategyType.uniqueRectangleType4,
+          eliminations: eliminations,
+          involvedCells: involved,
+          description:
+              'UR Type 4: $v only fits in the roof cells of $name '
+              '→ eliminate $other from roof cells',
+        );
+      }
+    }
+    return null;
+  }
+
+  /// The houses (row, column, box) that contain both roof cells.
+  List<(List<Cell>, String)> _sharedHouses(Board board, Cell a, Cell b) => [
+    if (a.row == b.row) (board.getRow(a.row), 'row ${a.row + 1}'),
+    if (a.col == b.col) (board.getColumn(a.col), 'column ${a.col + 1}'),
+    if (a.box == b.box) (board.getBox(a.box), 'box ${a.box + 1}'),
+  ];
+
   bool _sameCandidates(Cell a, Cell b) =>
-      a.candidates.length == b.candidates.length &&
-      a.candidates.containsAll(b.candidates);
+      a.candidates.bits == b.candidates.bits;
 
   String _cellName(Cell c) => 'R${c.row + 1}C${c.col + 1}';
 }
