@@ -1,0 +1,92 @@
+# Checks every push and pull request: formatting, analysis and the test
+# suites of all four workspace packages, plus a CLI build on each desktop
+# OS (the CLI's terminal handling differs per platform and is the part
+# least covered by tests).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Formatting
+        run: dart format --output=none --set-exit-if-changed packages apps/cli apps/flutter_app/lib apps/flutter_app/test
+      - name: Analyze sudoku_core
+        working-directory: packages/sudoku_core
+        run: dart analyze --fatal-infos
+      - name: Analyze sudoku_pdf
+        working-directory: packages/sudoku_pdf
+        run: dart analyze --fatal-infos
+      - name: Analyze CLI
+        working-directory: apps/cli
+        run: dart analyze --fatal-infos
+      - name: Analyze app
+        working-directory: apps/flutter_app
+        run: flutter analyze
+      - name: Test sudoku_core
+        working-directory: packages/sudoku_core
+        run: dart test
+      - name: Test sudoku_pdf
+        working-directory: packages/sudoku_pdf
+        run: dart test
+      - name: Test CLI
+        working-directory: apps/cli
+        run: dart test
+      - name: Test app
+        working-directory: apps/flutter_app
+        run: flutter test
+
+  # The slow soundness run checks every strategy against the solution on
+  # 600 puzzles; too slow for every push, so it runs on main only.
+  soundness:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Slow strategy soundness tests
+        working-directory: packages/sudoku_core
+        run: dart test -P slow
+
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Compile the CLI
+        working-directory: apps/cli
+        run: dart compile exe bin/cli.dart -o sudoku.exe
+      - name: Smoke test
+        working-directory: apps/cli
+        run: ./sudoku.exe --version
+        shell: bash
