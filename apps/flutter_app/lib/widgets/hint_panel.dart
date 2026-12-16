@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
@@ -11,11 +12,16 @@ class HintPanel extends StatelessWidget {
   final bool animationsEnabled;
   final VoidCallback? onRequestAnswer;
 
+  /// Progress of a hint hold made with the keyboard (hold H), shown on the
+  /// "More" button.
+  final ValueListenable<double>? keyboardHoldProgress;
+
   const HintPanel({
     super.key,
     required this.gameState,
     this.animationsEnabled = false,
     this.onRequestAnswer,
+    this.keyboardHoldProgress,
   });
 
   @override
@@ -35,49 +41,59 @@ class HintPanel extends StatelessWidget {
         ? const Duration(milliseconds: 250)
         : Duration.zero;
 
-    return AnimatedContainer(
-      duration: colorDuration,
-      curve: Curves.easeOutCubic,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: _bgColor(level, sc),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: _borderColor(level, sc), width: 0.5),
-      ),
-      child: Row(
-        children: [
-          Icon(_icon(level), size: 18, color: _accentColor(level, sc)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _label(level),
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: _accentColor(level, sc),
-                    letterSpacing: 0.5,
+    // A live region, so screen readers announce each new hint layer.
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: AnimatedContainer(
+        duration: colorDuration,
+        curve: Curves.easeOutCubic,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: _bgColor(level, sc),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: _borderColor(level, sc), width: 0.5),
+        ),
+        child: Row(
+          children: [
+            Icon(_icon(level), size: 18, color: _accentColor(level, sc)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _label(level),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: _accentColor(level, sc),
+                      letterSpacing: 0.5,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                _buildHintText(context, text, level),
-              ],
+                  const SizedBox(height: 2),
+                  _buildHintText(context, text, level),
+                ],
+              ),
             ),
-          ),
-          if (layer < gameState.maxHintLayer) _moreButton(context),
-          IconButton(
-            icon: const Icon(Icons.close, size: 16),
-            onPressed: gameState.dismissHint,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-            splashRadius: 16,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ],
+            if (layer < gameState.maxHintLayer)
+              // The cooldown counts game time; follow the clock's ticks.
+              ValueListenableBuilder<int>(
+                valueListenable: gameState.clock,
+                builder: (context, _, _) => _moreButton(context),
+              ),
+            IconButton(
+              icon: const Icon(Icons.close, size: 16),
+              onPressed: gameState.dismissHint,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              tooltip: 'Dismiss hint',
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -130,21 +146,26 @@ class HintPanel extends StatelessWidget {
                 WidgetSpan(
                   alignment: PlaceholderAlignment.baseline,
                   baseline: TextBaseline.alphabetic,
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            StrategyWalkthroughScreen(strategy: strategy),
+                  child: Semantics(
+                    link: true,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              StrategyWalkthroughScreen(strategy: strategy),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      name,
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.3,
-                        color: Theme.of(context).colorScheme.primary,
-                        decoration: TextDecoration.underline,
-                        decorationColor: Theme.of(context).colorScheme.primary,
+                      child: Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.3,
+                          color: Theme.of(context).colorScheme.primary,
+                          decoration: TextDecoration.underline,
+                          decorationColor: Theme.of(context)
+                              .colorScheme
+                              .primary,
+                        ),
                       ),
                     ),
                   ),
@@ -196,7 +217,11 @@ class HintPanel extends StatelessWidget {
                   style: TextStyle(fontSize: 13, height: 1.3),
                 ),
                 const SizedBox(height: 8),
-                Row(
+                // Wraps onto two lines instead of overflowing on narrow
+                // screens or at large text sizes.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     OutlinedButton(
                       onPressed: gameState.declineCandidatePrompt,
@@ -207,7 +232,6 @@ class HintPanel extends StatelessWidget {
                       ),
                       child: const Text('Skip', style: TextStyle(fontSize: 12)),
                     ),
-                    const SizedBox(width: 8),
                     FilledButton(
                       onPressed: gameState.acceptCandidatePrompt,
                       style: FilledButton.styleFrom(
@@ -230,7 +254,7 @@ class HintPanel extends StatelessWidget {
             onPressed: gameState.dismissCandidatePrompt,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            splashRadius: 16,
+            tooltip: 'Dismiss',
             color: colorScheme.onSurfaceVariant,
           ),
         ],
@@ -248,6 +272,7 @@ class HintPanel extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Text(
           '${cooldown}s',
+          semanticsLabel: 'More hints in $cooldown seconds',
           style: TextStyle(
             fontSize: 12,
             color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -266,7 +291,11 @@ class HintPanel extends StatelessWidget {
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
-        child: const Text('More', style: TextStyle(fontSize: 12)),
+        child: const Text(
+          'More',
+          semanticsLabel: 'Reveal the answer',
+          style: TextStyle(fontSize: 12),
+        ),
       );
     }
 
@@ -274,6 +303,8 @@ class HintPanel extends StatelessWidget {
     return HoldButton(
       holdDuration: const Duration(milliseconds: 1500),
       onActivated: gameState.requestHint,
+      semanticLabel: 'More hint',
+      externalProgress: keyboardHoldProgress,
       builder: (context, progress) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),

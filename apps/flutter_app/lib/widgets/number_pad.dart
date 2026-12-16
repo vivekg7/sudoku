@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/settings_service.dart';
 import '../state/game_state.dart';
+import 'confirm_sheet.dart';
 import 'hold_button.dart';
 
 class NumberPad extends StatelessWidget {
@@ -10,16 +12,27 @@ class NumberPad extends StatelessWidget {
   final AssistToggles assistToggles;
   final bool animationsEnabled;
 
+  /// Progress of a hint hold made with the keyboard (hold H), shown on the
+  /// Hint button.
+  final ValueListenable<double>? keyboardHoldProgress;
+
   const NumberPad({
     super.key,
     required this.gameState,
     required this.boardLayout,
     required this.assistToggles,
     this.animationsEnabled = false,
+    this.keyboardHoldProgress,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Keyboard players use the game screen's shortcuts; keep focus (and the
+    // key events that follow it) out of the pad's buttons.
+    return ExcludeFocus(child: _buildPad(context));
+  }
+
+  Widget _buildPad(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -58,25 +71,30 @@ class NumberPad extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            // Flexible + scaled-down captions keep the row inside the
+            // screen at large text sizes.
             children: [
-              _actionButton(
-                context,
-                icon: Icons.undo,
-                label: 'Undo',
-                onPressed: gameState.puzzle?.history.canUndo == true
-                    ? gameState.undo
-                    : null,
-              ),
-              _actionButton(
-                context,
-                icon: Icons.redo,
-                label: 'Redo',
-                onPressed: gameState.puzzle?.history.canRedo == true
-                    ? gameState.redo
-                    : null,
-              ),
-              if (gameState.notesEnabled) _pencilButton(context),
-              if (gameState.maxHintLayer > 0) _hintButton(context),
+              for (final button in [
+                _actionButton(
+                  context,
+                  icon: Icons.undo,
+                  label: 'Undo',
+                  onPressed: gameState.puzzle?.history.canUndo == true
+                      ? gameState.undo
+                      : null,
+                ),
+                _actionButton(
+                  context,
+                  icon: Icons.redo,
+                  label: 'Redo',
+                  onPressed: gameState.puzzle?.history.canRedo == true
+                      ? gameState.redo
+                      : null,
+                ),
+                if (gameState.notesEnabled) _pencilButton(context),
+                if (gameState.maxHintLayer > 0) _hintButton(context),
+              ])
+                Flexible(child: button),
             ],
           ),
         ),
@@ -108,31 +126,35 @@ class NumberPad extends StatelessWidget {
         ? colorScheme.primary
         : colorScheme.onSurface;
 
-    final label = Text.rich(
-      TextSpan(
-        text: '$value',
-        children: [
-          if (showCount)
-            WidgetSpan(
-              alignment: PlaceholderAlignment.top,
-              child: Transform.translate(
-                offset: const Offset(1, -2),
-                child: Text(
-                  '$remaining',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: textColor.withValues(alpha: 0.7),
+    // Scale the digit down rather than clip it at large text sizes.
+    final label = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text.rich(
+        TextSpan(
+          text: '$value',
+          children: [
+            if (showCount)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.top,
+                child: Transform.translate(
+                  offset: const Offset(1, -2),
+                  child: Text(
+                    '$remaining',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: textColor.withValues(alpha: 0.7),
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
-      ),
-      style: TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.w400,
-        color: textColor,
+          ],
+        ),
+        style: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w400,
+          color: textColor,
+        ),
       ),
     );
 
@@ -161,16 +183,25 @@ class NumberPad extends StatelessWidget {
             ),
           );
 
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: AnimatedScale(
-        scale: isActive ? 1.08 : 1.0,
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        child: AnimatedOpacity(
-          opacity: isCompleted ? 0.5 : 1.0,
+    return Semantics(
+      button: true,
+      enabled: !isCompleted,
+      selected: isActive,
+      label: '$value',
+      value: isCompleted ? 'all placed' : '$remaining left',
+      onTap: isCompleted ? null : () => gameState.enterValue(value),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: AnimatedScale(
+          scale: isActive ? 1.08 : 1.0,
           duration: duration,
-          child: button,
+          curve: Curves.easeOutCubic,
+          child: AnimatedOpacity(
+            opacity: isCompleted ? 0.5 : 1.0,
+            duration: duration,
+            child: button,
+          ),
         ),
       ),
     );
@@ -219,13 +250,20 @@ class NumberPad extends StatelessWidget {
             ),
           );
 
-    return Padding(
-      padding: const EdgeInsets.all(4),
-      child: AnimatedScale(
-        scale: isActive ? 1.08 : 1.0,
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        child: button,
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: 'Erase',
+      onTap: gameState.clearCell,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: AnimatedScale(
+          scale: isActive ? 1.08 : 1.0,
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          child: button,
+        ),
       ),
     );
   }
@@ -238,24 +276,35 @@ class NumberPad extends StatelessWidget {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton.outlined(
-          icon: Icon(icon),
-          onPressed: onPressed,
-          color: colorScheme.onSurfaceVariant,
-          disabledColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-          focusNode: FocusNode(skipTraversal: true, canRequestFocus: false),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
-        ),
-      ],
+    // Merge so a screen reader announces one "Undo" button, not an unnamed
+    // button followed by a stray caption.
+    return MergeSemantics(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton.outlined(
+            icon: Icon(icon),
+            onPressed: onPressed,
+            color: colorScheme.onSurfaceVariant,
+            disabledColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+          ),
+          const SizedBox(height: 2),
+          _caption(label, colorScheme.onSurfaceVariant),
+        ],
+      ),
     );
   }
+
+  /// Caption under an action button, scaled down rather than overflowing
+  /// at large text sizes.
+  static Widget _caption(String text, Color color) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      text,
+      maxLines: 1,
+      style: TextStyle(fontSize: 11, color: color),
+    ),
+  );
 
   Widget _pencilButton(BuildContext context) {
     final isActive = gameState.isPencilMode;
@@ -264,108 +313,61 @@ class NumberPad extends StatelessWidget {
         ? const Duration(milliseconds: 150)
         : Duration.zero;
 
-    return GestureDetector(
-      onLongPress: assistToggles.autoFillNotes
-          ? () => _showAutoFillDialog(context)
-          : null,
-      child: AnimatedScale(
-        scale: isActive ? 1.08 : 1.0,
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton.outlined(
-              icon: Icon(
-                Icons.edit_outlined,
-                color: isActive
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-              onPressed: gameState.togglePencilMode,
-              focusNode: FocusNode(skipTraversal: true, canRequestFocus: false),
-              style: isActive
-                  ? IconButton.styleFrom(
-                      backgroundColor: colorScheme.primaryContainer,
-                    )
-                  : null,
+    return MergeSemantics(
+      child: Semantics(
+        toggled: isActive,
+        onLongPressHint: assistToggles.autoFillNotes ? 'fill all notes' : null,
+        child: GestureDetector(
+          onLongPress: assistToggles.autoFillNotes
+              ? () => _showAutoFillDialog(context)
+              : null,
+          child: AnimatedScale(
+            scale: isActive ? 1.08 : 1.0,
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton.outlined(
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    color: isActive
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                  onPressed: gameState.togglePencilMode,
+                  style: isActive
+                      ? IconButton.styleFrom(
+                          backgroundColor: colorScheme.primaryContainer,
+                        )
+                      : null,
+                ),
+                const SizedBox(height: 2),
+                _caption(
+                  'Notes',
+                  isActive ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              'Notes',
-              style: TextStyle(
-                fontSize: 11,
-                color: isActive
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  void _showAutoFillDialog(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.note_add_outlined,
-                size: 32,
-                color: colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Fill all candidate notes?',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'This will compute and fill valid candidates for '
-                'every empty cell.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Text('Cancel'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        gameState.autoFillAllNotes();
-                      },
-                      child: const Text('Fill'),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+  Future<void> _showAutoFillDialog(BuildContext context) async {
+    final confirmed = await gameState.whileClockHeld(
+      () => showConfirmSheet(
+        context: context,
+        icon: Icons.note_add_outlined,
+        title: 'Fill all candidate notes?',
+        message:
+            'This will compute and fill valid candidates for '
+            'every empty cell.',
+        confirmLabel: 'Fill',
       ),
     );
+    if (confirmed) gameState.autoFillAllNotes();
   }
 
   Widget _hintBadge(BuildContext context) {
@@ -375,53 +377,64 @@ class NumberPad extends StatelessWidget {
     return Positioned(
       top: -2,
       right: -2,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        constraints: const BoxConstraints(minWidth: 16),
-        decoration: BoxDecoration(
-          color: colorScheme.primary,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          '$totalHints',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-            color: colorScheme.onPrimary,
-            fontFeatures: const [FontFeature.tabularFigures()],
+      child: ExcludeSemantics(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          constraints: const BoxConstraints(minWidth: 16),
+          decoration: BoxDecoration(
+            color: colorScheme.primary,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            '$totalHints',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ),
       ),
     );
   }
 
+  /// Spoken name of the hint button, including how many hints were used.
+  String get _hintSemanticLabel {
+    final used = gameState.totalHints;
+    return used == 0 ? 'Hint' : 'Hint, $used used';
+  }
+
   Widget _hintActionWithBadge(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            IconButton.outlined(
-              icon: const Icon(Icons.lightbulb_outline),
-              onPressed: null,
-              color: colorScheme.onSurfaceVariant,
-              disabledColor: colorScheme.onSurfaceVariant.withValues(
-                alpha: 0.3,
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: _hintSemanticLabel,
+      hint: 'Use More in the hint panel',
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              IconButton.outlined(
+                icon: const Icon(Icons.lightbulb_outline),
+                onPressed: null,
+                color: colorScheme.onSurfaceVariant,
+                disabledColor: colorScheme.onSurfaceVariant.withValues(
+                  alpha: 0.3,
+                ),
               ),
-              focusNode: FocusNode(skipTraversal: true, canRequestFocus: false),
-            ),
-            _hintBadge(context),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'Hint',
-          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
-        ),
-      ],
+              _hintBadge(context),
+            ],
+          ),
+          const SizedBox(height: 2),
+          _caption('Hint', colorScheme.onSurfaceVariant),
+        ],
+      ),
     );
   }
 
@@ -445,6 +458,9 @@ class NumberPad extends StatelessWidget {
         HoldButton(
           holdDuration: const Duration(milliseconds: 1500),
           onActivated: gameState.requestHint,
+          enabled: !gameState.isHintLoading,
+          semanticLabel: _hintSemanticLabel,
+          externalProgress: keyboardHoldProgress,
           builder: (context, progress) {
             return Stack(
               alignment: Alignment.center,
@@ -455,13 +471,18 @@ class NumberPad extends StatelessWidget {
                     icon: const Icon(Icons.lightbulb_outline),
                     onPressed: () {},
                     color: color,
-                    focusNode: FocusNode(
-                      skipTraversal: true,
-                      canRequestFocus: false,
-                    ),
                   ),
                 ),
-                if (progress > 0)
+                if (gameState.isHintLoading)
+                  SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: colorScheme.primary,
+                    ),
+                  )
+                else if (progress > 0)
                   SizedBox(
                     width: 40,
                     height: 40,
@@ -478,7 +499,7 @@ class NumberPad extends StatelessWidget {
           },
         ),
         const SizedBox(height: 2),
-        Text('Hint', style: TextStyle(fontSize: 11, color: color)),
+        ExcludeSemantics(child: _caption('Hint', color)),
       ],
     );
   }
