@@ -134,7 +134,6 @@ class WalkthroughBoardWidget extends StatelessWidget {
   Widget _buildCell(BuildContext context, int row, int col) {
     final colorScheme = Theme.of(context).colorScheme;
     final sudokuColors = Theme.of(context).extension<SudokuColors>()!;
-    final isDark = colorScheme.brightness == Brightness.dark;
     final value = board[row][col];
     final isPlaced = value != 0;
     final candidateSet = candidates[row * 9 + col];
@@ -162,12 +161,8 @@ class WalkthroughBoardWidget extends StatelessWidget {
     }
 
     // Cell border - same style as classic game board
-    final thinColor = isDark
-        ? colorScheme.outlineVariant
-        : const Color(0xFFBDBDBD);
-    final thickColor = isDark ? colorScheme.outline : const Color(0xFF424242);
-    final thin = BorderSide(color: thinColor, width: 0.5);
-    final thick = BorderSide(color: thickColor, width: 1.5);
+    final thin = BorderSide(color: sudokuColors.gridThin, width: 0.5);
+    final thick = BorderSide(color: sudokuColors.gridThick, width: 1.5);
 
     final border = Border(
       top: row % 3 == 0 ? thick : thin,

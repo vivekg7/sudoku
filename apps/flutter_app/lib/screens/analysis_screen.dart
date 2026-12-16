@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
+import '../theme/app_theme.dart';
 import '../widgets/guide/walkthrough_board_widget.dart';
 import 'strategy_walkthrough_screen.dart';
 
@@ -811,6 +812,7 @@ class _SolveOrderHeatmapSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final sc = Theme.of(context).extension<SudokuColors>()!;
     final isDark = colorScheme.brightness == Brightness.dark;
     final maxOrder = solveOrder.reduce((a, b) => a > b ? a : b);
 
@@ -854,14 +856,8 @@ class _SolveOrderHeatmapSection extends StatelessWidget {
                 }
 
                 // Borders
-                final thinColor = isDark
-                    ? colorScheme.outlineVariant
-                    : const Color(0xFFBDBDBD);
-                final thickColor = isDark
-                    ? colorScheme.outline
-                    : const Color(0xFF424242);
-                final thin = BorderSide(color: thinColor, width: 0.5);
-                final thick = BorderSide(color: thickColor, width: 1.5);
+                final thin = BorderSide(color: sc.gridThin, width: 0.5);
+                final thick = BorderSide(color: sc.gridThick, width: 1.5);
 
                 return Container(
                   decoration: BoxDecoration(
