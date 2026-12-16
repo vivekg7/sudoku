@@ -66,6 +66,55 @@ void main() {
       expect(count, 1);
     });
 
+    test('does not need candidates to be computed first', () {
+      // Regression: countSolutions used to read the board's candidates
+      // as-is, so a board fresh from Board.fromString (no pencil marks)
+      // looked like a dead end and reported 0 solutions.
+      final board = Board.fromString(
+        '530070000'
+        '600195000'
+        '098000060'
+        '800060003'
+        '400803001'
+        '700020006'
+        '060000280'
+        '000419005'
+        '000080079',
+      );
+      expect(Backtracking.countSolutions(board), 1);
+    });
+
+    test('ignores incomplete pencil marks', () {
+      final board = boardWithCandidates(
+        '530070000'
+        '600195000'
+        '098000060'
+        '800060003'
+        '400803001'
+        '700020006'
+        '060000280'
+        '000419005'
+        '000080079',
+      );
+      // R1C3 is 4 in the solution; a player's stray elimination must not
+      // make the puzzle look unsolvable.
+      board.getCell(0, 2).removeCandidate(4);
+      expect(Backtracking.countSolutions(board), 1);
+      // And the caller's pencil marks are left untouched.
+      expect(board.getCell(0, 2).candidates.contains(4), isFalse);
+    });
+
+    test('counts multiple solutions up to the limit', () {
+      final board = Board.fromString('0' * 81);
+      expect(Backtracking.countSolutions(board), 2);
+      expect(Backtracking.countSolutions(board, limit: 3), 3);
+    });
+
+    test('returns 0 when placed values already conflict', () {
+      final board = Board.fromString('11${'0' * 79}');
+      expect(Backtracking.countSolutions(board), 0);
+    });
+
     test('returns 0 for an invalid board', () {
       // Take a nearly solved board and place a conflicting value to make
       // it unsolvable. Two missing cells but conflicting constraints.

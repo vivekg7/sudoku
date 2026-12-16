@@ -1,5 +1,6 @@
 import '../../models/board.dart';
 import '../../models/cell.dart';
+import '../candidate_helper.dart';
 import '../solve_step.dart';
 import '../strategy.dart';
 import '../strategy_type.dart';
@@ -99,10 +100,18 @@ class Backtracking extends Strategy {
   }
 
   /// Public utility: check if a board has a unique solution.
-  /// Returns 0 (no solution), 1 (unique), or 2 (multiple).
+  /// Returns 0 (no solution), 1 (unique), or 2 (multiple), capped at
+  /// [limit].
+  ///
+  /// Only the placed values matter: candidates are recomputed on a private
+  /// copy, so the result does not depend on whether (or how) the caller
+  /// filled in pencil marks, and the caller's board is never modified.
   static int countSolutions(Board board, {int limit = 2}) {
+    if (!board.isValid) return 0;
+    final work = board.clone();
+    computeCandidates(work);
     var count = 0;
-    _countSolutions(board.clone(), limit, (n) => count = n, () => count);
+    _countSolutions(work, limit, (n) => count = n, () => count);
     return count;
   }
 
