@@ -8,8 +8,10 @@
          dependency change.
 
          - RECORD_AUDIO, WRITE/READ_EXTERNAL_STORAGE: camera_android_camerax
-           asks for these to record video and save photos. QR scanning only
-           streams preview frames, with audio off.
+           asks for these to record video and save photos (READ is implied
+           by the merger from WRITE, and stays unless removed too; the
+           merger then warns that no READ declaration was found, which is
+           expected). QR scanning only streams preview frames, audio off.
          - ACCESS_NETWORK_STATE: androidx.media3 (via image_picker_android,
            a flutter_zxing dependency this app never calls) watches the
            network type for streaming media. -->
