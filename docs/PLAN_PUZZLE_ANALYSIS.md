@@ -91,7 +91,8 @@ A single 9×9 grid colored by when each cell was solved.
 
 Highlights the "crux" of the puzzle — the cells that required the most advanced techniques.
 
-- Lists cells that needed the hardest strategy (or strategies above the median difficulty).
+- Lists cells that needed the hardest strategy or anything within about one tier of it (weight ≥ 70% of the hardest weight); singles never count.
+- Advanced strategies usually only eliminate candidates and leave the placement to a single. The solver always takes the easiest step, so the first placement after a run of eliminations is the one that run unlocked: that cell is credited to the hardest step of the run, and its step index points at that step rather than at the single.
 - Each entry shows: cell position (R4C5), strategy required, and the value placed.
 - Tapping a bottleneck cell scrolls up to the corresponding step in the Step-by-Step section.
 

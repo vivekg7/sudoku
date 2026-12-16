@@ -158,32 +158,59 @@ class PuzzleAnalyzer {
     return order;
   }
 
+  /// Cells whose placement needed the hardest techniques of the solve.
+  ///
+  /// Advanced strategies almost never place a value themselves - they
+  /// eliminate candidates, and a single then finishes the job. Because the
+  /// solver always takes the easiest step available, no single existed when
+  /// it reached for an elimination, so the first placement after a run of
+  /// elimination-only steps is the one that run unlocked. That placement is
+  /// credited to the hardest step in the run (its strategy and step index),
+  /// unless the placing step is itself at least as hard.
+  ///
+  /// A step is hard enough if it is beyond singles and within roughly one
+  /// tier of the hardest strategy used (weight >= 70% of its weight).
+  /// Singles-only puzzles therefore have no bottlenecks.
   static List<BottleneckCell> _findBottlenecks(
     List<SolveStep> steps,
     StrategyType hardestStrategy,
   ) {
-    final hardestWeight = hardestStrategy.weight;
-
-    // Include cells requiring the hardest strategy or anything within
-    // one tier of it (weight >= hardestWeight * 0.7).
-    final threshold = (hardestWeight * 0.7).ceil();
+    final threshold = (hardestStrategy.weight * 0.7).ceil();
+    bool isHardEnough(StrategyType s) =>
+        s.tier != Difficulty.beginner && s.weight >= threshold;
 
     final bottlenecks = <BottleneckCell>[];
+    int? unlockedBy; // hardest qualifying elimination since last placement
     for (var i = 0; i < steps.length; i++) {
       final step = steps[i];
-      final w = step.strategy.weight;
-      if (w >= threshold && step.placements.isNotEmpty) {
-        for (final p in step.placements) {
-          bottlenecks.add(
-            BottleneckCell(
-              row: p.row,
-              col: p.col,
-              value: p.value,
-              strategy: step.strategy,
-              stepIndex: i,
-            ),
-          );
+      if (step.placements.isEmpty) {
+        if (isHardEnough(step.strategy) &&
+            (unlockedBy == null ||
+                step.strategy.weight > steps[unlockedBy].strategy.weight)) {
+          unlockedBy = i;
         }
+        continue;
+      }
+
+      var credit = isHardEnough(step.strategy) ? i : null;
+      if (unlockedBy != null &&
+          (credit == null ||
+              steps[unlockedBy].strategy.weight > step.strategy.weight)) {
+        credit = unlockedBy;
+      }
+      unlockedBy = null;
+      if (credit == null) continue;
+
+      for (final p in step.placements) {
+        bottlenecks.add(
+          BottleneckCell(
+            row: p.row,
+            col: p.col,
+            value: p.value,
+            strategy: steps[credit].strategy,
+            stepIndex: credit,
+          ),
+        );
       }
     }
     return bottlenecks;

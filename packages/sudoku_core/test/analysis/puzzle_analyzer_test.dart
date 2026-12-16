@@ -96,4 +96,77 @@ void main() {
       }
     });
   });
+
+  group('PuzzleAnalyzer bottlenecks', () {
+    const single = SolveStep(
+      strategy: StrategyType.hiddenSingle,
+      placements: [Placement(0, 0, 1)],
+    );
+
+    test('credits the placement an advanced elimination unlocks', () {
+      final steps = [
+        single,
+        const SolveStep(
+          strategy: StrategyType.xWing,
+          eliminations: [Elimination(4, 4, 7)],
+        ),
+        const SolveStep(
+          strategy: StrategyType.pointingPair,
+          eliminations: [Elimination(4, 5, 7)],
+        ),
+        const SolveStep(
+          strategy: StrategyType.nakedSingle,
+          placements: [Placement(4, 4, 3)],
+        ),
+        const SolveStep(
+          strategy: StrategyType.hiddenSingle,
+          placements: [Placement(5, 5, 2)],
+        ),
+      ];
+      final analysis = PuzzleAnalyzer.analyze(_puzzleWithSteps(steps));
+
+      expect(analysis.bottlenecks, hasLength(1));
+      final b = analysis.bottlenecks.single;
+      expect((b.row, b.col, b.value), (4, 4, 3));
+      expect(b.strategy, StrategyType.xWing);
+      expect(b.stepIndex, 1);
+    });
+
+    test('a hard placing step keeps its own credit', () {
+      final steps = [
+        single,
+        const SolveStep(
+          strategy: StrategyType.pointingPair,
+          eliminations: [Elimination(4, 5, 7)],
+        ),
+        const SolveStep(
+          strategy: StrategyType.forcingChain,
+          placements: [Placement(4, 4, 3)],
+        ),
+      ];
+      final analysis = PuzzleAnalyzer.analyze(_puzzleWithSteps(steps));
+
+      expect(analysis.bottlenecks.single.strategy, StrategyType.forcingChain);
+      expect(analysis.bottlenecks.single.stepIndex, 2);
+    });
+
+    test('singles-only puzzles have no bottlenecks', () {
+      final analysis = PuzzleAnalyzer.analyze(
+        _puzzleWithSteps(List.filled(40, single)),
+      );
+      expect(analysis.bottlenecks, isEmpty);
+    });
+
+    test('generated puzzles show their level-defining technique', () {
+      for (final level in Difficulty.values.skip(1)) {
+        final puzzle = PuzzleGenerator(random: Random(4)).generate(level)!;
+        final analysis = PuzzleAnalyzer.analyze(puzzle);
+        expect(
+          analysis.bottlenecks.map((b) => b.strategy.tier),
+          contains(level),
+          reason: level.label,
+        );
+      }
+    });
+  });
 }

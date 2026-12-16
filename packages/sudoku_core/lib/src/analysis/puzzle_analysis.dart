@@ -105,14 +105,16 @@ class DifficultyScoreBreakdown {
   });
 }
 
-/// A cell that required an advanced technique to solve.
+/// A cell that required an advanced technique to solve - either placed by
+/// one directly, or the first placement an advanced elimination unlocked.
 class BottleneckCell {
   final int row;
   final int col;
   final int value;
   final StrategyType strategy;
 
-  /// Index into the steps list (for scroll-to in UI).
+  /// Index into the steps list (for scroll-to in UI) of the step credited
+  /// with [strategy] - the advanced step, not the single that followed it.
   final int stepIndex;
 
   const BottleneckCell({
