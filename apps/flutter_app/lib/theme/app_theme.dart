@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Semantic colors for Sudoku-specific UI elements.
@@ -29,6 +31,15 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
   // Misc
   final Color bookmark;
 
+  // Board grid lines, shared by the game board, the analysis heatmap and the
+  // guide boards so every grid looks the same.
+  final Color gridThick;
+  final Color gridThin;
+
+  /// Opacity of the related-cell and same-digit highlights. Darker surfaces
+  /// need a stronger tint to stay visible; AMOLED black needs the most.
+  final double highlightAlpha;
+
   const SudokuColors({
     required this.nudgeBg,
     required this.nudgeBorder,
@@ -44,6 +55,9 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     required this.conflictSelected,
     required this.conflict,
     required this.bookmark,
+    required this.gridThick,
+    required this.gridThin,
+    required this.highlightAlpha,
   });
 
   static const light = SudokuColors(
@@ -66,6 +80,9 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     conflict: Color(0xFFFFEBEE),
     // Misc
     bookmark: Color(0xFFF9A825),
+    gridThick: Color(0xFF424242),
+    gridThin: Color(0xFFBDBDBD),
+    highlightAlpha: 0.4,
   );
 
   static const dark = SudokuColors(
@@ -88,6 +105,53 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     conflict: Color(0xFF2E1010),
     // Misc
     bookmark: Color(0xFFF9A825),
+    // Overridden from the colour scheme's outlines in [buildAppTheme].
+    gridThick: Color(0xFF938F99),
+    gridThin: Color(0xFF49454F),
+    highlightAlpha: 0.3,
+  );
+
+  /// Light palette for the system "increase contrast" setting: darker
+  /// accents and borders, stronger cell tints, near-black grid lines.
+  static const highContrastLight = SudokuColors(
+    nudgeBg: Color(0xFFFFF3CD),
+    nudgeBorder: Color(0xFF7A4F00),
+    nudgeAccent: Color(0xFF7A4F00),
+    strategyBg: Color(0xFFDCEBFB),
+    strategyBorder: Color(0xFF0D47A1),
+    strategyAccent: Color(0xFF0D47A1),
+    answerBg: Color(0xFFDDF0DE),
+    answerBorder: Color(0xFF1B5E20),
+    answerAccent: Color(0xFF1B5E20),
+    hintPlacement: Color(0xFFA5D6A7),
+    hintInvolved: Color(0xFFFFCC80),
+    conflictSelected: Color(0xFFEF9A9A),
+    conflict: Color(0xFFFFCDD2),
+    bookmark: Color(0xFF7A4F00),
+    gridThick: Color(0xFF000000),
+    gridThin: Color(0xFF616161),
+    highlightAlpha: 0.65,
+  );
+
+  /// Dark palette for the system "increase contrast" setting.
+  static const highContrastDark = SudokuColors(
+    nudgeBg: Color(0xFF2B1A00),
+    nudgeBorder: Color(0xFFFFD54F),
+    nudgeAccent: Color(0xFFFFD54F),
+    strategyBg: Color(0xFF0B1A33),
+    strategyBorder: Color(0xFF90CAF9),
+    strategyAccent: Color(0xFF90CAF9),
+    answerBg: Color(0xFF0C2410),
+    answerBorder: Color(0xFFA5D6A7),
+    answerAccent: Color(0xFFA5D6A7),
+    hintPlacement: Color(0xFF2E5E31),
+    hintInvolved: Color(0xFF5A3600),
+    conflictSelected: Color(0xFF8B2323),
+    conflict: Color(0xFF5C1A1A),
+    bookmark: Color(0xFFFFD54F),
+    gridThick: Color(0xFFFFFFFF),
+    gridThin: Color(0xFF9E9E9E),
+    highlightAlpha: 0.6,
   );
 
   @override
@@ -106,6 +170,9 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     Color? conflictSelected,
     Color? conflict,
     Color? bookmark,
+    Color? gridThick,
+    Color? gridThin,
+    double? highlightAlpha,
   }) {
     return SudokuColors(
       nudgeBg: nudgeBg ?? this.nudgeBg,
@@ -122,6 +189,9 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       conflictSelected: conflictSelected ?? this.conflictSelected,
       conflict: conflict ?? this.conflict,
       bookmark: bookmark ?? this.bookmark,
+      gridThick: gridThick ?? this.gridThick,
+      gridThin: gridThin ?? this.gridThin,
+      highlightAlpha: highlightAlpha ?? this.highlightAlpha,
     );
   }
 
@@ -147,6 +217,9 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       )!,
       conflict: Color.lerp(conflict, other.conflict, t)!,
       bookmark: Color.lerp(bookmark, other.bookmark, t)!,
+      gridThick: Color.lerp(gridThick, other.gridThick, t)!,
+      gridThin: Color.lerp(gridThin, other.gridThin, t)!,
+      highlightAlpha: lerpDouble(highlightAlpha, other.highlightAlpha, t)!,
     );
   }
 }
@@ -154,18 +227,23 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
 /// Builds the app [ThemeData] for the given [seedColor] and [brightness].
 ///
 /// Set [amoled] to true for a pure-black dark theme optimized for OLED screens.
+/// Set [highContrast] for the variant [MaterialApp] switches to when the
+/// platform asks for more contrast (MediaQuery.highContrastOf).
 ThemeData buildAppTheme(
   Color seedColor,
   Brightness brightness, {
   bool amoled = false,
+  bool highContrast = false,
 }) {
   final isDark = brightness == Brightness.dark;
+  final isAmoled = amoled && isDark;
   var colorScheme = ColorScheme.fromSeed(
     seedColor: seedColor,
     brightness: brightness,
+    contrastLevel: highContrast ? 1.0 : 0.0,
   );
 
-  if (amoled && isDark) {
+  if (isAmoled) {
     colorScheme = colorScheme.copyWith(
       surface: const Color(0xFF000000),
       surfaceDim: const Color(0xFF000000),
@@ -177,13 +255,27 @@ ThemeData buildAppTheme(
     );
   }
 
+  final SudokuColors sudokuColors;
+  if (highContrast) {
+    sudokuColors = isDark
+        ? SudokuColors.highContrastDark
+        : SudokuColors.highContrastLight;
+  } else if (isDark) {
+    sudokuColors = SudokuColors.dark.copyWith(
+      gridThick: colorScheme.outline,
+      gridThin: colorScheme.outlineVariant,
+      highlightAlpha: isAmoled ? 0.5 : null,
+    );
+  } else {
+    sudokuColors = SudokuColors.light;
+  }
+
   return ThemeData(
     colorScheme: colorScheme,
-    useMaterial3: true,
     appBarTheme: AppBarTheme(
       centerTitle: true,
-      scrolledUnderElevation: amoled ? 0 : 0.5,
-      backgroundColor: amoled ? const Color(0xFF000000) : null,
+      scrolledUnderElevation: isAmoled ? 0 : 0.5,
+      backgroundColor: isAmoled ? const Color(0xFF000000) : null,
     ),
     cardTheme: CardThemeData(
       elevation: 0,
@@ -193,6 +285,6 @@ ThemeData buildAppTheme(
       ),
     ),
     dividerTheme: const DividerThemeData(space: 1, indent: 16, endIndent: 16),
-    extensions: [isDark ? SudokuColors.dark : SudokuColors.light],
+    extensions: [sudokuColors],
   );
 }

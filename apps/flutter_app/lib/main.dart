@@ -55,23 +55,34 @@ class SudokuApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: settings,
-      builder: (context, _) => MaterialApp(
-        navigatorKey: navigatorKey,
-        title: 'Sudoku',
-        debugShowCheckedModeBanner: false,
-        themeMode: settings.appThemeMode.flutterThemeMode,
-        theme: buildAppTheme(settings.appColor.seed, Brightness.light),
-        darkTheme: buildAppTheme(
-          settings.appColor.seed,
-          Brightness.dark,
-          amoled: settings.appThemeMode.isAmoled,
-        ),
-        home: HomeScreen(
-          storage: storage,
-          settings: settings,
-          trainingStorage: trainingStorage,
-        ),
-      ),
+      builder: (context, _) {
+        final seed = settings.appColor.seed;
+        final amoled = settings.appThemeMode.isAmoled;
+        return MaterialApp(
+          navigatorKey: navigatorKey,
+          title: 'Sudoku',
+          debugShowCheckedModeBanner: false,
+          themeMode: settings.appThemeMode.flutterThemeMode,
+          theme: buildAppTheme(seed, Brightness.light),
+          darkTheme: buildAppTheme(seed, Brightness.dark, amoled: amoled),
+          highContrastTheme: buildAppTheme(
+            seed,
+            Brightness.light,
+            highContrast: true,
+          ),
+          highContrastDarkTheme: buildAppTheme(
+            seed,
+            Brightness.dark,
+            amoled: amoled,
+            highContrast: true,
+          ),
+          home: HomeScreen(
+            storage: storage,
+            settings: settings,
+            trainingStorage: trainingStorage,
+          ),
+        );
+      },
     );
   }
 }
