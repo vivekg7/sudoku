@@ -10,25 +10,24 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 // Sue de Coq
 // ---------------------------------------------------------------------------
 //
-// Box-line intersection: box 0, row 0.
-// (0,2)=7 is filled, so intersection has 2 empty cells: (0,0) and (0,1).
-// Together they have candidates {3, 5, 6, 8} - 2 cells, 4 candidates (N+2).
+// Box-line intersection: box 0, row 0. (0,2)=7 is filled, so the
+// intersection has 2 empty cells, (0,0) {1,2,5} and (0,1) {1,2,8}:
+// 2 cells, 4 digits {1,2,5,8} (N+2).
 //
-// Partition of the 2 "extra" candidates:
-//   lineOnly = {5}: appears in rest of row 0 but NOT rest of box 0.
-//   boxOnly = {8}: appears in rest of box 0 but NOT rest of row 0.
-//   shared = {3, 6}: appear in BOTH rest of row and rest of box.
-//
-// Eliminate: 5 from rest of row 0. 8 from rest of box 0.
-// After: (0,0) must be 5 (only cell with 5 in intersection),
-//        (0,1) must be 8 (only cell with 8). No contradiction.
+// Row cell (0,6) {1,5} and box cell (2,1) {2,8} share no digit. The four
+// cells hold only {1,2,5,8}, all different, so each digit is used once:
+//   1, 5 can't go in the box cell -> they sit in row 0 (intersection or
+//         (0,6)): eliminate 1 and 5 from the rest of row 0.
+//   2, 8 can't go in the row cell -> they sit in box 0: eliminate 2 and 8
+//         from the rest of box 0.
 
 final sueDeCoqGuide = StrategyGuide(
   strategy: StrategyType.sueDeCoq,
   difficulty: Difficulty.master,
   intro:
-      'A box-line intersection with extra candidates that split - '
-      'some locked to the row, others to the box.',
+      'Where a box meets a line, two cells hold four digits. One cell '
+      'in the line and one in the box soak up the extras - locking '
+      'digits to the line or to the box.',
   board: [
     [0, 0, 7, 0, 0, 0, 0, 0, 0], // (0,2)=7 -> intersection is 2 cells
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -42,82 +41,77 @@ final sueDeCoqGuide = StrategyGuide(
   ],
   candidates: _candidates({
     // Intersection cells: box 0 ∩ row 0 (cols 0-1, since (0,2)=7)
-    0 * 9 + 0: {3, 5, 6}, // intersection - has lineOnly 5
-    0 * 9 + 1: {3, 6, 8}, // intersection - has boxOnly 8
-    // Rest of row 0: has 5 (lineOnly), 3, 6 (shared), NOT 8
-    0 * 9 + 4: {2, 3, 5}, // has 5 - will be eliminated
-    0 * 9 + 6: {4, 5, 6}, // has 5 - will be eliminated
-    // Rest of box 0: has 8 (boxOnly), 3, 6 (shared), NOT 5
-    1 * 9 + 0: {3, 8, 9}, // has 8 - will be eliminated
-    2 * 9 + 1: {6, 8}, // has 8 - will be eliminated
+    0 * 9 + 0: {1, 2, 5},
+    0 * 9 + 1: {1, 2, 8},
+    // Rest of row 0
+    0 * 9 + 4: {3, 5, 9}, // loses 5
+    0 * 9 + 6: {1, 5}, // the row cell
+    0 * 9 + 8: {1, 4, 6}, // loses 1
+    // Rest of box 0
+    1 * 9 + 0: {2, 3, 9}, // loses 2
+    1 * 9 + 2: {4, 6, 8}, // loses 8
+    2 * 9 + 1: {2, 8}, // the box cell
   }),
   steps: [
     GuideStep(
       caption:
-          'Look at where box 1 meets row 1 - two empty cells '
-          'in the intersection. Together they have four candidates: '
-          '{3, 5, 6, 8}. Two cells, four candidates - two more '
-          'than the cells can hold.',
+          'Look at where box 1 meets row 1 - two empty cells. '
+          'Together they hold four digits: {1, 2, 5, 8}. '
+          'Two cells, four digits - two more than they can use.',
       highlightCells: {(0, 0), (0, 1)},
       highlightCandidates: {
-        (0, 0, 3),
+        (0, 0, 1),
+        (0, 0, 2),
         (0, 0, 5),
-        (0, 0, 6),
-        (0, 1, 3),
-        (0, 1, 6),
+        (0, 1, 1),
+        (0, 1, 2),
         (0, 1, 8),
       },
     ),
     GuideStep(
       caption:
-          'Look at where each candidate appears outside the '
-          'intersection. 5 appears in the rest of the row '
-          'but NOT the rest of the box - it\'s "line-only."',
-      highlightCells: {(0, 0), (0, 1), (0, 4), (0, 6)},
-      highlightCandidates: {(0, 0, 5), (0, 4, 5), (0, 6, 5)},
+          'Elsewhere in row 1, this cell can only be 1 or 5 - '
+          'two of the intersection\'s digits.',
+      highlightCells: {(0, 0), (0, 1), (0, 6)},
+      highlightCandidates: {(0, 6, 1), (0, 6, 5)},
     ),
     GuideStep(
       caption:
-          '8 appears in the rest of the box but NOT the rest '
-          'of the row - it\'s "box-only."',
-      highlightCells: {(0, 0), (0, 1), (1, 0), (2, 1)},
-      highlightCandidates: {(0, 1, 8), (1, 0, 8), (2, 1, 8)},
+          'Elsewhere in box 1, this cell can only be 2 or 8 - '
+          'the other two. The row cell and the box cell share no digit.',
+      highlightCells: {(0, 0), (0, 1), (2, 1)},
+      highlightCandidates: {(2, 1, 2), (2, 1, 8)},
     ),
     GuideStep(
       caption:
-          '3 and 6 appear in both - they\'re shared and can go '
-          'anywhere. But the extras (5 and 8) split cleanly: '
-          '5 belongs to the row, 8 belongs to the box. '
-          "That's a Sue de Coq.",
-      highlightCells: {(0, 0), (0, 1)},
-      highlightCandidates: {
-        (0, 0, 3),
-        (0, 0, 5),
-        (0, 0, 6),
-        (0, 1, 3),
-        (0, 1, 6),
-        (0, 1, 8),
-      },
+          'These four cells can only hold 1, 2, 5 and 8, and no two '
+          'of them can repeat a digit: the intersection and row cell '
+          'share a row, the intersection and box cell share a box, and '
+          'the row and box cells have no digit in common. Four cells, '
+          'four digits - each digit is used exactly once here.',
+      highlightCells: {(0, 0), (0, 1), (0, 6), (2, 1)},
     ),
     GuideStep(
       caption:
-          'Since the intersection must supply 5 to the row '
-          '(no other source), eliminate 5 from the rest of the row.',
-      highlightCells: {(0, 0), (0, 1)},
-      eliminateCandidates: {(0, 4, 5), (0, 6, 5)},
+          '1 and 5 can\'t go in the box cell, so they land in the '
+          'intersection or the row cell - in row 1 either way. '
+          'Eliminate 1 and 5 from the rest of row 1.',
+      highlightCells: {(0, 0), (0, 1), (0, 6)},
+      eliminateCandidates: {(0, 4, 5), (0, 8, 1)},
     ),
     GuideStep(
       caption:
-          'And since it must supply 8 to the box, '
-          'eliminate 8 from the rest of the box.',
-      highlightCells: {(0, 0), (0, 1)},
-      eliminateCandidates: {(1, 0, 8), (2, 1, 8)},
+          '2 and 8 can\'t go in the row cell, so they stay inside '
+          'box 1. Eliminate 2 and 8 from the rest of box 1.',
+      highlightCells: {(0, 0), (0, 1), (2, 1)},
+      eliminateCandidates: {(1, 0, 2), (1, 2, 8)},
     ),
     GuideStep(
       caption:
-          'Sue de Coq: a box-line intersection with extra '
-          'candidates that split - one locked to the row, '
-          'one to the box. One of the rarest strategies.',
+          'Sue de Coq: a box-line intersection with two extra digits, '
+          'plus cells in the line and in the box that absorb them '
+          'without sharing a digit. Each digit is then locked to the '
+          'line or the box. One of the rarest strategies.',
     ),
   ],
 );
