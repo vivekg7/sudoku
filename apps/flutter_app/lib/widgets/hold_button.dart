@@ -85,6 +85,7 @@ class _HoldButtonState extends State<HoldButton>
     final seconds = widget.holdDuration.inMilliseconds / 1000;
     final external = widget.externalProgress;
     return Semantics(
+      container: true,
       button: true,
       enabled: widget.enabled,
       label: widget.semanticLabel,

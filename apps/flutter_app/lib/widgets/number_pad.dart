@@ -184,6 +184,7 @@ class NumberPad extends StatelessWidget {
           );
 
     return Semantics(
+      container: true,
       button: true,
       enabled: !isCompleted,
       selected: isActive,
@@ -251,6 +252,7 @@ class NumberPad extends StatelessWidget {
           );
 
     return Semantics(
+      container: true,
       button: true,
       selected: isActive,
       label: 'Erase',
@@ -409,6 +411,7 @@ class NumberPad extends StatelessWidget {
   Widget _hintActionWithBadge(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Semantics(
+      container: true,
       button: true,
       enabled: false,
       label: _hintSemanticLabel,

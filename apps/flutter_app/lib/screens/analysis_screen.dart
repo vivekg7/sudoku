@@ -808,6 +808,7 @@ class _StepCard extends StatelessWidget {
               const Spacer(),
               // Board toggle
               Semantics(
+                container: true,
                 button: true,
                 label: isExpanded
                     ? 'Hide board for step ${stepIndex + 1}'
