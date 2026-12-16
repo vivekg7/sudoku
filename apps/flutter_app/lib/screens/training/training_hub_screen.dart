@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/settings_service.dart';
 import '../../services/training_storage_service.dart';
+import '../../widgets/training/training_format.dart';
 import 'bulls_and_cows_screen.dart';
 import 'candidate_fill_screen.dart';
 import 'candidate_killer_screen.dart';
@@ -213,7 +216,11 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       body: ListenableBuilder(
         listenable: widget.trainingStorage,
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          // Keep cards readable on wide windows: at most 640 wide, centred.
+          padding: EdgeInsets.symmetric(
+            horizontal: max(20, (MediaQuery.sizeOf(context).width - 640) / 2),
+            vertical: 12,
+          ),
           children: [
             _gameCard(
               context,
@@ -304,12 +311,14 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               children: [
                 Icon(icon, color: colorScheme.primary, size: 22),
                 const SizedBox(width: 8),
-                Text(
-                  name,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
+                Expanded(
+                  child: Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ],
@@ -416,15 +425,16 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               color: colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: 6),
-            Text(
-              'Leaderboard',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: colorScheme.onSurfaceVariant,
+            Expanded(
+              child: Text(
+                'Leaderboard',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-            const Spacer(),
             Icon(
               expanded ? Icons.expand_less : Icons.expand_more,
               size: 20,
@@ -510,8 +520,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Row(
         children: [
-          SizedBox(
-            width: 28,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 28),
             child: Text(
               '#$rank',
               style: TextStyle(
@@ -524,30 +534,51 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             ),
           ),
           const SizedBox(width: 6),
-          Text(
-            '${score.streak}',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: colorScheme.onSurface,
+          // Both halves wrap, so large text stacks instead of overflowing.
+          Expanded(
+            child: Wrap(
+              spacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.end,
+              children: [
+                Text(
+                  '${score.streak}',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                Text(
+                  scoreLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(width: 4),
-          Text(
-            scoreLabel,
-            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
-          ),
-          const Spacer(),
-          Text(
-            _formatTime(score.totalTimeMs),
-            style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            _relativeDate(score.playedAt),
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+          Flexible(
+            child: Wrap(
+              spacing: 10,
+              alignment: WrapAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  formatTrainingTime(score.totalTimeMs),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  _relativeDate(score.playedAt),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -556,14 +587,6 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
   }
 
   // ── Helpers ───────────────────────────────────────────────────────
-
-  String _formatTime(int ms) {
-    final seconds = ms / 1000;
-    if (seconds < 60) return '${seconds.toStringAsFixed(1)}s';
-    final mins = seconds ~/ 60;
-    final secs = (seconds % 60).toStringAsFixed(0);
-    return '${mins}m ${secs}s';
-  }
 
   String _relativeDate(DateTime date) {
     final now = DateTime.now();
