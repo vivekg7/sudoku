@@ -82,7 +82,11 @@ Set<StrategyType> killerPool(CandidateKillerMode mode) => switch (mode) {
 };
 
 List<Difficulty> _difficultiesFor(CandidateKillerMode mode) => switch (mode) {
-  CandidateKillerMode.chill => [Difficulty.easy],
+  // Chill asks for intersections and pairs. Easy puzzles have been graded
+  // so that they rarely need either — with Easy alone, Chill could search
+  // forever — so Medium puzzles, whose solve paths reliably pass through
+  // them, are in the mix too. The pool still limits what gets asked.
+  CandidateKillerMode.chill => [Difficulty.easy, Difficulty.medium],
   CandidateKillerMode.quick => [Difficulty.medium],
   CandidateKillerMode.sprint => [
     Difficulty.hard,

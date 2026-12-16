@@ -302,9 +302,40 @@ void main() {
         expect(patternPool(mode), contains(c!.correctStrategy));
       });
     }
+    for (final mode in CandidateKillerMode.values) {
+      // Chill used to draw only Easy puzzles, which never need its
+      // strategies: generation searched forever and froze the app.
+      test('Candidate Killer ${mode.label}', () {
+        final c = generateKillerChallenge((
+          mode: mode,
+          recent: const [],
+          counts: const {},
+          seed: 21,
+        ));
+        expect(c, isNotNull);
+        expect(killerPool(mode), contains(c!.step.strategy));
+        expect(c.eliminations, isNotEmpty);
+      });
+    }
   });
 
   group('Candidate Killer', () {
+    test('generates a Chill round with eliminations among the candidates', () {
+      final c = generateKillerChallenge((
+        mode: CandidateKillerMode.chill,
+        recent: const [],
+        counts: const {},
+        seed: 4,
+      ))!;
+      expect(killerPool(CandidateKillerMode.chill), contains(c.step.strategy));
+      expect(c.eliminations, isNotEmpty);
+      for (final (r, col, d) in c.eliminations) {
+        expect(c.candidates[r * 9 + col], contains(d));
+      }
+      expect(c.highlightCells, isNotEmpty);
+      expect(c.regionHintCells, isEmpty);
+    });
+
     test('region hint covers the houses holding eliminations', () {
       final cells = regionHintCells(const [
         Elimination(0, 3, 5),
