@@ -4,7 +4,9 @@
 .pub-cache/
 .pub/
 build/
-pubspec.lock
+# Only the workspace root's pubspec.lock is committed (see pubspec.yaml),
+# so every build resolves the same dependency versions.
+*/**/pubspec.lock
 
 # IDE
 .idea/

@@ -1,0 +1,15 @@
+# Pub workspace: one dependency resolution and one pubspec.lock for every
+# package in the repo, so the app, the CLI and the shared packages can
+# never drift onto different versions of the same dependency.
+# Run `flutter pub get` here (the app is a Flutter package).
+name: sudoku_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/sudoku_core
+  - packages/sudoku_pdf
+  - apps/cli
+  - apps/flutter_app
