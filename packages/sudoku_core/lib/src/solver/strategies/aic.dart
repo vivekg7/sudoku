@@ -43,10 +43,11 @@ class AIC extends Strategy {
               // Bi-value: strong link within cell.
               (strongLinks[na] ??= {}).add(nb);
               (strongLinks[nb] ??= {}).add(na);
-            } else {
-              (weakLinks[na] ??= {}).add(nb);
-              (weakLinks[nb] ??= {}).add(na);
             }
+            // Two candidates of one cell can't both be true, so they are
+            // always weakly linked - a strong link may also serve as weak.
+            (weakLinks[na] ??= {}).add(nb);
+            (weakLinks[nb] ??= {}).add(na);
           }
         }
       }
@@ -72,36 +73,25 @@ class AIC extends Strategy {
     // Start from strong link, end on strong link.
     // Look for chains where endpoints are the same candidate in
     // different cells → eliminate from cells seeing both.
-    final allStrongNodes = strongLinks.keys.toList();
+    for (final start in strongLinks.keys) {
+      // A search state is a node plus whether a strong link reached it.
+      // `parent` doubles as the visited set and lets us rebuild the chain.
+      final origin = (start, false);
+      final parent = <(_Node, bool), (_Node, bool)?>{origin: null};
+      final depth = <(_Node, bool), int>{origin: 0};
+      final queue = <(_Node, bool)>[origin];
 
-    for (final start in allStrongNodes) {
-      // BFS with alternating link types.
-      // State: (node, link_type_used_to_reach, depth)
-      // Start with strong links from start.
-      final visited = <(_Node, bool)>{};
-      // (node, usedStrongToReach, depth, chain)
-      final queue = <(_Node, bool, int)>[];
+      for (var q = 0; q < queue.length; q++) {
+        final state = queue[q];
+        final (current, reachedByStrong) = state;
+        final d = depth[state]!;
 
-      // Initial: follow strong links from start.
-      for (final next in strongLinks[start] ?? <_Node>{}) {
-        queue.add((next, true, 1)); // reached via strong link
-      }
-      visited.add((start, true));
-
-      while (queue.isNotEmpty) {
-        final (current, reachedByStrong, depth) = queue.removeAt(0);
-        final key = (current, reachedByStrong);
-        if (visited.contains(key)) continue;
-        visited.add(key);
-
-        if (depth > 7) continue; // limit chain length
-
-        // If reached by strong link AND same candidate as start,
-        // different cell, chain length >= 3: check for eliminations.
+        // Reached by a strong link on the start's digit in another cell,
+        // with at least three links: one end or the other is that digit.
         if (reachedByStrong &&
             current.value == start.value &&
             (current.row != start.row || current.col != start.col) &&
-            depth >= 3) {
+            d >= 3) {
           final eliminations = <Elimination>[];
           for (var r = 0; r < 9; r++) {
             for (var c = 0; c < 9; c++) {
@@ -119,32 +109,37 @@ class AIC extends Strategy {
           }
 
           if (eliminations.isNotEmpty) {
+            final chain = <_Node>[];
+            for ((_Node, bool)? s = state; s != null; s = parent[s]) {
+              chain.add(s.$1);
+            }
+            final nodes = chain.reversed.toList();
             return SolveStep(
               strategy: StrategyType.alternatingInferenceChain,
               eliminations: eliminations,
-              involvedCells: [
-                (row: start.row, col: start.col),
-                (row: current.row, col: current.col),
-              ],
+              // Every cell on the chain, in order, so hints can show the
+              // whole pattern rather than just its two ends.
+              involvedCells: {for (final n in nodes) (row: n.row, col: n.col)}
+                  .toList(),
               description:
-                  'AIC: R${start.row + 1}C${start.col + 1}(${start.value})'
-                  ' → R${current.row + 1}C${current.col + 1}'
-                  '(${current.value}) → eliminate ${start.value}',
+                  'AIC: ${nodes.map((n) => n.name).join(' → ')} '
+                  '→ eliminate ${start.value} from cells seeing both ends',
             );
           }
         }
 
-        // Alternate: if reached by strong, next must be weak; vice versa.
-        if (reachedByStrong) {
-          // Follow weak links.
-          for (final next in weakLinks[current] ?? <_Node>{}) {
-            queue.add((next, false, depth + 1));
-          }
-        } else {
-          // Follow strong links.
-          for (final next in strongLinks[current] ?? <_Node>{}) {
-            queue.add((next, true, depth + 1));
-          }
+        if (d >= 7) continue; // limit chain length
+
+        // Alternate: after a strong link take a weak one, and vice versa.
+        final next = reachedByStrong
+            ? weakLinks[current]
+            : strongLinks[current];
+        for (final n in next ?? const <_Node>{}) {
+          final s = (n, !reachedByStrong);
+          if (parent.containsKey(s)) continue;
+          parent[s] = state;
+          depth[s] = d + 1;
+          queue.add(s);
         }
       }
     }
@@ -182,4 +177,6 @@ class _Node {
 
   @override
   int get hashCode => Object.hash(row, col, value);
+
+  String get name => 'R${row + 1}C${col + 1}($value)';
 }
