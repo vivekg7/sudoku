@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
@@ -76,6 +77,7 @@ class SudokuApp extends StatelessWidget {
             amoled: amoled,
             highContrast: true,
           ),
+          builder: (context, child) => OrientationPolicy(child: child!),
           home: HomeScreen(
             storage: storage,
             settings: settings,
@@ -85,4 +87,50 @@ class SudokuApp extends StatelessWidget {
       },
     );
   }
+}
+
+/// Keeps phones in portrait and lets tablets, foldables and desktop windows
+/// rotate freely.
+///
+/// Android 16 ignores orientation locks on displays at least 600dp wide, and
+/// desktop windows can take any shape, so the game screen has a landscape
+/// layout. Phones stay portrait: a 9x9 board next to the number pad leaves
+/// both too small on a phone held sideways. The check runs again whenever
+/// the window size changes, so unfolding a foldable unlocks rotation.
+class OrientationPolicy extends StatefulWidget {
+  final Widget child;
+
+  const OrientationPolicy({super.key, required this.child});
+
+  /// Shortest side, in logical pixels, from which a screen counts as a tablet.
+  static const double tabletShortestSide = 600;
+
+  @override
+  State<OrientationPolicy> createState() => _OrientationPolicyState();
+}
+
+class _OrientationPolicyState extends State<OrientationPolicy> {
+  bool? _portraitOnly;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Depend on the window size so a fold or unfold re-runs the check.
+    MediaQuery.sizeOf(context);
+    final display = View.of(context).display;
+    // The physical display, not the window: a phone in split-screen is still
+    // a phone, and a shrunken desktop window is still a desktop.
+    final shortestSide = display.size.shortestSide / display.devicePixelRatio;
+    final portraitOnly = shortestSide < OrientationPolicy.tabletShortestSide;
+    if (portraitOnly == _portraitOnly) return;
+    _portraitOnly = portraitOnly;
+    SystemChrome.setPreferredOrientations(
+      portraitOnly
+          ? const [DeviceOrientation.portraitUp]
+          : const <DeviceOrientation>[],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
