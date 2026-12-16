@@ -19,6 +19,8 @@ dependencies:
   share_plus: ^13.3.1
   sudoku_core:
     path: ../../packages/sudoku_core
+  sudoku_pdf:
+    path: ../../packages/sudoku_pdf
 
 dev_dependencies:
   flutter_test:
