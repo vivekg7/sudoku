@@ -678,11 +678,12 @@ Small grid (5×5 to 10×10) with number clues per row and column indicating the 
 
 ## Architecture Notes
 
-- Training games live under a `training/` feature directory in the Flutter app.
+- Training games live under `lib/screens/training/` in the Flutter app; their shared widgets under `lib/widgets/training/`.
 - Game logic that's purely about training (timer, scoring, streak tracking) stays in the Flutter app — it's UI-game logic, not Sudoku-solving logic. No need to put it in `sudoku_core`.
-- **Leaderboard storage:** each game+mode combination stores a JSON list of up to 10 entries, each with `streak` (int), `totalTimeMs` (int), and `playedAt` (ISO 8601 string). Stored via shared preferences under keys like `training_numberRush_chill_leaderboard`. When a new run finishes, insert it into the sorted list and trim to 10.
+- **Leaderboard storage:** each game+mode combination stores a list of up to 10 entries, each with `streak` (int), `totalTimeMs` (int), and `playedAt` (ISO 8601 string), in `sudoku_training.json` (`TrainingStorageService`) under keys like `numberRush_chill`. When a new run finishes, insert it into the sorted list and trim to 10. The keys and ranking rules are a saved-data contract: changing them orphans players' leaderboards.
 - Screens: Training Hub, gameplay screen, and results screen. Mode selection is inline on the hub (no separate route).
-- Number pad widget is reused from the main game (shared widget, not copy-pasted).
+- **Shared frame:** every game screen is a `TrainingGameScaffold` (status row, countdown bar, keyboard input, stacked or side-by-side layout, confirm-before-leaving with the clock paused) and every results screen a `TrainingResultsScaffold`. `RoundTimer` owns the countdown and the run's total time; the board, number pad and feedback colours are shared too. A new game should only need its own rules and challenge view.
+- **Challenge generation:** challenges that need the puzzle generator are built by pure functions in `lib/screens/training/challenges/` and run in a background isolate (`compute`): generating and solving harder puzzles takes up to seconds, which froze the UI and ate into timed rounds when done on the main thread. The `TrainingRounds` mixin prepares round N+1 while round N is played and holds the clock while the player waits. Every search is bounded and returns null when it gives up, so a mode whose puzzle source can't supply its strategies shows "Couldn't build a challenge" instead of hanging.
 
 ---
 
