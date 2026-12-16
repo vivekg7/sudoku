@@ -14,34 +14,6 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 // Forcing Chain
 // ---------------------------------------------------------------------------
 //
-// Cell (4,4) has candidates {3, 7}.
-// If (4,4)=3 -> propagation forces (4,8)=9 (via naked singles in row 4)
-// If (4,4)=7 -> propagation forces (4,8)=9 (via different path)
-// Both branches agree: (4,8) must be 9.
-//
-// Row 4: _, 2, 6, 1, _, 8, 5, 4, _
-// Empty: (4,0), (4,4), (4,8) - missing: 3, 7, 9
-// (4,0) has {3, 9}, (4,4) has {3, 7}, (4,8) has {7, 9}
-// If (4,4)=3 -> (4,0) loses 3 -> (4,0)=9 -> (4,8) loses 9... wait.
-// Let me reconsider.
-//
-// Actually simpler: (4,4) has {3,7}. (4,0) has {7,9}. (4,8) has {3,9}.
-// If (4,4)=3 -> 3 gone from row -> (4,8) loses 3 -> (4,8)=9
-// If (4,4)=7 -> 7 gone from row -> (4,0) loses 7 -> (4,0)=9 -> (4,8) loses 9 -> (4,8)=9... wait, (4,8) still has {3,9}.
-// Hmm, need the chain to propagate to the same conclusion.
-//
-// If (4,4)=7 -> (4,0) loses 7 -> (4,0)=9 -> (4,8) loses 9 -> (4,8)=3
-// That's NOT the same. Let me redesign.
-//
-// Better: use a cell outside the row.
-// (4,4) has {3,7}. Pivot cell.
-// Branch 3: (4,4)=3 -> some chain -> forces (0,4)=6
-// Branch 7: (4,4)=7 -> some chain -> forces (0,4)=6
-// Both agree on (0,4)=6.
-//
-// Keep it simple - the walkthrough doesn't need full propagation,
-// just the concept. Show a bi-value cell, two branches, same result.
-
 // Pivot (4,4): {2, 8}
 //
 // Path A (2+ steps): (4,4)=2

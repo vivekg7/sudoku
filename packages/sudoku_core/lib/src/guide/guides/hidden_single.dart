@@ -31,15 +31,15 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 //   Row 0: 7 . . | . . . | . . .   <- 7 in col 0
 //   Row 1: . . . | . . . | . 7 .   <- 7 in col 7
 //   Row 2: . . . | . . . | . . .
-//   Row 3: . 3 6 | 7 . . | 2 . 9   <- 7 placed in col 3; need to find 7 in this row
+//   Row 3: . 3 6 | 1 . . | 2 . 9   <- need to find 7 in this row
 //   Row 4: . . . | . . . | . . .
 //   Row 5: . . 7 | . . . | . . .   <- 7 in col 2
 //   Row 6: . . . | . . . | . . .
 //   Row 7: . . . | . . 7 | . . .   <- 7 in col 5
 //   Row 8: . . . | . . . | . . .
 //
-// Row 3 needs 7. Cols already having 7: 0,2,3,5,7.
-// Row 3 filled positions: col1=3, col2=6, col3=7, col6=2, col8=9
+// Row 3 needs 7. Cols already having 7: 0,2,5,7.
+// Row 3 filled positions: col1=3, col2=6, col3=1, col6=2, col8=9
 // Row 3 empty positions: col0, col4, col5, col7
 // Col 0 has 7 (row 0) -> can't be 7
 // Col 4 is free -> could be 7
@@ -55,7 +55,7 @@ final hiddenSingleGuide = StrategyGuide(
     [7, 0, 0, 0, 0, 0, 0, 0, 0], // row 0: 7 in col 0
     [0, 0, 0, 0, 0, 0, 0, 7, 0], // row 1: 7 in col 7
     [0, 0, 0, 0, 0, 0, 0, 0, 0], // row 2
-    [0, 3, 6, 7, 0, 0, 2, 0, 9], // row 3: target row
+    [0, 3, 6, 1, 0, 0, 2, 0, 9], // row 3: target row
     [0, 0, 0, 0, 0, 0, 0, 0, 0], // row 4
     [0, 0, 7, 0, 0, 0, 0, 0, 0], // row 5: 7 in col 2
     [0, 0, 0, 0, 0, 0, 0, 0, 0], // row 6

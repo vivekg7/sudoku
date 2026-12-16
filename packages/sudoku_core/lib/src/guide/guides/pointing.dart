@@ -145,16 +145,23 @@ final pointingTripleGuide = StrategyGuide(
   ],
   candidates: _candidates({
     // Box 4: only the 3 empty cells in col 3 have candidate 5
-    3 * 9 + 3: {1, 5, 7}, // has 5 <- pointing triple
-    4 * 9 + 3: {3, 5, 7}, // has 5 <- pointing triple
+    3 * 9 + 3: {3, 5}, // has 5 <- pointing triple
+    4 * 9 + 3: {5, 7}, // has 5 <- pointing triple
     5 * 9 + 3: {3, 5, 7}, // has 5 <- pointing triple
     // Col 3 outside box 4 - cells with candidate 5
     0 * 9 + 3: {2, 5, 6}, // will be eliminated
     1 * 9 + 3: {4, 5, 8}, // will be eliminated
-    2 * 9 + 3: {1, 4, 7},
+    2 * 9 + 3: {1, 4, 6},
     6 * 9 + 3: {2, 5, 9}, // will be eliminated
     7 * 9 + 3: {1, 6, 8},
-    8 * 9 + 3: {4, 7, 9},
+    8 * 9 + 3: {4, 6, 9},
+    // Boxes 2 and 8 hold their digits outside column 4 too, so neither
+    // points at column 4 itself - box 5 is the only pattern here.
+    0 * 9 + 5: {5, 7},
+    1 * 9 + 4: {2, 4, 9},
+    1 * 9 + 5: {1, 6, 8},
+    7 * 9 + 4: {2, 4, 9},
+    7 * 9 + 5: {1, 6, 8},
   }),
   steps: [
     GuideStep(

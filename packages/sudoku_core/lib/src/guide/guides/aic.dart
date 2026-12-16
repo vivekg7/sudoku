@@ -49,7 +49,7 @@ final aicGuide = StrategyGuide(
     8 * 9 + 8: {4, 5, 6}, // endpoint B (strong link via box 8)
     // Extra 5s to prevent simpler conjugate pairs
     7 * 9 + 1: {5, 6, 8}, // 5 in row 7 -> not conjugate pair
-    1 * 9 + 6: {1, 4, 5}, // 5 in row 1 -> not conjugate pair
+    1 * 9 + 0: {1, 4, 5}, // 5 in row 1 -> not conjugate pair
     4 * 9 + 8: {2, 5, 7}, // 5 in col 8 -> not conjugate pair
     // Target: sees (1,3) via row 1 and (8,8) via col 8
     1 * 9 + 8: {5, 6, 9}, // will be eliminated
