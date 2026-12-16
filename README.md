@@ -55,8 +55,9 @@ sudoku/
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.11+)
-- [Dart SDK](https://dart.dev/get-dart) (3.11+, included with Flutter)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.50+)
+- [Dart SDK](https://dart.dev/get-dart) (3.14+, included with Flutter)
+- For Android builds: a JDK that Gradle 9.5 supports (17 through 25; Android Studio's bundled JDK works)
 
 ### Flutter App
 
