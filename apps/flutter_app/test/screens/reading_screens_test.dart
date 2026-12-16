@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/screens/analysis_screen.dart';
@@ -91,12 +93,15 @@ void main() {
       tester,
     ) async {
       final handle = tester.ensureSemantics();
+      // Singles never count as bottlenecks, so the beginner fixture has
+      // none: use the first seeded Hard puzzle whose solve has some.
+      final (bottleneckPuzzle, withBottlenecks) = _puzzleWithBottlenecks();
       await pumpScreen(
         tester,
-        AnalysisScreen(analysis: analysis, puzzle: puzzle),
+        AnalysisScreen(analysis: withBottlenecks, puzzle: bottleneckPuzzle),
         phone,
       );
-      final target = analysis.bottlenecks.last;
+      final target = withBottlenecks.bottlenecks.last;
       final chip = find.text(
         'R${target.row + 1}C${target.col + 1} = ${target.value}',
       );
@@ -120,4 +125,16 @@ void main() {
       handle.dispose();
     });
   });
+}
+
+/// The first seeded Hard puzzle whose analysis has bottlenecks.
+(Puzzle, PuzzleAnalysis) _puzzleWithBottlenecks() {
+  for (var seed = 1; seed <= 200; seed++) {
+    final puzzle = PuzzleGenerator(random: Random(seed))
+        .generate(Difficulty.hard);
+    if (puzzle == null) continue;
+    final analysis = PuzzleAnalyzer.analyze(puzzle);
+    if (analysis.bottlenecks.isNotEmpty) return (puzzle, analysis);
+  }
+  throw StateError('no seeded Hard puzzle with bottlenecks');
 }
