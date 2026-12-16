@@ -58,16 +58,44 @@ class Board {
     return Board._(grid);
   }
 
-  /// Creates a board from an 81-character string (row-major, '0' or '.' for empty).
+  /// Creates a board from an 81-character string (row-major, '0' or '.' for
+  /// empty).
+  ///
+  /// Throws a [FormatException] if [s] is not exactly 81 characters of
+  /// `1`-`9`, `0` or `.`. The check is a real exception rather than an
+  /// assert because strings reach this from outside the app (scanned QR
+  /// codes, pasted text), and release builds strip asserts.
   factory Board.fromString(String s) {
-    assert(s.length == 81);
-    final values = List.generate(9, (r) {
-      return List.generate(9, (c) {
-        final ch = s[r * 9 + c];
-        return ch == '.' ? 0 : int.parse(ch);
-      });
-    });
+    final values = _parseValues(s);
+    if (values == null) {
+      throw FormatException(
+        'Expected 81 characters of 1-9, 0 or "." (got ${s.length}).',
+        s,
+      );
+    }
     return Board.fromValues(values);
+  }
+
+  /// Like [Board.fromString], but returns `null` instead of throwing when
+  /// [s] is not a well-formed 81-character board string.
+  ///
+  /// Only the format is checked: a board with rule violations (two equal
+  /// digits in a house) still parses; see [isValid].
+  static Board? tryParse(String s) {
+    final values = _parseValues(s);
+    return values == null ? null : Board.fromValues(values);
+  }
+
+  static List<List<int>>? _parseValues(String s) {
+    if (s.length != 81) return null;
+    final values = List.generate(9, (_) => List.filled(9, 0));
+    for (var i = 0; i < 81; i++) {
+      if (s[i] == '.') continue;
+      final digit = s.codeUnitAt(i) - 0x30; // '0'
+      if (digit < 0 || digit > 9) return null;
+      values[i ~/ 9][i % 9] = digit;
+    }
+    return values;
   }
 
   Cell getCell(int row, int col) => _grid[row][col];

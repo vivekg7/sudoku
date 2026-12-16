@@ -34,6 +34,41 @@ void main() {
       expect(board.getCell(0, 0).value, 5);
     });
 
+    test('fromString rejects strings of the wrong length', () {
+      expect(() => Board.fromString('123'), throwsFormatException);
+      expect(() => Board.fromString('${_puzzleFlat}0'), throwsFormatException);
+      expect(() => Board.fromString(''), throwsFormatException);
+    });
+
+    test('fromString rejects characters other than digits and dots', () {
+      final withLetter = 'x${_puzzleFlat.substring(1)}';
+      final withSpace = ' ${_puzzleFlat.substring(1)}';
+      final withMinus = '-${_puzzleFlat.substring(1)}';
+      expect(() => Board.fromString(withLetter), throwsFormatException);
+      expect(() => Board.fromString(withSpace), throwsFormatException);
+      expect(() => Board.fromString(withMinus), throwsFormatException);
+    });
+
+    test('tryParse returns a board for well-formed strings', () {
+      final board = Board.tryParse(_puzzleFlat)!;
+      expect(board.toFlatString(), _puzzleFlat);
+      expect(board.getCell(0, 0).isGiven, true);
+      expect(board.getCell(0, 2).isGiven, false);
+      expect(Board.tryParse(_puzzleFlat.replaceAll('0', '.')), isNotNull);
+    });
+
+    test('tryParse returns null for malformed strings', () {
+      expect(Board.tryParse(''), isNull);
+      expect(Board.tryParse(_puzzleFlat.substring(1)), isNull);
+      expect(Board.tryParse('S1${_puzzleFlat.substring(2)}'), isNull);
+    });
+
+    test('tryParse checks format only, not the sudoku rules', () {
+      // Two 5s in the first row still parse; callers use isValid.
+      final board = Board.tryParse('55${_puzzleFlat.substring(2)}')!;
+      expect(board.isValid, false);
+    });
+
     test('getRow returns 9 cells', () {
       final board = Board.fromString(_solvedFlat);
       final row = board.getRow(0);
