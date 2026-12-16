@@ -73,19 +73,24 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     });
   }
 
-  /// Pick the default mode index for a game based on last played or best score.
-  int _pickDefaultMode(List<_GameMode> modes) {
+  /// Pick the default mode index for a game: the last played mode, else the
+  /// one with the best score, else the middle mode (Quick).
+  int _pickDefaultMode(List<_GameMode> modes, {bool lowerIsBetter = false}) {
     final lastKey = widget.trainingStorage.lastPlayedKey;
     if (lastKey != null) {
       final idx = modes.indexWhere((m) => m.storageKey == lastKey);
       if (idx >= 0) return idx;
     }
 
-    int bestIdx = 1; // Default to middle mode (Quick).
-    int bestStreak = -1;
+    int bestIdx = 1;
+    int? bestStreak;
     for (int i = 0; i < modes.length; i++) {
       final top = widget.trainingStorage.getBest(modes[i].storageKey);
-      if (top != null && top.streak > bestStreak) {
+      if (top == null) continue;
+      final better =
+          bestStreak == null ||
+          (lowerIsBetter ? top.streak < bestStreak : top.streak > bestStreak);
+      if (better) {
         bestStreak = top.streak;
         bestIdx = i;
       }
@@ -257,6 +262,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               description: 'Crack a secret code with logic and elimination.',
               modes: _bullsAndCowsModes(),
               scoreLabel: 'guesses',
+              lowerIsBetter: true,
             ),
             const SizedBox(height: 12),
             _gameCard(
@@ -292,13 +298,16 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     required String description,
     required List<_GameMode> modes,
     String scoreLabel = 'streak',
+    bool lowerIsBetter = false,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final hasAnyScores = modes.any(
       (m) => widget.trainingStorage.getLeaderboard(m.storageKey).isNotEmpty,
     );
     final expanded = _leaderboardExpanded[gameKey] ?? false;
-    final selectedIdx = _selectedModeIndex[gameKey] ?? _pickDefaultMode(modes);
+    final selectedIdx =
+        _selectedModeIndex[gameKey] ??
+        _pickDefaultMode(modes, lowerIsBetter: lowerIsBetter);
 
     return Card(
       child: Padding(
