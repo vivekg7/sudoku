@@ -29,7 +29,7 @@ The app requests camera access solely for scanning QR codes printed on exported 
 
 ## Local Storage
 
-Game data (saved puzzles, bookmarks, statistics, training scores, and settings) is stored locally on your device. The app itself never sends it anywhere. It leaves your device only in these cases:
+Game data (saved puzzles, bookmarks, statistics, training scores, and settings) is stored locally on your device. The app itself never sends it anywhere. The command-line version keeps its save and statistics files in your user data folder (for example `~/.local/share/sudoku` on Linux). Game data leaves your device only in these cases:
 
 - **Export and share.** When you use the in-app export feature, the app saves a file to a location you choose. When you share a puzzle, the image goes only to the app you pick in the system share sheet.
 - **Your operating system's backup.** On Android, the system's backup service may copy the app's game data to your Google account backup, and to a new phone when you transfer your data to it, so your progress survives a reinstall or a new device. This is done by Android, not by the app, under your Google account, and you can turn it off in your device's system settings (Settings → System → Backup on most devices). On iPhone, iPad and Mac, the app's data is included in iCloud, Finder or Time Machine backups in the same way if you use them. The app has no access to these backups and the developer never receives them.

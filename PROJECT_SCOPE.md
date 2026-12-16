@@ -75,16 +75,14 @@ Build the most complete offline Sudoku app possible — a hobby project by a sud
 
 ## Future Improvements (May Be Added)
 
-- Accessibility improvements (screen reader support, high contrast).
+- Further accessibility work: describing the strategy-guide illustrations to screen readers, and a high-contrast mode that can be switched on in-app rather than only following the system setting.
 - Import a puzzle by clicking a photo or importing an image — OCR extracts the grid for interactive play.
 - Puzzle sharing via links or text export.
 - Practice mode for specific strategies (e.g., "give me puzzles that require X-Wing").
 - Puzzle difficulty rating for user-imported puzzles.
 - Localization / multi-language support.
-- **Landscape gameplay layout** — Adapt the puzzle screen for landscape orientation, repositioning the board and controls side-by-side for comfortable play on tablets and wide screens.
 - **Collapsible home screen navigation** — Reduce the home screen nav buttons to 4 (Saved, Stats, More, Settings). The "More" button expands inline to reveal the remaining items (PDF, Scan, Learn, Strategies) with a "Less" button to collapse. Settings always stays at the end. Animated transition to keep it smooth.
-- **Storage scaling** —
-  - Add an upper limit to how many in-progress games and bookmarks can be saved, keeping the puzzles file bounded.
+- **Storage scaling** (the caps on saved games and bookmarks are done — see below) —
   - Split stats into hot data (summary counts + top 20 games per difficulty) and 200-game archive chunks. Hot data loads on startup; archives load on demand.
   - When total data exceeds 20 MB (checked at most once a month), show an option in Settings to delete old archives. Deletion preserves the summary — aggregate counts (games played, etc.) are never reduced.
 
@@ -97,13 +95,17 @@ Build the most complete offline Sudoku app possible — a hobby project by a sud
 - **Board layout selection** — Two board layouts selectable in settings: Circular (default, circular cells with tick-mark grid lines and no outer border) and Classic (traditional rectangular grid with full borders). Layout picker uses a bottom sheet with visual preview cards.
 - **Animation & transition polish** — Smooth, intentional animations throughout gameplay: cell background color transitions (200ms), value placement scale+fade (150ms), hint panel entrance/exit with AnimatedSize (300ms) and level color crossfade (250ms), puzzle solved celebration with board scale pulse and accent overlay (700ms), board fade-in on new game (400ms), conflict flash pulse on error cells (300ms), number pad active button scale (150ms) and completed button fade (150ms), pencil mode toggle scale (150ms), and pause screen entrance with fade+scale (300ms). All animations use `easeOutCubic` curves and are togglable in Settings > Appearance (enabled by default). When disabled, all `Duration.zero` — identical to pre-animation behavior.
 - **How to Solve Sudoku** — A beginner-friendly scrollable guide accessible from the home screen ("Learn" button). Covers what Sudoku is, the one rule, why there's no guessing, elimination thinking, scanning, and tips for when stuck (including hint system usage). Includes static grid illustrations (9×9, 3×3, single row) built with a lightweight `GuideGridWidget`. Home screen nav buttons use `Wrap` for responsive layout on narrow screens. Full design rationale in [docs/PLAN_HOW_TO_GUIDE.md](docs/PLAN_HOW_TO_GUIDE.md).
-- **Difficulty & Strategy Reference** — A scrollable screen showing all 6 difficulty levels (Beginner → Master) with a description of what each level feels like to solve and the strategies it requires. Strategy names are tappable chips that open the corresponding walkthrough. Accessible from the Strategy Guide screen and the How to Solve guide. Data lives as constants in `sudoku_core`.
+- **Difficulty & Strategy Reference** — A scrollable screen showing all 6 difficulty levels (Beginner → Master) with a description of what each level feels like to solve and the strategies it requires. Strategy names are tappable chips that open the corresponding walkthrough. Accessible from the Strategy Guide screen and the How to Solve guide. Each level's strategy list is derived from `StrategyType`'s tier in `sudoku_core`, the same source the generator grades by.
 - **Interactive Strategy Guide** — Step-through walkthroughs for all 27 solving strategies, grouped by difficulty tier (Beginner → Master). Each walkthrough has a frozen example board with candidate marks and 6–8 narrated steps showing highlights, eliminations, and placements. Swipe navigation between steps with slide transitions. Accessible from the home screen ("Strategies" button), linked from the How to Solve guide, and strategy names in layer-2 hints are tappable links to the relevant walkthrough. Guide data lives as constants in `sudoku_core`; a generic `WalkthroughBoardWidget` renders any strategy. Full design rationale in [docs/PLAN_STRATEGY_GUIDE.md](docs/PLAN_STRATEGY_GUIDE.md).
 - **Training Hub** — A dedicated "Train" section accessible from the home screen with bite-sized timed games that drill Sudoku fundamentals. Each game has three difficulty modes (Chill, Quick, Sprint) with progressive time decay, and a personal top-10 leaderboard per mode. Six games implemented: **Number Rush** (find the missing digit in a house), **Where Does N Go?** (find the only cell where a digit can be placed via hidden single elimination), **Candidate Fill** (mark every candidate in a region perfectly), **Bulls & Cows** (crack a secret 4-digit code with logic and elimination), **Spot the Pattern** (identify which solving strategy applies to a board with full candidates — multiple choice with adaptive distractors), and **Candidate Killer** (find every candidate elimination a strategy makes — tap them out with digit-first or cell-first input, partial credit for valid subsets, game over on any wrong elimination). Full design rationale in [docs/PLAN_TRAINING_GAMES.md](docs/PLAN_TRAINING_GAMES.md).
 - **Puzzle Analysis** — Full solve breakdown accessible from the game screen after solving a puzzle. Shows step-by-step strategy usage, strategy summary with counts and difficulty scoring, solve-order heatmap, and bottleneck identification (cells requiring specific advanced strategies).
 - **Erase-first mode** — Toggle erase mode from the number pad to quickly erase cells by tapping them directly, without selecting a cell first. Mirrors the number-first input pattern.
 - **Auto-fill notes** — Long-press the Notes button to auto-fill all valid candidates for every empty cell in one action. Togglable in Settings > Gameplay.
-- **Portrait-only orientation lock** — App locked to portrait mode on all platforms (Android, iOS, iPad) for a consistent gameplay experience.
+- **Orientation and large screens** — Phones (shortest side under 600 dp) are locked to portrait. Tablets, foldables and desktop windows rotate freely, and wide windows get a side-by-side layout with the board beside the controls (game screen, training games and guides). Android 16 ignores portrait locks on large screens, so this is required rather than cosmetic.
+- **Accessibility** — Screen reader labels on board cells (position, value or notes, given, selected, conflict), the number pad, hint and other controls; the hold-to-hint button has an accessible action that keeps its friction. High-contrast colours follow the system setting, and layouts survive 2x text scaling.
+- **Keyboard play** — Arrow keys, digits, notes, undo/redo, pause and hold-H hints in the game; digits, arrows, Enter and Esc in the training games.
+- **Continue** — The home screen resumes the most recent in-progress game in one tap.
+- **Crash-safe storage** — Every data file is written atomically (temp file + rename) through one serialized writer, parsed record by record so one bad entry can't lose the rest, and set aside as `*.corrupt-*` instead of being overwritten if it can't be read. In-progress saves are capped at 50 (oldest dropped) and bookmarks at 100 (new ones refused with a message). Import shows what the file holds, offers Merge or Replace, backs up the current data first and can be undone; exports also carry settings and training scores.
 - **Redesigned number pad** — Two-row layout (1–5 top, 6–9 + erase bottom) with larger buttons for easier tapping.
 
 ---
@@ -128,29 +130,30 @@ These are permanent, intentional exclusions.
 
 All sudoku logic lives in a shared `sudoku_core` Dart package. Every target — Flutter, CLI, and web — depends on this single package. One language, one test suite, one set of dependencies.
 
-| Platform         | Technology                           | Status                                           |
-| ---------------- | ------------------------------------ | ------------------------------------------------ |
-| Core logic       | Pure Dart package (`sudoku_core`)    | Decided                                          |
-| Mobile & Desktop | Flutter (depends on `sudoku_core`)   | Decided                                          |
-| CLI              | Dart CLI (`dart compile exe`)        | Decided                                          |
-| Web              | Flutter web or lightweight framework | Deferred — depends on Flutter web output quality |
-| PDF export       | `pdf` + `printing` (Dart/Flutter)    | Decided                                          |
-| QR code          | `mobile_scanner` + `pdf` Barcode API | Decided                                          |
+| Platform         | Technology                                            | Status                                           |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------------ |
+| Core logic       | Pure Dart package (`sudoku_core`)                     | Decided                                          |
+| Mobile & Desktop | Flutter (depends on `sudoku_core`)                    | Decided                                          |
+| CLI              | Dart CLI (`dart compile exe`)                         | Decided                                          |
+| Web              | Flutter web or lightweight framework                  | Deferred — depends on Flutter web output quality |
+| PDF export       | `sudoku_pdf` package (`pdf`) + `printing`             | Decided                                          |
+| QR code          | `flutter_zxing` (on-device ZXing) + `pdf` Barcode API | Decided                                          |
 
 ### Project Structure
 
 ```
 sudoku/
 ├── packages/
-│   └── sudoku_core/            # Pure Dart — all logic lives here
-│       ├── lib/src/
-│       │   ├── models/         # Board, Cell, Candidate, etc.
-│       │   ├── generator/      # Puzzle generation
-│       │   ├── solver/         # All solving strategies
-│       │   ├── hint/           # Multi-layer hint engine
-│       │   ├── quotes/         # Inspirational quote data & tiers
-│       │   └── stats/          # Stats tracking logic
-│       └── test/
+│   ├── sudoku_core/            # Pure Dart — all logic lives here
+│   │   ├── lib/src/
+│   │   │   ├── models/         # Board, Cell, Candidate, etc.
+│   │   │   ├── generator/      # Puzzle generation
+│   │   │   ├── solver/         # All solving strategies
+│   │   │   ├── hint/           # Multi-layer hint engine
+│   │   │   ├── quotes/         # Inspirational quote data & tiers
+│   │   │   └── stats/          # Stats tracking logic
+│   │   └── test/
+│   └── sudoku_pdf/             # Printable PDF layout shared by app and CLI
 ├── apps/
 │   ├── flutter_app/            # Flutter UI (depends on sudoku_core)
 │   └── cli/                    # Dart CLI app (depends on sudoku_core)
