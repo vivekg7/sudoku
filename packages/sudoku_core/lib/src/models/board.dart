@@ -137,11 +137,14 @@ class Board {
   }
 
   /// Whether every cell is filled and the board is valid.
-  bool get isSolved => isValid && _grid.every((row) => row.every((c) => c.isFilled));
+  bool get isSolved =>
+      isValid && _grid.every((row) => row.every((c) => c.isFilled));
 
   /// Returns a flat 81-character string representation (row-major).
-  String toFlatString() =>
-      _grid.expand((row) => row).map((c) => c.isEmpty ? '0' : '${c.value}').join();
+  String toFlatString() => _grid
+      .expand((row) => row)
+      .map((c) => c.isEmpty ? '0' : '${c.value}')
+      .join();
 
   /// Returns a flat list of 81 candidate bitmasks (row-major).
   List<int> toCandidateBits() =>

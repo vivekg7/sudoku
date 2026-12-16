@@ -72,12 +72,18 @@ void main() {
 
           // No duplicates.
           final coords = p.map((cell) => (cell.row, cell.col)).toSet();
-          expect(coords.length, 20,
-              reason: 'peers($r,$c) should have no duplicates');
+          expect(
+            coords.length,
+            20,
+            reason: 'peers($r,$c) should have no duplicates',
+          );
 
           // Does not include self.
-          expect(coords.contains((r, c)), false,
-              reason: 'peers($r,$c) should not include self');
+          expect(
+            coords.contains((r, c)),
+            false,
+            reason: 'peers($r,$c) should not include self',
+          );
 
           // Every peer shares a row, column, or box.
           for (final cell in p) {
@@ -85,9 +91,12 @@ void main() {
             final sameCol = cell.col == c;
             final sameBox =
                 (cell.row ~/ 3 == r ~/ 3) && (cell.col ~/ 3 == c ~/ 3);
-            expect(sameRow || sameCol || sameBox, true,
-                reason:
-                    'peers($r,$c): cell (${cell.row},${cell.col}) shares no unit');
+            expect(
+              sameRow || sameCol || sameBox,
+              true,
+              reason:
+                  'peers($r,$c): cell (${cell.row},${cell.col}) shares no unit',
+            );
           }
 
           // Every cell that shares a unit IS in the peer list.
@@ -96,12 +105,13 @@ void main() {
               if (rr == r && cc == c) continue;
               final sameRow = rr == r;
               final sameCol = cc == c;
-              final sameBox =
-                  (rr ~/ 3 == r ~/ 3) && (cc ~/ 3 == c ~/ 3);
+              final sameBox = (rr ~/ 3 == r ~/ 3) && (cc ~/ 3 == c ~/ 3);
               if (sameRow || sameCol || sameBox) {
-                expect(coords.contains((rr, cc)), true,
-                    reason:
-                        'peers($r,$c) should include ($rr,$cc)');
+                expect(
+                  coords.contains((rr, cc)),
+                  true,
+                  reason: 'peers($r,$c) should include ($rr,$cc)',
+                );
               }
             }
           }

@@ -46,7 +46,9 @@ void main() {
       final elims = step.eliminations;
       // Should eliminate 3 from rest-of-line and/or 4 from rest-of-box.
       final has3Elim = elims.any((e) => e.value == 3 && e.row == 0);
-      final has4Elim = elims.any((e) => e.value == 4 && e.col <= 2 && e.row > 0);
+      final has4Elim = elims.any(
+        (e) => e.value == 4 && e.col <= 2 && e.row > 0,
+      );
       expect(has3Elim || has4Elim, isTrue);
     });
 

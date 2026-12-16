@@ -72,7 +72,12 @@ class AssistToggles {
 
   /// Derived label for stats: none, full, or custom.
   String get statsLabel {
-    final core = [highlightRelated, highlightSameDigit, showConflicts, showRemainingCount];
+    final core = [
+      highlightRelated,
+      highlightSameDigit,
+      showConflicts,
+      showRemainingCount,
+    ];
     if (core.every((t) => !t) && !autoRemoveCandidates) return 'none';
     if (core.every((t) => t) && !autoRemoveCandidates) return 'full';
     return 'custom';
@@ -85,24 +90,23 @@ class AssistToggles {
     bool? showRemainingCount,
     bool? autoRemoveCandidates,
     bool? autoFillNotes,
-  }) =>
-      AssistToggles(
-        highlightRelated: highlightRelated ?? this.highlightRelated,
-        highlightSameDigit: highlightSameDigit ?? this.highlightSameDigit,
-        showConflicts: showConflicts ?? this.showConflicts,
-        showRemainingCount: showRemainingCount ?? this.showRemainingCount,
-        autoRemoveCandidates: autoRemoveCandidates ?? this.autoRemoveCandidates,
-        autoFillNotes: autoFillNotes ?? this.autoFillNotes,
-      );
+  }) => AssistToggles(
+    highlightRelated: highlightRelated ?? this.highlightRelated,
+    highlightSameDigit: highlightSameDigit ?? this.highlightSameDigit,
+    showConflicts: showConflicts ?? this.showConflicts,
+    showRemainingCount: showRemainingCount ?? this.showRemainingCount,
+    autoRemoveCandidates: autoRemoveCandidates ?? this.autoRemoveCandidates,
+    autoFillNotes: autoFillNotes ?? this.autoFillNotes,
+  );
 
   Map<String, dynamic> toJson() => {
-        'highlightRelated': highlightRelated,
-        'highlightSameDigit': highlightSameDigit,
-        'showConflicts': showConflicts,
-        'showRemainingCount': showRemainingCount,
-        'autoRemoveCandidates': autoRemoveCandidates,
-        'autoFillNotes': autoFillNotes,
-      };
+    'highlightRelated': highlightRelated,
+    'highlightSameDigit': highlightSameDigit,
+    'showConflicts': showConflicts,
+    'showRemainingCount': showRemainingCount,
+    'autoRemoveCandidates': autoRemoveCandidates,
+    'autoFillNotes': autoFillNotes,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -117,22 +121,22 @@ class AssistToggles {
 
   @override
   int get hashCode => Object.hash(
-        highlightRelated,
-        highlightSameDigit,
-        showConflicts,
-        showRemainingCount,
-        autoRemoveCandidates,
-        autoFillNotes,
-      );
+    highlightRelated,
+    highlightSameDigit,
+    showConflicts,
+    showRemainingCount,
+    autoRemoveCandidates,
+    autoFillNotes,
+  );
 
   factory AssistToggles.fromJson(Map<String, dynamic> json) => AssistToggles(
-        highlightRelated: json['highlightRelated'] as bool? ?? true,
-        highlightSameDigit: json['highlightSameDigit'] as bool? ?? true,
-        showConflicts: json['showConflicts'] as bool? ?? true,
-        showRemainingCount: json['showRemainingCount'] as bool? ?? true,
-        autoRemoveCandidates: json['autoRemoveCandidates'] as bool? ?? false,
-        autoFillNotes: json['autoFillNotes'] as bool? ?? true,
-      );
+    highlightRelated: json['highlightRelated'] as bool? ?? true,
+    highlightSameDigit: json['highlightSameDigit'] as bool? ?? true,
+    showConflicts: json['showConflicts'] as bool? ?? true,
+    showRemainingCount: json['showRemainingCount'] as bool? ?? true,
+    autoRemoveCandidates: json['autoRemoveCandidates'] as bool? ?? false,
+    autoFillNotes: json['autoFillNotes'] as bool? ?? true,
+  );
 }
 
 /// Board layout style.
@@ -154,11 +158,11 @@ enum AppThemeMode {
 
   /// Maps to Flutter's [ThemeMode] for [MaterialApp].
   ThemeMode get flutterThemeMode => switch (this) {
-        AppThemeMode.system => ThemeMode.system,
-        AppThemeMode.light => ThemeMode.light,
-        AppThemeMode.dark => ThemeMode.dark,
-        AppThemeMode.amoled => ThemeMode.dark,
-      };
+    AppThemeMode.system => ThemeMode.system,
+    AppThemeMode.light => ThemeMode.light,
+    AppThemeMode.dark => ThemeMode.dark,
+    AppThemeMode.amoled => ThemeMode.dark,
+  };
 
   bool get isAmoled => this == AppThemeMode.amoled;
 }
@@ -260,7 +264,8 @@ class SettingsService extends ChangeNotifier {
     final file = File(_filePath);
     if (!file.existsSync()) return;
     try {
-      final json = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      final json =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
       _appThemeMode = AppThemeMode.values.firstWhere(
         (m) => m.name == json['themeMode'],
         orElse: () => AppThemeMode.system,
@@ -274,7 +279,8 @@ class SettingsService extends ChangeNotifier {
       _notesEnabled = json['notesEnabled'] as bool? ?? true;
       if (json['assistToggles'] is Map<String, dynamic>) {
         _assistToggles = AssistToggles.fromJson(
-            json['assistToggles'] as Map<String, dynamic>);
+          json['assistToggles'] as Map<String, dynamic>,
+        );
       }
       _hintLimit = HintLimit.values.firstWhere(
         (h) => h.name == json['hintLimit'],

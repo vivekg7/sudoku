@@ -33,8 +33,7 @@ class Backtracking extends Strategy {
               strategy: StrategyType.backtracking,
               placements: [Placement(r, c, v)],
               involvedCells: [(row: r, col: c)],
-              description:
-                  'Backtracking: place $v at R${r + 1}C${c + 1}',
+              description: 'Backtracking: place $v at R${r + 1}C${c + 1}',
             );
           }
         }

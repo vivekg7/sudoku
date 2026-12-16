@@ -63,19 +63,17 @@ class NumberPad extends StatelessWidget {
                 context,
                 icon: Icons.undo,
                 label: 'Undo',
-                onPressed:
-                    gameState.puzzle?.history.canUndo == true
-                        ? gameState.undo
-                        : null,
+                onPressed: gameState.puzzle?.history.canUndo == true
+                    ? gameState.undo
+                    : null,
               ),
               _actionButton(
                 context,
                 icon: Icons.redo,
                 label: 'Redo',
-                onPressed:
-                    gameState.puzzle?.history.canRedo == true
-                        ? gameState.redo
-                        : null,
+                onPressed: gameState.puzzle?.history.canRedo == true
+                    ? gameState.redo
+                    : null,
               ),
               if (gameState.notesEnabled) _pencilButton(context),
               if (gameState.maxHintLayer > 0) _hintButton(context),
@@ -101,14 +99,14 @@ class NumberPad extends StatelessWidget {
     final color = isCompleted
         ? colorScheme.surfaceContainerHighest
         : isActive
-            ? colorScheme.primaryContainer
-            : colorScheme.surfaceContainerLow;
+        ? colorScheme.primaryContainer
+        : colorScheme.surfaceContainerLow;
 
     final textColor = isCompleted
         ? colorScheme.onSurfaceVariant.withValues(alpha: 0.5)
         : isActive
-            ? colorScheme.primary
-            : colorScheme.onSurface;
+        ? colorScheme.primary
+        : colorScheme.onSurface;
 
     final label = Text.rich(
       TextSpan(
@@ -159,10 +157,7 @@ class NumberPad extends StatelessWidget {
               canRequestFocus: false,
               borderRadius: BorderRadius.circular(8),
               onTap: isCompleted ? null : () => gameState.enterValue(value),
-              child: SizedBox(
-                height: 48,
-                child: Center(child: label),
-              ),
+              child: SizedBox(height: 48, child: Center(child: label)),
             ),
           );
 
@@ -256,10 +251,7 @@ class NumberPad extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -286,12 +278,16 @@ class NumberPad extends StatelessWidget {
             IconButton.outlined(
               icon: Icon(
                 Icons.edit_outlined,
-                color: isActive ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                color: isActive
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
               ),
               onPressed: gameState.togglePencilMode,
               focusNode: FocusNode(skipTraversal: true, canRequestFocus: false),
               style: isActive
-                  ? IconButton.styleFrom(backgroundColor: colorScheme.primaryContainer)
+                  ? IconButton.styleFrom(
+                      backgroundColor: colorScheme.primaryContainer,
+                    )
                   : null,
             ),
             const SizedBox(height: 2),
@@ -299,7 +295,9 @@ class NumberPad extends StatelessWidget {
               'Notes',
               style: TextStyle(
                 fontSize: 11,
-                color: isActive ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                color: isActive
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -410,10 +408,10 @@ class NumberPad extends StatelessWidget {
               icon: const Icon(Icons.lightbulb_outline),
               onPressed: null,
               color: colorScheme.onSurfaceVariant,
-              disabledColor:
-                  colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-              focusNode:
-                  FocusNode(skipTraversal: true, canRequestFocus: false),
+              disabledColor: colorScheme.onSurfaceVariant.withValues(
+                alpha: 0.3,
+              ),
+              focusNode: FocusNode(skipTraversal: true, canRequestFocus: false),
             ),
             _hintBadge(context),
           ],
@@ -421,10 +419,7 @@ class NumberPad extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           'Hint',
-          style: TextStyle(
-            fontSize: 11,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -433,7 +428,8 @@ class NumberPad extends StatelessWidget {
   Widget _hintButton(BuildContext context) {
     // Disable the hold button while a hint is showing at a non-max layer
     // (advancing is done through "More" in the hint panel).
-    final canRequestNew = gameState.currentHint == null ||
+    final canRequestNew =
+        gameState.currentHint == null ||
         gameState.hintLayer >= gameState.maxHintLayer;
 
     if (!canRequestNew) {
@@ -460,7 +456,9 @@ class NumberPad extends StatelessWidget {
                     onPressed: () {},
                     color: color,
                     focusNode: FocusNode(
-                        skipTraversal: true, canRequestFocus: false),
+                      skipTraversal: true,
+                      canRequestFocus: false,
+                    ),
                   ),
                 ),
                 if (progress > 0)
@@ -480,10 +478,7 @@ class NumberPad extends StatelessWidget {
           },
         ),
         const SizedBox(height: 2),
-        Text(
-          'Hint',
-          style: TextStyle(fontSize: 11, color: color),
-        ),
+        Text('Hint', style: TextStyle(fontSize: 11, color: color)),
       ],
     );
   }

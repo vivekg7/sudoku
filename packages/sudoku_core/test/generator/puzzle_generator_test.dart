@@ -59,8 +59,11 @@ void main() {
         for (var c = 0; c < 9; c++) {
           final cell = puzzle!.initialBoard.getCell(r, c);
           if (cell.isFilled) {
-            expect(cell.isGiven, isTrue,
-                reason: 'Filled cell at ($r,$c) should be a given');
+            expect(
+              cell.isGiven,
+              isTrue,
+              reason: 'Filled cell at ($r,$c) should be a given',
+            );
           }
         }
       }

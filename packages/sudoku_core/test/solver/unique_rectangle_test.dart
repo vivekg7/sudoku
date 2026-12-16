@@ -94,7 +94,9 @@ void main() {
     test('returns null when no UR pattern exists', () {
       final board = Board.empty();
       board.getCell(0, 0).setCandidates(CandidateSet.of([3, 7]));
-      board.getCell(0, 3).setCandidates(CandidateSet.of([3, 8])); // different candidates
+      board
+          .getCell(0, 3)
+          .setCandidates(CandidateSet.of([3, 8])); // different candidates
 
       final step = strategy.apply(board);
       expect(step, isNull);

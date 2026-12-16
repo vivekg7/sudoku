@@ -144,17 +144,14 @@ class SavedGamesScreen extends StatelessWidget {
                   ),
                   IconButton(
                     icon: Icon(
-                      entry.bookmarked
-                          ? Icons.bookmark
-                          : Icons.bookmark_border,
+                      entry.bookmarked ? Icons.bookmark : Icons.bookmark_border,
                       size: 20,
                       color: entry.bookmarked
                           ? sudokuColors.bookmark
                           : colorScheme.onSurfaceVariant,
                     ),
                     onPressed: () => storage.toggleBookmark(entry.id),
-                    tooltip:
-                        entry.bookmarked ? 'Remove bookmark' : 'Bookmark',
+                    tooltip: entry.bookmarked ? 'Remove bookmark' : 'Bookmark',
                   ),
                   IconButton(
                     icon: Icon(

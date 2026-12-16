@@ -47,8 +47,9 @@ void main() {
       expect(step!.strategy, StrategyType.almostLockedSet);
       expect(step.eliminations, isNotEmpty);
 
-      final hasElim = step.eliminations
-          .any((e) => e.row == 2 && e.col == 1 && e.value == 3);
+      final hasElim = step.eliminations.any(
+        (e) => e.row == 2 && e.col == 1 && e.value == 3,
+      );
       expect(hasElim, isTrue);
     });
 

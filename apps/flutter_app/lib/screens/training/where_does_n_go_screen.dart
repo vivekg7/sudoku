@@ -150,8 +150,12 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
           // For Sprint mode: verify this digit has only one hidden single
           // placement on the entire board.
           if (widget.mode == WhereDoesNGoMode.sprint) {
-            if (_hasOtherPlacement(workBoard, digit, placement.row,
-                placement.col)) {
+            if (_hasOtherPlacement(
+              workBoard,
+              digit,
+              placement.row,
+              placement.col,
+            )) {
               _applyStep(workBoard, step);
               continue;
             }
@@ -165,17 +169,11 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
           // Snapshot the board state.
           final boardValues = List.generate(
             9,
-            (r) => List.generate(
-              9,
-              (c) => workBoard.getCell(r, c).value,
-            ),
+            (r) => List.generate(9, (c) => workBoard.getCell(r, c).value),
           );
           final isGiven = List.generate(
             9,
-            (r) => List.generate(
-              9,
-              (c) => workBoard.getCell(r, c).isGiven,
-            ),
+            (r) => List.generate(9, (c) => workBoard.getCell(r, c).isGiven),
           );
 
           return WhereDoesNGoChallenge(
@@ -220,8 +218,7 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
         if (cell.isFilled) continue;
 
         // Naked single: only one candidate.
-        if (cell.candidates.length == 1 &&
-            cell.candidates.contains(digit)) {
+        if (cell.candidates.length == 1 && cell.candidates.contains(digit)) {
           return true;
         }
 
@@ -438,8 +435,7 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
           children: [
             // Score row.
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -592,8 +588,9 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
                           '$value',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight:
-                                given ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: given
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                             color: textColor,
                           ),
                         ),
@@ -621,10 +618,7 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
                 return GestureDetector(
                   onTap: isEmpty ? () => _onCellTap(row, col) : null,
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: bg,
-                      border: border,
-                    ),
+                    decoration: BoxDecoration(color: bg, border: border),
                     child: cellContent,
                   ),
                 );
@@ -633,10 +627,7 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
               return GestureDetector(
                 onTap: isEmpty ? () => _onCellTap(row, col) : null,
                 child: Container(
-                  decoration: BoxDecoration(
-                    color: bg,
-                    border: border,
-                  ),
+                  decoration: BoxDecoration(color: bg, border: border),
                   child: cellContent,
                 ),
               );

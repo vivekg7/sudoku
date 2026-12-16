@@ -17,8 +17,9 @@ class XYZWing extends Strategy {
 
         final pivotCands = pivot.candidates.toList()..sort();
         final peers = board.peers(r, c);
-        final peerBiCells =
-            peers.where((p) => p.isEmpty && p.candidates.length == 2).toList();
+        final peerBiCells = peers
+            .where((p) => p.isEmpty && p.candidates.length == 2)
+            .toList();
 
         // Try all pairs of bi-value peers.
         for (var i = 0; i < peerBiCells.length; i++) {
@@ -50,8 +51,9 @@ class XYZWing extends Strategy {
             final pivotPeers = board.peers(r, c).toSet();
             final p1Peers = board.peers(p1.row, p1.col).toSet();
             final p2Peers = board.peers(p2.row, p2.col).toSet();
-            final commonPeers =
-                pivotPeers.intersection(p1Peers).intersection(p2Peers);
+            final commonPeers = pivotPeers
+                .intersection(p1Peers)
+                .intersection(p2Peers);
 
             final eliminations = <Elimination>[];
             for (final cell in commonPeers) {

@@ -91,9 +91,7 @@ class StrategyGuideScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: GestureDetector(
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => const DifficultyReferenceScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const DifficultyReferenceScreen()),
         ),
         child: Container(
           padding: const EdgeInsets.all(14),
@@ -112,16 +110,10 @@ class StrategyGuideScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Which strategies does each difficulty level require?',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colorScheme.onSurface,
-                  ),
+                  style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
                 ),
               ),
-              Icon(
-                Icons.chevron_right,
-                color: colorScheme.onSurfaceVariant,
-              ),
+              Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
             ],
           ),
         ),

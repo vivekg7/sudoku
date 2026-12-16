@@ -13,8 +13,7 @@ class StatsHintsCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final byLevel = slice.totalHintsByLevel;
     final byStrategy = slice.totalHintsByStrategy;
-    final totalHints =
-        byLevel.values.fold<int>(0, (sum, count) => sum + count);
+    final totalHints = byLevel.values.fold<int>(0, (sum, count) => sum + count);
 
     if (totalHints == 0) {
       return const StatsCard(

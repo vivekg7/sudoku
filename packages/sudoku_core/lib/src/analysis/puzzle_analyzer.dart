@@ -64,14 +64,12 @@ class PuzzleAnalyzer {
         SolveStep(
           strategy: StrategyType.wrongValue,
           removals: wrongCells,
-          involvedCells: [
-            for (final w in wrongCells) (row: w.row, col: w.col),
-          ],
+          involvedCells: [for (final w in wrongCells) (row: w.row, col: w.col)],
           description: wrongCells.length == 1
               ? 'Remove wrong value ${wrongCells.first.value} '
-                  'from R${wrongCells.first.row + 1}C${wrongCells.first.col + 1}'
+                    'from R${wrongCells.first.row + 1}C${wrongCells.first.col + 1}'
               : 'Remove ${wrongCells.length} wrong values: '
-                  '${wrongCells.map((w) => '${w.value} from R${w.row + 1}C${w.col + 1}').join(', ')}',
+                    '${wrongCells.map((w) => '${w.value} from R${w.row + 1}C${w.col + 1}').join(', ')}',
         ),
       ...solveResult.steps,
     ];
@@ -115,8 +113,7 @@ class PuzzleAnalyzer {
       counts[step.strategy] = (counts[step.strategy] ?? 0) + 1;
     }
     return [
-      for (final strategy in order)
-        StrategyCount(strategy, counts[strategy]!),
+      for (final strategy in order) StrategyCount(strategy, counts[strategy]!),
     ];
   }
 
@@ -214,13 +211,15 @@ class PuzzleAnalyzer {
       final w = _strategyWeight[step.strategy] ?? 0;
       if (w >= threshold && step.placements.isNotEmpty) {
         for (final p in step.placements) {
-          bottlenecks.add(BottleneckCell(
-            row: p.row,
-            col: p.col,
-            value: p.value,
-            strategy: step.strategy,
-            stepIndex: i,
-          ));
+          bottlenecks.add(
+            BottleneckCell(
+              row: p.row,
+              col: p.col,
+              value: p.value,
+              strategy: step.strategy,
+              stepIndex: i,
+            ),
+          );
         }
       }
     }

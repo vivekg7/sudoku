@@ -2,7 +2,8 @@ import 'package:sudoku_core/sudoku_core.dart';
 import 'package:test/test.dart';
 
 // A solved board string for testing.
-const _solvedFlat = '534678912'
+const _solvedFlat =
+    '534678912'
     '672195348'
     '198342567'
     '859761423'
@@ -13,7 +14,8 @@ const _solvedFlat = '534678912'
     '345286179';
 
 // A partial board (with some cells empty).
-const _partialFlat = '530070000'
+const _partialFlat =
+    '530070000'
     '600195000'
     '098000060'
     '800060003'
@@ -128,11 +130,9 @@ void main() {
 
     test('inProgress filters unsolved, non-bookmarked', () {
       store.save(PuzzleEntry(id: 'p-1', puzzle: _makePuzzle()));
-      store.save(PuzzleEntry(
-        id: 'p-2',
-        puzzle: _makePuzzle(),
-        bookmarked: true,
-      ));
+      store.save(
+        PuzzleEntry(id: 'p-2', puzzle: _makePuzzle(), bookmarked: true),
+      );
 
       expect(store.inProgress.length, 1);
       expect(store.inProgress.first.id, 'p-1');
@@ -140,11 +140,9 @@ void main() {
 
     test('bookmarked filters bookmarked puzzles', () {
       store.save(PuzzleEntry(id: 'p-1', puzzle: _makePuzzle()));
-      store.save(PuzzleEntry(
-        id: 'p-2',
-        puzzle: _makePuzzle(),
-        bookmarked: true,
-      ));
+      store.save(
+        PuzzleEntry(id: 'p-2', puzzle: _makePuzzle(), bookmarked: true),
+      );
 
       expect(store.bookmarked.length, 1);
       expect(store.bookmarked.first.id, 'p-2');
@@ -152,11 +150,9 @@ void main() {
 
     test('JSON round-trip preserves all entries', () {
       store.save(PuzzleEntry(id: 'p-1', puzzle: _makePuzzle()));
-      store.save(PuzzleEntry(
-        id: 'p-2',
-        puzzle: _makePuzzle(),
-        bookmarked: true,
-      ));
+      store.save(
+        PuzzleEntry(id: 'p-2', puzzle: _makePuzzle(), bookmarked: true),
+      );
 
       final json = store.toJson();
       final restored = PuzzleStore.fromJson(json);

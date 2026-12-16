@@ -78,10 +78,7 @@ class _LogoPainter extends CustomPainter {
     textPainter.layout();
     textPainter.paint(
       canvas,
-      Offset(
-        centerX - textPainter.width / 2,
-        centerY - textPainter.height / 2,
-      ),
+      Offset(centerX - textPainter.width / 2, centerY - textPainter.height / 2),
     );
   }
 

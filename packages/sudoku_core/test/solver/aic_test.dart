@@ -33,8 +33,9 @@ void main() {
       expect(step!.strategy, StrategyType.alternatingInferenceChain);
       expect(step.eliminations, isNotEmpty);
 
-      final hasElim = step.eliminations
-          .any((e) => e.row == 6 && e.col == 8 && e.value == 5);
+      final hasElim = step.eliminations.any(
+        (e) => e.row == 6 && e.col == 8 && e.value == 5,
+      );
       expect(hasElim, isTrue);
     });
 

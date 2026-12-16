@@ -13,11 +13,7 @@ class StatsTabBody extends StatelessWidget {
   final StatsStore store;
   final Difficulty? difficulty; // null = "All" tab
 
-  const StatsTabBody({
-    super.key,
-    required this.store,
-    this.difficulty,
-  });
+  const StatsTabBody({super.key, required this.store, this.difficulty});
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +55,7 @@ class StatsTabBody extends StatelessWidget {
     return Center(
       child: Text(
         'No $label games yet.',
-        style: TextStyle(
-          fontSize: 16,
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(fontSize: 16, color: colorScheme.onSurfaceVariant),
       ),
     );
   }

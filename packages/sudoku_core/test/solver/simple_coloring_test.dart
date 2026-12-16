@@ -30,8 +30,9 @@ void main() {
       expect(step!.strategy, StrategyType.simpleColoring);
       expect(step.eliminations, isNotEmpty);
 
-      final elim3_0 = step.eliminations
-          .where((e) => e.row == 3 && e.col == 0 && e.value == 3);
+      final elim3_0 = step.eliminations.where(
+        (e) => e.row == 3 && e.col == 0 && e.value == 3,
+      );
       expect(elim3_0, isNotEmpty);
     });
 

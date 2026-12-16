@@ -66,12 +66,12 @@ class Cell {
   bool get isFilled => _value != 0;
 
   Cell clone() => Cell(
-        row: row,
-        col: col,
-        value: _value,
-        isGiven: isGiven,
-        candidates: _candidates,
-      );
+    row: row,
+    col: col,
+    value: _value,
+    isGiven: isGiven,
+    candidates: _candidates,
+  );
 
   @override
   String toString() => isEmpty ? '.' : '$_value';

@@ -17,8 +17,7 @@ class NakedSingle extends Strategy {
           strategy: StrategyType.nakedSingle,
           placements: [Placement(r, c, value)],
           involvedCells: [(row: r, col: c)],
-          description:
-              'R${r + 1}C${c + 1} has only one candidate: $value',
+          description: 'R${r + 1}C${c + 1} has only one candidate: $value',
         );
       }
     }

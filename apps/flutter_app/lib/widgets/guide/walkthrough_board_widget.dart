@@ -55,7 +55,8 @@ class WalkthroughBoardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle = TextStyle(
       fontSize: 10,
-      color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+      color: Theme.of(context).colorScheme.onSurfaceVariant
+          .withValues(alpha: 0.6),
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     const labelSize = 16.0;
@@ -82,9 +83,7 @@ class WalkthroughBoardWidget extends StatelessWidget {
                     children: [
                       for (int c = 1; c <= 9; c++)
                         Expanded(
-                          child: Center(
-                            child: Text('$c', style: labelStyle),
-                          ),
+                          child: Center(child: Text('$c', style: labelStyle)),
                         ),
                     ],
                   ),
@@ -102,9 +101,7 @@ class WalkthroughBoardWidget extends StatelessWidget {
                     children: [
                       for (int r = 1; r <= 9; r++)
                         Expanded(
-                          child: Center(
-                            child: Text('$r', style: labelStyle),
-                          ),
+                          child: Center(child: Text('$r', style: labelStyle)),
                         ),
                     ],
                   ),
@@ -116,8 +113,8 @@ class WalkthroughBoardWidget extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 9,
-                    ),
+                          crossAxisCount: 9,
+                        ),
                     itemCount: 81,
                     itemBuilder: (context, index) {
                       final row = index ~/ 9;
@@ -165,10 +162,10 @@ class WalkthroughBoardWidget extends StatelessWidget {
     }
 
     // Cell border - same style as classic game board
-    final thinColor =
-        isDark ? colorScheme.outlineVariant : const Color(0xFFBDBDBD);
-    final thickColor =
-        isDark ? colorScheme.outline : const Color(0xFF424242);
+    final thinColor = isDark
+        ? colorScheme.outlineVariant
+        : const Color(0xFFBDBDBD);
+    final thickColor = isDark ? colorScheme.outline : const Color(0xFF424242);
     final thin = BorderSide(color: thinColor, width: 0.5);
     final thick = BorderSide(color: thickColor, width: 1.5);
 
@@ -185,12 +182,7 @@ class WalkthroughBoardWidget extends StatelessWidget {
     } else if (isPlaced) {
       content = _buildDigit(value, colorScheme.onSurface);
     } else {
-      content = _buildCandidates(
-        context,
-        row,
-        col,
-        candidateSet,
-      );
+      content = _buildCandidates(context, row, col, candidateSet);
     }
 
     return Container(

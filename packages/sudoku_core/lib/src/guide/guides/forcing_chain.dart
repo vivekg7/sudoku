@@ -59,7 +59,8 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 final forcingChainGuide = StrategyGuide(
   strategy: StrategyType.forcingChain,
   difficulty: Difficulty.master,
-  intro: 'Assume each candidate in a cell - if all assumptions lead to '
+  intro:
+      'Assume each candidate in a cell - if all assumptions lead to '
       'the same conclusion elsewhere, that conclusion must be true.',
   board: [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -73,57 +74,64 @@ final forcingChainGuide = StrategyGuide(
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
   ],
   candidates: _candidates({
-    4 * 9 + 4: {2, 8},          // pivot cell
+    4 * 9 + 4: {2, 8}, // pivot cell
     // Path A chain: row 4 -> col 7 -> row 7
-    4 * 9 + 7: {2, 5},          // loses 2 -> becomes 5
-    7 * 9 + 7: {3, 5},          // loses 5 -> becomes 3
-    7 * 9 + 1: {3, 6},          // loses 3 -> becomes 6 -> col 1
+    4 * 9 + 7: {2, 5}, // loses 2 -> becomes 5
+    7 * 9 + 7: {3, 5}, // loses 5 -> becomes 3
+    7 * 9 + 1: {3, 6}, // loses 3 -> becomes 6 -> col 1
     // Path B chain: col 4 -> row 1
-    1 * 9 + 4: {4, 8},          // loses 8 -> becomes 4
-    1 * 9 + 7: {4, 6},          // loses 4 -> becomes 6 -> row 1
+    1 * 9 + 4: {4, 8}, // loses 8 -> becomes 4
+    1 * 9 + 7: {4, 6}, // loses 4 -> becomes 6 -> row 1
     // Target: both paths place 6 where it eliminates from (1,1)
-    1 * 9 + 1: {4, 6, 9},       // 6 eliminated
+    1 * 9 + 1: {4, 6, 9}, // 6 eliminated
   }),
   steps: [
     GuideStep(
-      caption: 'This cell has two candidates: {2, 8}. '
+      caption:
+          'This cell has two candidates: {2, 8}. '
           "Let's try each one and follow the chain of consequences.",
       highlightCells: {(4, 4)},
       highlightCandidates: {(4, 4, 2), (4, 4, 8)},
     ),
     GuideStep(
-      caption: 'Branch 1: Assume it\'s 2. In the same row, this cell '
+      caption:
+          'Branch 1: Assume it\'s 2. In the same row, this cell '
           'loses 2 and becomes 5.',
       highlightCells: {(4, 4), (4, 7)},
       highlightCandidates: {(4, 4, 2), (4, 7, 5)},
     ),
     GuideStep(
-      caption: '5 propagates down the column: this cell loses 5 '
+      caption:
+          '5 propagates down the column: this cell loses 5 '
           'and becomes 3. Then 3 propagates along the row: '
           'this cell loses 3 and becomes 6.',
       highlightCells: {(4, 4), (4, 7), (7, 7), (7, 1)},
       highlightCandidates: {(4, 4, 2), (4, 7, 5), (7, 7, 3), (7, 1, 6)},
     ),
     GuideStep(
-      caption: 'With 6 placed in column 2, this target cell '
+      caption:
+          'With 6 placed in column 2, this target cell '
           'loses 6. That\'s the end of branch 1.',
       highlightCells: {(4, 4), (7, 1), (1, 1)},
       highlightCandidates: {(4, 4, 2), (7, 1, 6), (1, 1, 4), (1, 1, 9)},
     ),
     GuideStep(
-      caption: 'Branch 2: Assume it\'s 8 instead. In the same column, '
+      caption:
+          'Branch 2: Assume it\'s 8 instead. In the same column, '
           'this cell loses 8 and becomes 4.',
       highlightCells: {(4, 4), (1, 4)},
       highlightCandidates: {(4, 4, 8), (1, 4, 4)},
     ),
     GuideStep(
-      caption: '4 propagates along the row: this cell loses 4 '
+      caption:
+          '4 propagates along the row: this cell loses 4 '
           'and becomes 6.',
       highlightCells: {(4, 4), (1, 4), (1, 7)},
       highlightCandidates: {(4, 4, 8), (1, 4, 4), (1, 7, 6)},
     ),
     GuideStep(
-      caption: 'With 6 in row 2, the same target cell loses 6 again - '
+      caption:
+          'With 6 in row 2, the same target cell loses 6 again - '
           'through a completely different path.',
       highlightCells: {(4, 4), (1, 7), (1, 1)},
       highlightCandidates: {(4, 4, 8), (1, 7, 6), (1, 1, 4), (1, 1, 9)},
@@ -134,7 +142,8 @@ final forcingChainGuide = StrategyGuide(
       eliminateCandidates: {(1, 1, 6)},
     ),
     GuideStep(
-      caption: 'Forcing Chain: try each candidate, propagate using '
+      caption:
+          'Forcing Chain: try each candidate, propagate using '
           'naked singles, and compare. If every branch agrees on '
           'the same result - it must be true. This goes beyond '
           'simpler chain techniques because each branch involves '

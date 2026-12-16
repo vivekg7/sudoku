@@ -38,16 +38,21 @@ class PdfService {
     void Function(int completed)? onProgress,
   }) async {
     // O3: Generate puzzles in parallel across multiple isolates.
-    final puzzles =
-        await _generatePuzzlesParallel(count, difficulty, onProgress);
+    final puzzles = await _generatePuzzlesParallel(
+      count,
+      difficulty,
+      onProgress,
+    );
     if (puzzles.isEmpty) {
       throw StateError('Failed to generate puzzles.');
     }
     if (onProgress != null) onProgress(count); // ensure final tick
-    return _buildPdf(puzzles,
-        includeRoughGrid: includeRoughGrid,
-        includeHints: includeHints,
-        includeQuotes: includeQuotes);
+    return _buildPdf(
+      puzzles,
+      includeRoughGrid: includeRoughGrid,
+      includeHints: includeHints,
+      includeQuotes: includeQuotes,
+    );
   }
 
   /// Spawns multiple isolates to generate puzzles concurrently.
@@ -120,12 +125,14 @@ class PdfService {
       // otherwise solve again.
       final solveOrder = _solveOrderFromResult(puzzle);
 
-      puzzles.add(PdfPuzzle(
-        number: params.startIndex + i + 1,
-        puzzle: puzzle,
-        qrData: qrData,
-        solveOrder: solveOrder,
-      ));
+      puzzles.add(
+        PdfPuzzle(
+          number: params.startIndex + i + 1,
+          puzzle: puzzle,
+          qrData: qrData,
+          solveOrder: solveOrder,
+        ),
+      );
     }
     return puzzles;
   }
@@ -133,8 +140,8 @@ class PdfService {
   /// Extracts solve order from a puzzle's cached solve result, or re-solves
   /// if no cached result is available.
   static List<List<int>> _solveOrderFromResult(Puzzle puzzle) {
-    final steps = puzzle.solveResult?.steps ??
-        Solver().solve(puzzle.initialBoard).steps;
+    final steps =
+        puzzle.solveResult?.steps ?? Solver().solve(puzzle.initialBoard).steps;
 
     final order = List.generate(9, (_) => List.filled(9, 0));
     var stepNum = 0;
@@ -153,10 +160,7 @@ class PdfService {
     bool includeHints = true,
     bool includeQuotes = true,
   }) async {
-    final doc = pw.Document(
-      title: 'Sudoku Puzzles',
-      author: 'Sudoku App',
-    );
+    final doc = pw.Document(title: 'Sudoku Puzzles', author: 'Sudoku App');
 
     // Puzzle pages.
     for (final p in puzzles) {
@@ -164,9 +168,11 @@ class PdfService {
         pw.Page(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(40),
-          build: (context) => _buildPuzzlePage(p,
-              includeRoughGrid: includeRoughGrid,
-              includeQuotes: includeQuotes),
+          build: (context) => _buildPuzzlePage(
+            p,
+            includeRoughGrid: includeRoughGrid,
+            includeQuotes: includeQuotes,
+          ),
         ),
       );
     }
@@ -180,19 +186,25 @@ class PdfService {
             margin: const pw.EdgeInsets.all(30),
             build: (context) {
               final batch = puzzles.sublist(
-                  i, (i + 4).clamp(0, puzzles.length));
+                i,
+                (i + 4).clamp(0, puzzles.length),
+              );
               return pw.Column(
                 children: [
                   pw.Text(
                     'Hints - Solve Order',
                     style: pw.TextStyle(
-                        fontSize: 16, fontWeight: pw.FontWeight.bold),
+                      fontSize: 16,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
                   ),
                   pw.SizedBox(height: 2),
                   pw.Text(
                     'Numbers show the order in which cells can be solved',
                     style: const pw.TextStyle(
-                        fontSize: 9, color: PdfColors.grey600),
+                      fontSize: 9,
+                      color: PdfColors.grey600,
+                    ),
                   ),
                   pw.SizedBox(height: 12),
                   pw.Expanded(
@@ -205,8 +217,7 @@ class PdfService {
                               _buildSolveOrderEntry(batch[0], compact: true),
                               if (batch.length > 2) ...[
                                 pw.SizedBox(height: 16),
-                                _buildSolveOrderEntry(batch[2],
-                                    compact: true),
+                                _buildSolveOrderEntry(batch[2], compact: true),
                               ],
                             ],
                           ),
@@ -216,12 +227,10 @@ class PdfService {
                           child: pw.Column(
                             children: [
                               if (batch.length > 1)
-                                _buildSolveOrderEntry(batch[1],
-                                    compact: true),
+                                _buildSolveOrderEntry(batch[1], compact: true),
                               if (batch.length > 3) ...[
                                 pw.SizedBox(height: 16),
-                                _buildSolveOrderEntry(batch[3],
-                                    compact: true),
+                                _buildSolveOrderEntry(batch[3], compact: true),
                               ],
                             ],
                           ),
@@ -259,10 +268,7 @@ class PdfService {
           pw.SizedBox(height: 12),
           pw.Text(
             'Rough work',
-            style: const pw.TextStyle(
-              fontSize: 9,
-              color: PdfColors.grey500,
-            ),
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
           ),
           pw.SizedBox(height: 4),
           pw.Center(child: _buildEmptyGrid(width: 440, height: 220)),
@@ -283,7 +289,10 @@ class PdfService {
                 pw.SizedBox(height: 4),
                 pw.Text(
                   'Scan to play',
-                  style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey600),
+                  style: const pw.TextStyle(
+                    fontSize: 7,
+                    color: PdfColors.grey600,
+                  ),
                 ),
               ],
             ),
@@ -352,7 +361,9 @@ class PdfService {
                 for (var boxCol = 0; boxCol < 3; boxCol++)
                   pw.Table(
                     border: pw.TableBorder.all(
-                        width: 0.5, color: PdfColors.grey400),
+                      width: 0.5,
+                      color: PdfColors.grey400,
+                    ),
                     defaultColumnWidth: const pw.FlexColumnWidth(),
                     children: [
                       for (var r = 0; r < 3; r++)
@@ -380,12 +391,7 @@ class PdfService {
           pw.TableRow(
             children: [
               for (var c = 0; c < 3; c++)
-                _buildCell(
-                  board,
-                  boxRow * 3 + r,
-                  boxCol * 3 + c,
-                  cellSize,
-                ),
+                _buildCell(board, boxRow * 3 + r, boxCol * 3 + c, cellSize),
             ],
           ),
       ],
@@ -437,7 +443,9 @@ class PdfService {
                     for (var boxCol = 0; boxCol < 3; boxCol++)
                       pw.Table(
                         border: pw.TableBorder.all(
-                            width: 0.5, color: PdfColors.grey400),
+                          width: 0.5,
+                          color: PdfColors.grey400,
+                        ),
                         defaultColumnWidth: const pw.FlexColumnWidth(),
                         children: [
                           for (var r = 0; r < 3; r++)

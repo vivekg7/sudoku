@@ -59,7 +59,13 @@ class TuiHomepage {
   bool _pdfQuotes = true;
   int _pdfOptionIndex = 0;
 
-  static const _mainItems = ['New Game', 'Load Game', 'Export PDF', 'View Stats', 'Quit'];
+  static const _mainItems = [
+    'New Game',
+    'Load Game',
+    'Export PDF',
+    'View Stats',
+    'Quit',
+  ];
   static const _difficulties = Difficulty.values;
   static const _pdfOptionLabels = [
     'Difficulty',
@@ -73,9 +79,9 @@ class TuiHomepage {
   /// Creates a TUI homepage. If [terminal] and [input] are provided, they are
   /// borrowed (not disposed on exit). Otherwise new ones are created and owned.
   TuiHomepage({Terminal? terminal, InputHandler? input})
-      : _terminal = terminal ?? Terminal(),
-        _input = input ?? InputHandler(),
-        _ownsTerminal = terminal == null;
+    : _terminal = terminal ?? Terminal(),
+      _input = input ?? InputHandler(),
+      _ownsTerminal = terminal == null;
 
   /// Show the homepage and return the user's chosen action.
   Future<HomeAction> show() async {
@@ -112,7 +118,8 @@ class TuiHomepage {
   void _handleMainKey(KeyEvent event) {
     switch (event) {
       case ArrowKey(direction: Direction.up):
-        _selectedIndex = (_selectedIndex - 1 + _mainItems.length) % _mainItems.length;
+        _selectedIndex =
+            (_selectedIndex - 1 + _mainItems.length) % _mainItems.length;
         _redraw();
       case ArrowKey(direction: Direction.down):
         _selectedIndex = (_selectedIndex + 1) % _mainItems.length;
@@ -167,16 +174,22 @@ class TuiHomepage {
   void _handleDifficultyKey(KeyEvent event) {
     switch (event) {
       case ArrowKey(direction: Direction.up):
-        _difficultyIndex = (_difficultyIndex - 1 + _difficulties.length) % _difficulties.length;
+        _difficultyIndex =
+            (_difficultyIndex - 1 + _difficulties.length) %
+            _difficulties.length;
         _redraw();
       case ArrowKey(direction: Direction.down):
         _difficultyIndex = (_difficultyIndex + 1) % _difficulties.length;
         _redraw();
       case EnterKey():
-        _actionComplete.complete(NewGameAction(_difficulties[_difficultyIndex]));
+        _actionComplete.complete(
+          NewGameAction(_difficulties[_difficultyIndex]),
+        );
       case CharKey(char: final c):
         if (c == ' ') {
-          _actionComplete.complete(NewGameAction(_difficulties[_difficultyIndex]));
+          _actionComplete.complete(
+            NewGameAction(_difficulties[_difficultyIndex]),
+          );
         } else {
           final idx = _difficultyShortcut(c);
           if (idx != null) {
@@ -206,7 +219,9 @@ class TuiHomepage {
   void _handlePdfKey(KeyEvent event) {
     switch (event) {
       case ArrowKey(direction: Direction.up):
-        _pdfOptionIndex = (_pdfOptionIndex - 1 + _pdfOptionLabels.length) % _pdfOptionLabels.length;
+        _pdfOptionIndex =
+            (_pdfOptionIndex - 1 + _pdfOptionLabels.length) %
+            _pdfOptionLabels.length;
         _redraw();
       case ArrowKey(direction: Direction.down):
         _pdfOptionIndex = (_pdfOptionIndex + 1) % _pdfOptionLabels.length;
@@ -242,7 +257,9 @@ class TuiHomepage {
   void _adjustPdfOption(int delta) {
     switch (_pdfOptionIndex) {
       case 0: // difficulty
-        _pdfDifficultyIndex = (_pdfDifficultyIndex + delta + _difficulties.length) % _difficulties.length;
+        _pdfDifficultyIndex =
+            (_pdfDifficultyIndex + delta + _difficulties.length) %
+            _difficulties.length;
       case 1: // count
         _pdfCount = (_pdfCount + delta).clamp(1, 20);
       case 2: // hints
@@ -260,14 +277,16 @@ class TuiHomepage {
     final gridTag = _pdfRoughGrid ? '_grid' : '';
     final filename = 'sudoku_${diff.name}_${_pdfCount}x$hintsTag$gridTag.pdf';
 
-    _actionComplete.complete(ExportPdfAction(
-      difficulty: diff,
-      count: _pdfCount,
-      includeHints: _pdfHints,
-      includeRoughGrid: _pdfRoughGrid,
-      includeQuotes: _pdfQuotes,
-      outputPath: filename,
-    ));
+    _actionComplete.complete(
+      ExportPdfAction(
+        difficulty: diff,
+        count: _pdfCount,
+        includeHints: _pdfHints,
+        includeRoughGrid: _pdfRoughGrid,
+        includeQuotes: _pdfQuotes,
+        outputPath: filename,
+      ),
+    );
   }
 
   void _redraw() {
@@ -275,9 +294,15 @@ class TuiHomepage {
     buf.write('\x1B[2J\x1B[H'); // clear screen
 
     buf.writeln();
-    buf.writeln('${Ansi.bold}${Ansi.fgCyan}  ┏━━━━━━━━━━━━━━━━━━━━━┓${Ansi.reset}');
-    buf.writeln('${Ansi.bold}${Ansi.fgCyan}  ┃      S U D O K U      ┃${Ansi.reset}');
-    buf.writeln('${Ansi.bold}${Ansi.fgCyan}  ┗━━━━━━━━━━━━━━━━━━━━━┛${Ansi.reset}');
+    buf.writeln(
+      '${Ansi.bold}${Ansi.fgCyan}  ┏━━━━━━━━━━━━━━━━━━━━━┓${Ansi.reset}',
+    );
+    buf.writeln(
+      '${Ansi.bold}${Ansi.fgCyan}  ┃      S U D O K U      ┃${Ansi.reset}',
+    );
+    buf.writeln(
+      '${Ansi.bold}${Ansi.fgCyan}  ┗━━━━━━━━━━━━━━━━━━━━━┛${Ansi.reset}',
+    );
     buf.writeln();
 
     switch (_screen) {
@@ -299,7 +324,9 @@ class TuiHomepage {
       buf.writeln('$prefix${_mainItems[i]}${Ansi.reset}');
     }
     buf.writeln();
-    buf.writeln('${Ansi.dim}  Arrow keys to navigate, Enter to select${Ansi.reset}');
+    buf.writeln(
+      '${Ansi.dim}  Arrow keys to navigate, Enter to select${Ansi.reset}',
+    );
   }
 
   void _drawDifficultyMenu(StringBuffer buf) {
@@ -312,7 +339,9 @@ class TuiHomepage {
       buf.writeln('$prefix${_difficulties[i].label}${Ansi.reset}');
     }
     buf.writeln();
-    buf.writeln('${Ansi.dim}  Arrow keys to navigate, Enter to select, Esc to go back${Ansi.reset}');
+    buf.writeln(
+      '${Ansi.dim}  Arrow keys to navigate, Enter to select, Esc to go back${Ansi.reset}',
+    );
   }
 
   void _drawPdfOptions(StringBuffer buf) {
@@ -341,7 +370,9 @@ class TuiHomepage {
       }
     }
     buf.writeln();
-    buf.writeln('${Ansi.dim}  Arrow keys to navigate/adjust, Enter to confirm, Esc to go back${Ansi.reset}');
+    buf.writeln(
+      '${Ansi.dim}  Arrow keys to navigate/adjust, Enter to confirm, Esc to go back${Ansi.reset}',
+    );
   }
 }
 
@@ -408,7 +439,8 @@ class ClassicHomepage {
     }
     stdout.write('Choose (1-${Difficulty.values.length}) [3]: ');
     var input = stdin.readLineSync()?.trim();
-    final diffIdx = (input != null && input.isNotEmpty ? int.tryParse(input) : 3) ?? 3;
+    final diffIdx =
+        (input != null && input.isNotEmpty ? int.tryParse(input) : 3) ?? 3;
     if (diffIdx < 1 || diffIdx > Difficulty.values.length) {
       print('Invalid choice.');
       return null;
@@ -418,7 +450,8 @@ class ClassicHomepage {
     // Count
     stdout.write('Number of puzzles (1-20) [6]: ');
     input = stdin.readLineSync()?.trim();
-    final count = (input != null && input.isNotEmpty ? int.tryParse(input) : 6) ?? 6;
+    final count =
+        (input != null && input.isNotEmpty ? int.tryParse(input) : 6) ?? 6;
     if (count < 1 || count > 20) {
       print('Invalid count.');
       return null;
@@ -441,11 +474,14 @@ class ClassicHomepage {
 
     final hintsTag = hints ? '_hints' : '';
     final gridTag = roughGrid ? '_grid' : '';
-    final defaultName = 'sudoku_${difficulty.name}_${count}x$hintsTag$gridTag.pdf';
+    final defaultName =
+        'sudoku_${difficulty.name}_${count}x$hintsTag$gridTag.pdf';
 
     stdout.write('Output file [$defaultName]: ');
     input = stdin.readLineSync()?.trim();
-    final outputPath = (input != null && input.isNotEmpty) ? input : defaultName;
+    final outputPath = (input != null && input.isNotEmpty)
+        ? input
+        : defaultName;
 
     return ExportPdfAction(
       difficulty: difficulty,

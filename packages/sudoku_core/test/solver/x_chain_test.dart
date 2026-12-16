@@ -30,16 +30,25 @@ void main() {
 
       // Prevent (0,2) from creating conjugate pairs (which would short-circuit):
       // Add extra cells with 4 in row 0 and col 2 so there are >2 cells with 4.
-      board.getCell(0, 5).setCandidates(CandidateSet.of([4, 8])); // row 0 now has 3 cells with 4
-      board.getCell(6, 2).setCandidates(CandidateSet.of([4, 7])); // col 2 now has 3 cells with 4
+      board
+          .getCell(0, 5)
+          .setCandidates(
+            CandidateSet.of([4, 8]),
+          ); // row 0 now has 3 cells with 4
+      board
+          .getCell(6, 2)
+          .setCandidates(
+            CandidateSet.of([4, 7]),
+          ); // col 2 now has 3 cells with 4
 
       final step = strategy.apply(board);
       expect(step, isNotNull);
       expect(step!.strategy, StrategyType.xChain);
       expect(step.eliminations, isNotEmpty);
 
-      final hasElim = step.eliminations
-          .any((e) => e.row == 0 && e.col == 2 && e.value == 4);
+      final hasElim = step.eliminations.any(
+        (e) => e.row == 0 && e.col == 2 && e.value == 4,
+      );
       expect(hasElim, isTrue);
     });
 

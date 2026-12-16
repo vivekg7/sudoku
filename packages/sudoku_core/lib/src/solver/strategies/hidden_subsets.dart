@@ -37,7 +37,8 @@ class HiddenSubset extends Strategy {
   @override
   SolveStep? apply(Board board) {
     for (var i = 0; i < 9; i++) {
-      final result = _findInHouse(board.getRow(i), 'row ${i + 1}') ??
+      final result =
+          _findInHouse(board.getRow(i), 'row ${i + 1}') ??
           _findInHouse(board.getColumn(i), 'column ${i + 1}') ??
           _findInHouse(board.getBox(i), 'box ${i + 1}');
       if (result != null) return result;

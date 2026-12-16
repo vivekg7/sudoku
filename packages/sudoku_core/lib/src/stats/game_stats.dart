@@ -78,50 +78,46 @@ class GameStats {
   bool get usedHints => totalHints > 0;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'difficulty': difficulty.name,
-        'solveTimeSeconds': solveTimeSeconds,
-        'completed': completed,
-        'hintsByLevel': {
-          for (final e in hintsByLevel.entries) e.key.name: e.value,
-        },
-        'hintsByStrategy': {
-          for (final e in hintsByStrategy.entries) e.key.name: e.value,
-        },
-        'playedAt': playedAt.toIso8601String(),
-        'puzzleId': puzzleId,
-        'assistLevel': assistLevel,
-        'notesEnabled': notesEnabled,
-        'showTimer': showTimer,
-        'boardLayout': boardLayout,
-        'mistakeCount': mistakeCount,
-        'assistToggles': assistToggles,
-        if (completionType != null) 'completionType': completionType,
-      };
+    'id': id,
+    'difficulty': difficulty.name,
+    'solveTimeSeconds': solveTimeSeconds,
+    'completed': completed,
+    'hintsByLevel': {for (final e in hintsByLevel.entries) e.key.name: e.value},
+    'hintsByStrategy': {
+      for (final e in hintsByStrategy.entries) e.key.name: e.value,
+    },
+    'playedAt': playedAt.toIso8601String(),
+    'puzzleId': puzzleId,
+    'assistLevel': assistLevel,
+    'notesEnabled': notesEnabled,
+    'showTimer': showTimer,
+    'boardLayout': boardLayout,
+    'mistakeCount': mistakeCount,
+    'assistToggles': assistToggles,
+    if (completionType != null) 'completionType': completionType,
+  };
 
   factory GameStats.fromJson(Map<String, dynamic> json) => GameStats(
-        id: json['id'] as String,
-        difficulty: Difficulty.values.byName(json['difficulty'] as String),
-        solveTimeSeconds: json['solveTimeSeconds'] as int,
-        completed: json['completed'] as bool,
-        hintsByLevel: {
-          for (final e
-              in (json['hintsByLevel'] as Map<String, dynamic>).entries)
-            HintLevel.values.byName(e.key): e.value as int,
-        },
-        hintsByStrategy: {
-          for (final e
-              in (json['hintsByStrategy'] as Map<String, dynamic>).entries)
-            StrategyType.values.byName(e.key): e.value as int,
-        },
-        playedAt: DateTime.parse(json['playedAt'] as String),
-        puzzleId: (json['puzzleId'] as String?) ?? '',
-        assistLevel: (json['assistLevel'] as String?) ?? 'full',
-        notesEnabled: (json['notesEnabled'] as bool?) ?? true,
-        showTimer: (json['showTimer'] as bool?) ?? true,
-        boardLayout: (json['boardLayout'] as String?) ?? 'circular',
-        mistakeCount: (json['mistakeCount'] as int?) ?? 0,
-        assistToggles: (json['assistToggles'] as Map<String, dynamic>?) ?? const {},
-        completionType: json['completionType'] as String?,
-      );
+    id: json['id'] as String,
+    difficulty: Difficulty.values.byName(json['difficulty'] as String),
+    solveTimeSeconds: json['solveTimeSeconds'] as int,
+    completed: json['completed'] as bool,
+    hintsByLevel: {
+      for (final e in (json['hintsByLevel'] as Map<String, dynamic>).entries)
+        HintLevel.values.byName(e.key): e.value as int,
+    },
+    hintsByStrategy: {
+      for (final e in (json['hintsByStrategy'] as Map<String, dynamic>).entries)
+        StrategyType.values.byName(e.key): e.value as int,
+    },
+    playedAt: DateTime.parse(json['playedAt'] as String),
+    puzzleId: (json['puzzleId'] as String?) ?? '',
+    assistLevel: (json['assistLevel'] as String?) ?? 'full',
+    notesEnabled: (json['notesEnabled'] as bool?) ?? true,
+    showTimer: (json['showTimer'] as bool?) ?? true,
+    boardLayout: (json['boardLayout'] as String?) ?? 'circular',
+    mistakeCount: (json['mistakeCount'] as int?) ?? 0,
+    assistToggles: (json['assistToggles'] as Map<String, dynamic>?) ?? const {},
+    completionType: json['completionType'] as String?,
+  );
 }

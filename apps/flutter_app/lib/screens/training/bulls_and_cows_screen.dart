@@ -149,11 +149,13 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
     final result = _evaluate(guess);
 
     setState(() {
-      _guesses.add(BullsAndCowsGuess(
-        digits: guess,
-        bulls: result.bulls,
-        cows: result.cows,
-      ));
+      _guesses.add(
+        BullsAndCowsGuess(
+          digits: guess,
+          bulls: result.bulls,
+          cows: result.cows,
+        ),
+      );
       _currentInput.clear();
     });
 
@@ -185,12 +187,9 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
   void _onTimeout() {
     // Forfeit the current guess — counts as a wasted turn with no hint.
     setState(() {
-      _guesses.add(const BullsAndCowsGuess(
-        digits: [],
-        bulls: 0,
-        cows: 0,
-        timedOut: true,
-      ));
+      _guesses.add(
+        const BullsAndCowsGuess(digits: [], bulls: 0, cows: 0, timedOut: true),
+      );
       _currentInput.clear();
     });
 
@@ -292,8 +291,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
           children: [
             // Header row.
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -371,9 +369,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
             const SizedBox(height: 8),
 
             // Guess history + current input.
-            Expanded(
-              child: _buildGuessHistory(context),
-            ),
+            Expanded(child: _buildGuessHistory(context)),
 
             // Number pad.
             _buildNumberPad(context),
@@ -401,7 +397,10 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
   }
 
   Widget _buildGuessRow(
-      BuildContext context, int index, BullsAndCowsGuess guess) {
+    BuildContext context,
+    int index,
+    BullsAndCowsGuess guess,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     final isSolved = guess.bulls == 4 && !guess.timedOut;
 
@@ -442,8 +441,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
             // Digit display.
             for (int i = 0; i < guess.digits.length; i++) ...[
               if (i > 0) const SizedBox(width: 8),
-              _digitDisplay(context, guess.digits[i],
-                  highlight: isSolved),
+              _digitDisplay(context, guess.digits[i], highlight: isSolved),
             ],
             const Spacer(),
             // Bulls.
@@ -457,10 +455,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
             ),
             Text(
               'B',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.green.shade600,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.green.shade600),
             ),
             const SizedBox(width: 10),
             // Cows.
@@ -474,10 +469,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
             ),
             Text(
               'C',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.amber.shade700,
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.amber.shade700),
             ),
           ],
         ],
@@ -524,8 +516,11 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
     );
   }
 
-  Widget _digitDisplay(BuildContext context, int digit,
-      {bool highlight = false}) {
+  Widget _digitDisplay(
+    BuildContext context,
+    int digit, {
+    bool highlight = false,
+  }) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
@@ -566,10 +561,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
       ),
       child: Text(
         '',
-        style: TextStyle(
-          fontSize: 18,
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(fontSize: 18, color: colorScheme.onSurfaceVariant),
       ),
     );
   }
@@ -615,7 +607,8 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
 
   Widget _padButton(BuildContext context, int digit) {
     final colorScheme = Theme.of(context).colorScheme;
-    final isDisabled = _currentInput.length >= 4 ||
+    final isDisabled =
+        _currentInput.length >= 4 ||
         (!widget.mode.allowRepeats && _currentInput.contains(digit)) ||
         _solved ||
         _gameOver;

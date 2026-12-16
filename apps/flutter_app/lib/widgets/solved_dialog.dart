@@ -249,7 +249,7 @@ class _ConfettiPainter extends CustomPainter {
 
       final x =
           (p.x + sin(progress * pi * 3 + p.wobblePhase) * p.wobbleAmp) *
-              size.width;
+          size.width;
       final rotation = p.rotation + progress * p.rotationSpeed * pi * 2;
 
       // Fade out in the last 30% of the animation.

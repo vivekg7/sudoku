@@ -46,18 +46,13 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Game over header.
                 if (wrongCell != null)
-                  Icon(
-                    Icons.close_rounded,
-                    size: 48,
-                    color: colorScheme.error,
-                  )
+                  Icon(Icons.close_rounded, size: 48, color: colorScheme.error)
                 else
                   Icon(
                     Icons.timer_off_outlined,
@@ -99,7 +94,9 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
                 if (isNewRecord)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
@@ -138,8 +135,7 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
                       _statChip(
                         context,
                         label: 'Avg',
-                        value:
-                            '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
+                        value: '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
                       ),
                   ],
                 ),
@@ -192,10 +188,7 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -240,8 +233,7 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
             aspectRatio: 1.0,
             child: GridView.builder(
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 9,
               ),
               itemCount: 81,
@@ -250,9 +242,10 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
                 final col = index % 9;
                 final value = challenge.boardValues[row][col];
                 final isEmpty = value == 0;
-                final isTarget = row == challenge.targetRow &&
-                    col == challenge.targetCol;
-                final isWrong = wrongCell != null &&
+                final isTarget =
+                    row == challenge.targetRow && col == challenge.targetCol;
+                final isWrong =
+                    wrongCell != null &&
                     row == wrongCell!.row &&
                     col == wrongCell!.col;
 
@@ -283,8 +276,7 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
                 }
 
                 final borderSide = BorderSide(
-                  color:
-                      colorScheme.outlineVariant.withValues(alpha: 0.3),
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.3),
                   width: 0.5,
                 );
                 final thickSide = BorderSide(

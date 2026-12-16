@@ -65,7 +65,9 @@ void main() {
       final board = Board.empty();
       board.getCell(0, 0).setCandidates(CandidateSet.of([5, 6]));
       board.getCell(0, 4).setCandidates(CandidateSet.of([5, 7]));
-      board.getCell(3, 1).setCandidates(CandidateSet.of([5, 8])); // different column pattern
+      board
+          .getCell(3, 1)
+          .setCandidates(CandidateSet.of([5, 8])); // different column pattern
 
       final step = strategy.apply(board);
       expect(step, isNull);

@@ -16,20 +16,19 @@ class TrainingScore {
     required this.playedAt,
   });
 
-  double get avgTimePerAnswer =>
-      streak > 0 ? totalTimeMs / (streak * 1000) : 0;
+  double get avgTimePerAnswer => streak > 0 ? totalTimeMs / (streak * 1000) : 0;
 
   Map<String, dynamic> toJson() => {
-        'streak': streak,
-        'totalTimeMs': totalTimeMs,
-        'playedAt': playedAt.toIso8601String(),
-      };
+    'streak': streak,
+    'totalTimeMs': totalTimeMs,
+    'playedAt': playedAt.toIso8601String(),
+  };
 
   factory TrainingScore.fromJson(Map<String, dynamic> json) => TrainingScore(
-        streak: json['streak'] as int,
-        totalTimeMs: json['totalTimeMs'] as int,
-        playedAt: DateTime.parse(json['playedAt'] as String),
-      );
+    streak: json['streak'] as int,
+    totalTimeMs: json['totalTimeMs'] as int,
+    playedAt: DateTime.parse(json['playedAt'] as String),
+  );
 
   /// Compare for ranking: higher streak wins, then shorter time.
   static int compare(TrainingScore a, TrainingScore b) {
@@ -58,8 +57,13 @@ enum NumberRushMode {
   final int decayPerRoundMs;
   final List<HouseType> houseTypes;
 
-  const NumberRushMode(this.label, this.startingTimeMs, this.minTimeMs,
-      this.decayPerRoundMs, this.houseTypes);
+  const NumberRushMode(
+    this.label,
+    this.startingTimeMs,
+    this.minTimeMs,
+    this.decayPerRoundMs,
+    this.houseTypes,
+  );
 
   /// Time allowed for a given round (in ms).
   int timeForRound(int round) {
@@ -82,8 +86,13 @@ enum WhereDoesNGoMode {
   /// Whether to highlight the target house on the board.
   final bool highlightHouse;
 
-  const WhereDoesNGoMode(this.label, this.startingTimeMs, this.minTimeMs,
-      this.decayPerRoundMs, this.highlightHouse);
+  const WhereDoesNGoMode(
+    this.label,
+    this.startingTimeMs,
+    this.minTimeMs,
+    this.decayPerRoundMs,
+    this.highlightHouse,
+  );
 
   /// Time allowed for a given round (in ms).
   int timeForRound(int round) {
@@ -106,8 +115,15 @@ enum CandidateFillMode {
   final int minEmptyCells;
   final int maxEmptyCells;
 
-  const CandidateFillMode(this.label, this.startingTimeMs, this.minTimeMs,
-      this.decayPerRoundMs, this.houseTypes, this.minEmptyCells, this.maxEmptyCells);
+  const CandidateFillMode(
+    this.label,
+    this.startingTimeMs,
+    this.minTimeMs,
+    this.decayPerRoundMs,
+    this.houseTypes,
+    this.minEmptyCells,
+    this.maxEmptyCells,
+  );
 
   /// Time allowed for a given round (in ms).
   int timeForRound(int round) {
@@ -133,8 +149,12 @@ enum BullsAndCowsMode {
   /// Maximum number of guesses before game over.
   final int maxGuesses;
 
-  const BullsAndCowsMode(this.label, this.timerMs, this.allowRepeats,
-      this.maxGuesses);
+  const BullsAndCowsMode(
+    this.label,
+    this.timerMs,
+    this.allowRepeats,
+    this.maxGuesses,
+  );
 
   bool get hasTimer => timerMs > 0;
 }
@@ -151,7 +171,11 @@ enum SpotThePatternMode {
   final int decayPerRoundMs;
 
   const SpotThePatternMode(
-      this.label, this.startingTimeMs, this.minTimeMs, this.decayPerRoundMs);
+    this.label,
+    this.startingTimeMs,
+    this.minTimeMs,
+    this.decayPerRoundMs,
+  );
 
   /// Time allowed for a given round (in ms).
   int timeForRound(int round) {
@@ -172,7 +196,11 @@ enum CandidateKillerMode {
   final int decayPerRoundMs;
 
   const CandidateKillerMode(
-      this.label, this.startingTimeMs, this.minTimeMs, this.decayPerRoundMs);
+    this.label,
+    this.startingTimeMs,
+    this.minTimeMs,
+    this.decayPerRoundMs,
+  );
 
   /// Time allowed for a given round (in ms).
   int timeForRound(int round) {
@@ -244,8 +272,7 @@ class TrainingStorageService extends ChangeNotifier {
   }
 
   /// Storage key for Number Rush leaderboard.
-  static String numberRushKey(NumberRushMode mode) =>
-      'numberRush_${mode.name}';
+  static String numberRushKey(NumberRushMode mode) => 'numberRush_${mode.name}';
 
   /// Storage key for Where Does N Go leaderboard.
   static String whereDoesNGoKey(WhereDoesNGoMode mode) =>
@@ -269,7 +296,8 @@ class TrainingStorageService extends ChangeNotifier {
 
   /// Returns the correct comparator for a given storage key.
   static int Function(TrainingScore, TrainingScore) _comparatorForKey(
-      String key) {
+    String key,
+  ) {
     if (key.startsWith('bullsAndCows_')) {
       return TrainingScore.compareLowerBetter;
     }
@@ -290,18 +318,20 @@ class TrainingStorageService extends ChangeNotifier {
         // Migrate from old _lastPlayedMode format.
         final modeName = json['_lastPlayedMode'] as String?;
         if (modeName != null) {
-          final mode = NumberRushMode.values
-              .cast<NumberRushMode?>()
-              .firstWhere((m) => m?.name == modeName, orElse: () => null);
+          final mode = NumberRushMode.values.cast<NumberRushMode?>().firstWhere(
+            (m) => m?.name == modeName,
+            orElse: () => null,
+          );
           if (mode != null) _lastPlayedKey = numberRushKey(mode);
         }
       }
       for (final entry in json.entries) {
         if (entry.key.startsWith('_')) continue; // Skip metadata keys.
-        final list = (entry.value as List)
-            .map((e) => TrainingScore.fromJson(e as Map<String, dynamic>))
-            .toList()
-          ..sort(_comparatorForKey(entry.key));
+        final list =
+            (entry.value as List)
+                .map((e) => TrainingScore.fromJson(e as Map<String, dynamic>))
+                .toList()
+              ..sort(_comparatorForKey(entry.key));
         _leaderboards[entry.key] = list;
       }
     } catch (_) {

@@ -201,10 +201,7 @@ void main() {
         (_) => SolveStep(strategy: StrategyType.hiddenSingle),
       );
 
-      final difficulty = Solver.classifyPuzzle(
-        steps: steps,
-        givenCount: 40,
-      );
+      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 40);
 
       expect(difficulty, Difficulty.beginner);
     });
@@ -217,10 +214,7 @@ void main() {
         (_) => SolveStep(strategy: StrategyType.nakedSingle),
       );
 
-      final difficulty = Solver.classifyPuzzle(
-        steps: steps,
-        givenCount: 25,
-      );
+      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 25);
 
       expect(difficulty, Difficulty.easy);
     });
@@ -241,10 +235,7 @@ void main() {
         SolveStep(strategy: StrategyType.xWing),
       ];
 
-      final difficulty = Solver.classifyPuzzle(
-        steps: steps,
-        givenCount: 30,
-      );
+      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 30);
 
       // X-Wing (weight 16) should push this to at least medium.
       expect(difficulty.index, greaterThanOrEqualTo(Difficulty.medium.index));
@@ -264,20 +255,11 @@ void main() {
           20,
           (_) => SolveStep(strategy: StrategyType.hiddenSingle),
         ),
-        ...List.generate(
-          5,
-          (_) => SolveStep(strategy: StrategyType.nakedPair),
-        ),
+        ...List.generate(5, (_) => SolveStep(strategy: StrategyType.nakedPair)),
       ];
 
-      final fewDiff = Solver.classifyPuzzle(
-        steps: fewUses,
-        givenCount: 32,
-      );
-      final manyDiff = Solver.classifyPuzzle(
-        steps: manyUses,
-        givenCount: 32,
-      );
+      final fewDiff = Solver.classifyPuzzle(steps: fewUses, givenCount: 32);
+      final manyDiff = Solver.classifyPuzzle(steps: manyUses, givenCount: 32);
 
       expect(manyDiff.index, greaterThanOrEqualTo(fewDiff.index));
     });
@@ -288,14 +270,8 @@ void main() {
         (_) => SolveStep(strategy: StrategyType.nakedSingle),
       );
 
-      final manyGivens = Solver.classifyPuzzle(
-        steps: steps,
-        givenCount: 38,
-      );
-      final fewGivens = Solver.classifyPuzzle(
-        steps: steps,
-        givenCount: 22,
-      );
+      final manyGivens = Solver.classifyPuzzle(steps: steps, givenCount: 38);
+      final fewGivens = Solver.classifyPuzzle(steps: steps, givenCount: 22);
 
       expect(fewGivens.index, greaterThanOrEqualTo(manyGivens.index));
     });
@@ -312,10 +288,7 @@ void main() {
         ),
       ];
 
-      final difficulty = Solver.classifyPuzzle(
-        steps: steps,
-        givenCount: 22,
-      );
+      final difficulty = Solver.classifyPuzzle(steps: steps, givenCount: 22);
 
       expect(difficulty, Difficulty.master);
     });
@@ -353,10 +326,7 @@ void main() {
         Solver.classifyDifficulty(StrategyType.nakedTriple),
         Difficulty.medium,
       );
-      expect(
-        Solver.classifyDifficulty(StrategyType.xWing),
-        Difficulty.medium,
-      );
+      expect(Solver.classifyDifficulty(StrategyType.xWing), Difficulty.medium);
       expect(
         Solver.classifyDifficulty(StrategyType.swordfish),
         Difficulty.medium,
@@ -364,10 +334,7 @@ void main() {
     });
 
     test('wings and unique rectangles are hard', () {
-      expect(
-        Solver.classifyDifficulty(StrategyType.xyWing),
-        Difficulty.hard,
-      );
+      expect(Solver.classifyDifficulty(StrategyType.xyWing), Difficulty.hard);
       expect(
         Solver.classifyDifficulty(StrategyType.uniqueRectangleType1),
         Difficulty.hard,
@@ -402,10 +369,7 @@ void main() {
 
     test('covers all strategy types', () {
       for (final type in StrategyType.values) {
-        expect(
-          () => Solver.classifyDifficulty(type),
-          returnsNormally,
-        );
+        expect(() => Solver.classifyDifficulty(type), returnsNormally);
       }
     });
   });

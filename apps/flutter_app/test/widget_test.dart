@@ -19,17 +19,17 @@ void main() {
     docsDir = Directory.systemTemp.createTempSync('sudoku_test_');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (_) async => docsDir.path,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => docsDir.path,
+        );
   });
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      null,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        );
     docsDir.deleteSync(recursive: true);
   });
 
@@ -39,16 +39,20 @@ void main() {
     final trainingStorage = TrainingStorageService();
     // init() does real file I/O, which never completes inside testWidgets'
     // fake-async zone unless run under runAsync.
-    await tester.runAsync(() => Future.wait([
-          storage.init(),
-          settings.init(),
-          trainingStorage.init(),
-        ]));
-    await tester.pumpWidget(SudokuApp(
-      storage: storage,
-      settings: settings,
-      trainingStorage: trainingStorage,
-    ));
+    await tester.runAsync(
+      () => Future.wait([
+        storage.init(),
+        settings.init(),
+        trainingStorage.init(),
+      ]),
+    );
+    await tester.pumpWidget(
+      SudokuApp(
+        storage: storage,
+        settings: settings,
+        trainingStorage: trainingStorage,
+      ),
+    );
     expect(find.byType(AppLogo), findsOneWidget);
     expect(find.text('Select a difficulty'), findsOneWidget);
     for (final difficulty in Difficulty.values) {

@@ -22,10 +22,7 @@ const List<DifficultyInfo> difficultyReference = [
         'Solvable by scanning rows, columns, and boxes for where a digit '
         'fits or which digit a cell must contain. No advanced techniques '
         'needed - just careful observation.',
-    strategies: [
-      StrategyType.hiddenSingle,
-      StrategyType.nakedSingle,
-    ],
+    strategies: [StrategyType.hiddenSingle, StrategyType.nakedSingle],
   ),
   DifficultyInfo(
     difficulty: Difficulty.easy,

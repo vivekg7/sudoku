@@ -7,7 +7,7 @@ enum QuoteTier {
   medium,
 
   /// Expert, Master - philosophy, complexity, mastery.
-  deep;
+  deep,
 }
 
 /// An inspirational quote shown alongside a puzzle.

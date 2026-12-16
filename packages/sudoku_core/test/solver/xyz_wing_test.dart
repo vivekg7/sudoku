@@ -16,7 +16,9 @@ void main() {
       board.getCell(0, 0).setCandidates(CandidateSet.of([3, 5, 7]));
       board.getCell(0, 1).setCandidates(CandidateSet.of([3, 7]));
       board.getCell(1, 0).setCandidates(CandidateSet.of([5, 7]));
-      board.getCell(1, 1).setCandidates(CandidateSet.of([7, 8, 9])); // should eliminate 7
+      board
+          .getCell(1, 1)
+          .setCandidates(CandidateSet.of([7, 8, 9])); // should eliminate 7
 
       final step = strategy.apply(board);
       expect(step, isNotNull);
@@ -32,7 +34,9 @@ void main() {
     test('returns null when no XYZ-Wing exists', () {
       final board = Board.empty();
       board.getCell(0, 0).setCandidates(CandidateSet.of([3, 5, 7]));
-      board.getCell(0, 1).setCandidates(CandidateSet.of([3, 8])); // not a valid pincer
+      board
+          .getCell(0, 1)
+          .setCandidates(CandidateSet.of([3, 8])); // not a valid pincer
 
       final step = strategy.apply(board);
       expect(step, isNull);

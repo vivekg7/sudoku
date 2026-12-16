@@ -4,15 +4,15 @@ import 'package:test/test.dart';
 void main() {
   group('GameStats', () {
     GameStats sample() => GameStats(
-          id: 'game-1',
-          difficulty: Difficulty.medium,
-          solveTimeSeconds: 300,
-          completed: true,
-          hintsByLevel: {HintLevel.nudge: 2, HintLevel.answer: 1},
-          hintsByStrategy: {StrategyType.nakedSingle: 2, StrategyType.xWing: 1},
-          playedAt: DateTime(2026, 3, 14),
-          puzzleId: 'puzzle-abc',
-        );
+      id: 'game-1',
+      difficulty: Difficulty.medium,
+      solveTimeSeconds: 300,
+      completed: true,
+      hintsByLevel: {HintLevel.nudge: 2, HintLevel.answer: 1},
+      hintsByStrategy: {StrategyType.nakedSingle: 2, StrategyType.xWing: 1},
+      playedAt: DateTime(2026, 3, 14),
+      puzzleId: 'puzzle-abc',
+    );
 
     test('totalHints sums across levels', () {
       expect(sample().totalHints, 3);

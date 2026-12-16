@@ -223,13 +223,15 @@ class GameState extends ChangeNotifier {
       } else if (cell.isEmpty && cell.candidates.isNotEmpty) {
         final prevCandidates = cell.candidates.copy();
         cell.candidates.clear();
-        _puzzle!.history.push(Move(
-          row: row,
-          col: col,
-          type: MoveType.removeCandidate,
-          previousCandidates: prevCandidates,
-          newCandidates: CandidateSet(),
-        ));
+        _puzzle!.history.push(
+          Move(
+            row: row,
+            col: col,
+            type: MoveType.removeCandidate,
+            previousCandidates: prevCandidates,
+            newCandidates: CandidateSet(),
+          ),
+        );
         _clearHint();
         notifyListeners();
       }
@@ -244,15 +246,17 @@ class GameState extends ChangeNotifier {
           final prevCandidates = cell.candidates.copy();
           cell.toggleCandidate(_activeNumber!);
           final newCandidates = cell.candidates.copy();
-          _puzzle!.history.push(Move(
-            row: row,
-            col: col,
-            type: cell.candidates.contains(_activeNumber!)
-                ? MoveType.addCandidate
-                : MoveType.removeCandidate,
-            previousCandidates: prevCandidates,
-            newCandidates: newCandidates,
-          ));
+          _puzzle!.history.push(
+            Move(
+              row: row,
+              col: col,
+              type: cell.candidates.contains(_activeNumber!)
+                  ? MoveType.addCandidate
+                  : MoveType.removeCandidate,
+              previousCandidates: prevCandidates,
+              newCandidates: newCandidates,
+            ),
+          );
           _clearHint();
         } else {
           _placeValue(row, col, _activeNumber!);
@@ -317,15 +321,17 @@ class GameState extends ChangeNotifier {
       cell.toggleCandidate(value);
       final newCandidates = cell.candidates.copy();
 
-      _puzzle!.history.push(Move(
-        row: _selectedRow!,
-        col: _selectedCol!,
-        type: cell.candidates.contains(value)
-            ? MoveType.addCandidate
-            : MoveType.removeCandidate,
-        previousCandidates: prevCandidates,
-        newCandidates: newCandidates,
-      ));
+      _puzzle!.history.push(
+        Move(
+          row: _selectedRow!,
+          col: _selectedCol!,
+          type: cell.candidates.contains(value)
+              ? MoveType.addCandidate
+              : MoveType.removeCandidate,
+          previousCandidates: prevCandidates,
+          newCandidates: newCandidates,
+        ),
+      );
       _clearHint();
     } else {
       // If same value, treat as clear.
@@ -364,16 +370,18 @@ class GameState extends ChangeNotifier {
       ];
     }
 
-    _puzzle!.history.push(Move(
-      row: row,
-      col: col,
-      type: MoveType.setValue,
-      previousValue: prevValue,
-      newValue: value,
-      previousCandidates: prevCandidates,
-      newCandidates: CandidateSet(),
-      removedPeerCandidates: removedPeers,
-    ));
+    _puzzle!.history.push(
+      Move(
+        row: row,
+        col: col,
+        type: MoveType.setValue,
+        previousValue: prevValue,
+        newValue: value,
+        previousCandidates: prevCandidates,
+        newCandidates: CandidateSet(),
+        removedPeerCandidates: removedPeers,
+      ),
+    );
 
     // Count mistakes: check if the placed value conflicts with any peer.
     if (conflicts.contains((row, col))) {
@@ -414,14 +422,16 @@ class GameState extends ChangeNotifier {
     final cell = _puzzle!.board.getCell(row, col);
     if (cell.isGiven || cell.isEmpty) return;
 
-    _puzzle!.history.push(Move(
-      row: row,
-      col: col,
-      type: MoveType.clearValue,
-      previousValue: cell.value,
-      newValue: 0,
-      previousCandidates: cell.candidates.copy(),
-    ));
+    _puzzle!.history.push(
+      Move(
+        row: row,
+        col: col,
+        type: MoveType.clearValue,
+        previousValue: cell.value,
+        newValue: 0,
+        previousCandidates: cell.candidates.copy(),
+      ),
+    );
     cell.clearValue();
     _clearHint();
     notifyListeners();
@@ -521,13 +531,15 @@ class GameState extends ChangeNotifier {
 
         if (newCandidates == prevCandidates) continue;
 
-        moves.add(Move(
-          row: r,
-          col: c,
-          type: MoveType.setCandidates,
-          previousCandidates: prevCandidates,
-          newCandidates: newCandidates,
-        ));
+        moves.add(
+          Move(
+            row: r,
+            col: c,
+            type: MoveType.setCandidates,
+            previousCandidates: prevCandidates,
+            newCandidates: newCandidates,
+          ),
+        );
 
         cell.setCandidates(newCandidates);
       }
@@ -633,8 +645,7 @@ class GameState extends ChangeNotifier {
     final level = HintLevel.values[_hintLayer - 1];
     _hintCounts[level] = (_hintCounts[level] ?? 0) + 1;
     final strategy = _currentHint!.step.strategy;
-    _hintStrategyCounts[strategy] =
-        (_hintStrategyCounts[strategy] ?? 0) + 1;
+    _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
     notifyListeners();
   }
 
@@ -654,11 +665,9 @@ class GameState extends ChangeNotifier {
       _pendingPlacementHint = null;
       _hintLayer = 1;
       _hintShownAt = DateTime.now();
-      _hintCounts[HintLevel.nudge] =
-          (_hintCounts[HintLevel.nudge] ?? 0) + 1;
+      _hintCounts[HintLevel.nudge] = (_hintCounts[HintLevel.nudge] ?? 0) + 1;
       final strategy = _currentHint!.step.strategy;
-      _hintStrategyCounts[strategy] =
-          (_hintStrategyCounts[strategy] ?? 0) + 1;
+      _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
     } else {
       _pendingPlacementHint = null;
     }
@@ -689,17 +698,13 @@ class GameState extends ChangeNotifier {
   /// Cells involved in the current hint pattern (for board highlighting).
   Set<(int, int)> get hintInvolvedCells {
     if (_currentHint == null || _hintLayer < 2) return {};
-    return _currentHint!.step.involvedCells
-        .map((c) => (c.row, c.col))
-        .toSet();
+    return _currentHint!.step.involvedCells.map((c) => (c.row, c.col)).toSet();
   }
 
   /// Cells where a value should be placed (answer-level highlight).
   Set<(int, int)> get hintPlacementCells {
     if (_currentHint == null || _hintLayer < 3) return {};
-    return _currentHint!.step.placements
-        .map((p) => (p.row, p.col))
-        .toSet();
+    return _currentHint!.step.placements.map((p) => (p.row, p.col)).toSet();
   }
 
   // -- Computed state --
@@ -792,25 +797,24 @@ class GameState extends ChangeNotifier {
   GameStats toGameStats({
     required bool showTimer,
     required String boardLayout,
-  }) =>
-      GameStats(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        difficulty: _puzzle!.difficulty,
-        solveTimeSeconds: _elapsedSeconds,
-        completed: _puzzle!.isSolved &&
-            _puzzle!.completionType != CompletionType.analyzed,
-        hintsByLevel: Map.of(_hintCounts),
-        hintsByStrategy: Map.of(_hintStrategyCounts),
-        playedAt: DateTime.now(),
-        puzzleId: _puzzle!.initialBoard.toFlatString(),
-        assistLevel: assistToggles.statsLabel,
-        assistToggles: assistToggles.toJson(),
-        notesEnabled: notesEnabled,
-        showTimer: showTimer,
-        boardLayout: boardLayout,
-        mistakeCount: _mistakeCount,
-        completionType: _puzzle!.completionType?.name,
-      );
+  }) => GameStats(
+    id: DateTime.now().millisecondsSinceEpoch.toString(),
+    difficulty: _puzzle!.difficulty,
+    solveTimeSeconds: _elapsedSeconds,
+    completed:
+        _puzzle!.isSolved && _puzzle!.completionType != CompletionType.analyzed,
+    hintsByLevel: Map.of(_hintCounts),
+    hintsByStrategy: Map.of(_hintStrategyCounts),
+    playedAt: DateTime.now(),
+    puzzleId: _puzzle!.initialBoard.toFlatString(),
+    assistLevel: assistToggles.statsLabel,
+    assistToggles: assistToggles.toJson(),
+    notesEnabled: notesEnabled,
+    showTimer: showTimer,
+    boardLayout: boardLayout,
+    mistakeCount: _mistakeCount,
+    completionType: _puzzle!.completionType?.name,
+  );
 
   @override
   void dispose() {

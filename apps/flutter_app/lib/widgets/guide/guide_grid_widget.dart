@@ -20,15 +20,14 @@ class GuideCell {
 
   const GuideCell.empty() : this();
 
-  const GuideCell.given(String digit)
-      : this(value: digit, bold: true);
+  const GuideCell.given(String digit) : this(value: digit, bold: true);
 
   const GuideCell.eliminated(String digit)
-      : this(
-          value: digit,
-          strikethrough: true,
-          textColor: const Color(0xFF9E9E9E),
-        );
+    : this(
+        value: digit,
+        strikethrough: true,
+        textColor: const Color(0xFF9E9E9E),
+      );
 }
 
 /// A lightweight grid widget for illustrative Sudoku diagrams in the guide.
@@ -93,20 +92,16 @@ class GuideGridWidget extends StatelessWidget {
                         _buildCell(
                           context,
                           cells[r][c],
-                          topBorder: r > 0 &&
-                                  showBoxBorders &&
-                                  r % 3 == 0
+                          topBorder: r > 0 && showBoxBorders && r % 3 == 0
                               ? thickBorder
                               : r > 0
-                                  ? thinBorder
-                                  : BorderSide.none,
-                          leftBorder: c > 0 &&
-                                  showBoxBorders &&
-                                  c % 3 == 0
+                              ? thinBorder
+                              : BorderSide.none,
+                          leftBorder: c > 0 && showBoxBorders && c % 3 == 0
                               ? thickBorder
                               : c > 0
-                                  ? thinBorder
-                                  : BorderSide.none,
+                              ? thinBorder
+                              : BorderSide.none,
                         ),
                     ],
                   ),
@@ -151,8 +146,7 @@ class GuideGridWidget extends StatelessWidget {
               cell.value!,
               style: TextStyle(
                 fontSize: cell.fontSize ?? 18,
-                fontWeight:
-                    cell.bold ? FontWeight.w700 : FontWeight.w400,
+                fontWeight: cell.bold ? FontWeight.w700 : FontWeight.w400,
                 color: cell.textColor ?? colorScheme.onSurface,
                 decoration: cell.strikethrough
                     ? TextDecoration.lineThrough

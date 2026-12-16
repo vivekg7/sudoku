@@ -119,7 +119,9 @@ class SpotThePatternResultsScreen extends StatelessWidget {
                       'You tapped: ${wrongAnswer!.label}',
                       style: TextStyle(
                         fontSize: 13,
-                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
                       ),
                     ),
                   ],
@@ -130,11 +132,12 @@ class SpotThePatternResultsScreen extends StatelessWidget {
               // Learn link.
               if (strategyGuides.containsKey(correctStrategy))
                 TextButton(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => StrategyWalkthroughScreen(
-                      strategy: correctStrategy,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          StrategyWalkthroughScreen(strategy: correctStrategy),
                     ),
-                  )),
+                  ),
                   child: Text('Learn ${correctStrategy.label} \u2192'),
                 ),
               const SizedBox(height: 16),
@@ -183,11 +186,7 @@ class SpotThePatternResultsScreen extends StatelessWidget {
               Wrap(
                 spacing: 12,
                 children: [
-                  _statChip(
-                    context,
-                    'Total',
-                    _formatTime(score.totalTimeMs),
-                  ),
+                  _statChip(context, 'Total', _formatTime(score.totalTimeMs)),
                   if (score.streak > 0)
                     _statChip(
                       context,
@@ -219,7 +218,9 @@ class SpotThePatternResultsScreen extends StatelessWidget {
                     for (final (strategy, correct) in roundHistory)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 4),
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: correct
                               ? Colors.green.withValues(alpha: 0.1)
@@ -253,14 +254,15 @@ class SpotThePatternResultsScreen extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
-                      onPressed: () =>
-                          Navigator.of(context).pushReplacement(MaterialPageRoute(
-                        builder: (_) => SpotThePatternScreen(
-                          mode: mode,
-                          settings: settings,
-                          trainingStorage: trainingStorage,
+                      onPressed: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder: (_) => SpotThePatternScreen(
+                            mode: mode,
+                            settings: settings,
+                            trainingStorage: trainingStorage,
+                          ),
                         ),
-                      )),
+                      ),
                       child: const Text('Play Again'),
                     ),
                   ),
@@ -286,10 +288,7 @@ class SpotThePatternResultsScreen extends StatelessWidget {
         children: [
           Text(
             '$label: ',
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
           Text(
             value,

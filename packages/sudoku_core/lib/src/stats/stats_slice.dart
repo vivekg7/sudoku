@@ -22,8 +22,7 @@ class StatsSlice {
   double get averageSolveTime {
     final completed = games.where((g) => g.completed).toList();
     if (completed.isEmpty) return 0.0;
-    final total =
-        completed.fold<int>(0, (sum, g) => sum + g.solveTimeSeconds);
+    final total = completed.fold<int>(0, (sum, g) => sum + g.solveTimeSeconds);
     return total / completed.length;
   }
 
@@ -101,8 +100,7 @@ class StatsSlice {
   }
 
   /// Total mistakes across all games.
-  int get totalMistakes =>
-      games.fold<int>(0, (sum, g) => sum + g.mistakeCount);
+  int get totalMistakes => games.fold<int>(0, (sum, g) => sum + g.mistakeCount);
 
   /// Average mistakes per completed game.
   double get averageMistakes {

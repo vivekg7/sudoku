@@ -17,8 +17,11 @@ class BoxLineReduction extends Strategy {
     }
     // Check columns.
     for (var col = 0; col < 9; col++) {
-      final result =
-          _findInLine(board, board.getColumn(col), 'column ${col + 1}');
+      final result = _findInLine(
+        board,
+        board.getColumn(col),
+        'column ${col + 1}',
+      );
       if (result != null) return result;
     }
     return null;
@@ -47,8 +50,7 @@ class BoxLineReduction extends Strategy {
         return SolveStep(
           strategy: StrategyType.boxLineReduction,
           eliminations: eliminations,
-          involvedCells:
-              cells.map((c) => (row: c.row, col: c.col)).toList(),
+          involvedCells: cells.map((c) => (row: c.row, col: c.col)).toList(),
           description:
               'Box/Line Reduction: $v in $lineName is locked to '
               'box ${box + 1}',

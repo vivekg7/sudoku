@@ -73,8 +73,9 @@ class Fish extends Strategy {
         final involvedCells = <({int row, int col})>[];
 
         for (final coverIdx in coverPositions) {
-          final coverLine =
-              rowBased ? board.getColumn(coverIdx) : board.getRow(coverIdx);
+          final coverLine = rowBased
+              ? board.getColumn(coverIdx)
+              : board.getRow(coverIdx);
           for (var i = 0; i < 9; i++) {
             final cell = coverLine[i];
             final baseIdx = rowBased ? cell.row : cell.col;

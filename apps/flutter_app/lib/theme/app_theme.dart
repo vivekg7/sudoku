@@ -140,7 +140,11 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       answerAccent: Color.lerp(answerAccent, other.answerAccent, t)!,
       hintPlacement: Color.lerp(hintPlacement, other.hintPlacement, t)!,
       hintInvolved: Color.lerp(hintInvolved, other.hintInvolved, t)!,
-      conflictSelected: Color.lerp(conflictSelected, other.conflictSelected, t)!,
+      conflictSelected: Color.lerp(
+        conflictSelected,
+        other.conflictSelected,
+        t,
+      )!,
       conflict: Color.lerp(conflict, other.conflict, t)!,
       bookmark: Color.lerp(bookmark, other.bookmark, t)!,
     );
@@ -188,13 +192,7 @@ ThemeData buildAppTheme(
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
     ),
-    dividerTheme: const DividerThemeData(
-      space: 1,
-      indent: 16,
-      endIndent: 16,
-    ),
-    extensions: [
-      isDark ? SudokuColors.dark : SudokuColors.light,
-    ],
+    dividerTheme: const DividerThemeData(space: 1, indent: 16, endIndent: 16),
+    extensions: [isDark ? SudokuColors.dark : SudokuColors.light],
   );
 }

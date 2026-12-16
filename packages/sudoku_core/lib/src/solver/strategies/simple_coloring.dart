@@ -82,10 +82,8 @@ class SimpleColoring extends Strategy {
 
         // Rule 4: Any uncolored cell that sees cells of both colors
         // within THIS component can have v eliminated.
-        final color0 =
-            component.where((p) => colored[p] == 0).toList();
-        final color1 =
-            component.where((p) => colored[p] == 1).toList();
+        final color0 = component.where((p) => colored[p] == 0).toList();
+        final color1 = component.where((p) => colored[p] == 1).toList();
 
         if (color0.isEmpty || color1.isEmpty) continue;
 
@@ -107,14 +105,14 @@ class SimpleColoring extends Strategy {
         }
 
         if (eliminations.isNotEmpty) {
-          final involved =
-              component.map((p) => (row: p.row, col: p.col)).toList();
+          final involved = component
+              .map((p) => (row: p.row, col: p.col))
+              .toList();
           return SolveStep(
             strategy: StrategyType.simpleColoring,
             eliminations: eliminations,
             involvedCells: involved,
-            description:
-                'Simple Coloring (sees both colors): eliminate $v',
+            description: 'Simple Coloring (sees both colors): eliminate $v',
           );
         }
       }
@@ -123,9 +121,13 @@ class SimpleColoring extends Strategy {
   }
 
   void _addConjugatePair(
-      List<Cell> house, int v, Map<_CellPos, Set<_CellPos>> graph) {
-    final cells =
-        house.where((c) => c.isEmpty && c.candidates.contains(v)).toList();
+    List<Cell> house,
+    int v,
+    Map<_CellPos, Set<_CellPos>> graph,
+  ) {
+    final cells = house
+        .where((c) => c.isEmpty && c.candidates.contains(v))
+        .toList();
     if (cells.length != 2) return;
 
     final a = _CellPos(cells[0].row, cells[0].col);
@@ -133,7 +135,6 @@ class SimpleColoring extends Strategy {
     (graph[a] ??= {}).add(b);
     (graph[b] ??= {}).add(a);
   }
-
 }
 
 class _CellPos {

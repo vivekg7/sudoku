@@ -92,105 +92,117 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
 
   /// Returns all game mode lists keyed by game key.
   Map<String, List<_GameMode>> _gameModeLists() => {
-        'numberRush': _numberRushModes(),
-        'whereDoesNGo': _whereDoesNGoModes(),
-        'candidateFill': _candidateFillModes(),
-        'bullsAndCows': _bullsAndCowsModes(),
-        'spotThePattern': _spotThePatternModes(),
-        'candidateKiller': _candidateKillerModes(),
-      };
+    'numberRush': _numberRushModes(),
+    'whereDoesNGo': _whereDoesNGoModes(),
+    'candidateFill': _candidateFillModes(),
+    'bullsAndCows': _bullsAndCowsModes(),
+    'spotThePattern': _spotThePatternModes(),
+    'candidateKiller': _candidateKillerModes(),
+  };
 
   // ── Game definitions ──────────────────────────────────────────────
 
   List<_GameMode> _numberRushModes() => [
-        for (final mode in NumberRushMode.values)
-          _GameMode(
-            label: mode.label,
-            storageKey: TrainingStorageService.numberRushKey(mode),
-            onStart: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => NumberRushScreen(
-                mode: mode,
-                settings: widget.settings,
-                trainingStorage: widget.trainingStorage,
-              ),
-            )),
+    for (final mode in NumberRushMode.values)
+      _GameMode(
+        label: mode.label,
+        storageKey: TrainingStorageService.numberRushKey(mode),
+        onStart: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => NumberRushScreen(
+              mode: mode,
+              settings: widget.settings,
+              trainingStorage: widget.trainingStorage,
+            ),
           ),
-      ];
+        ),
+      ),
+  ];
 
   List<_GameMode> _whereDoesNGoModes() => [
-        for (final mode in WhereDoesNGoMode.values)
-          _GameMode(
-            label: mode.label,
-            storageKey: TrainingStorageService.whereDoesNGoKey(mode),
-            onStart: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => WhereDoesNGoScreen(
-                mode: mode,
-                settings: widget.settings,
-                trainingStorage: widget.trainingStorage,
-              ),
-            )),
+    for (final mode in WhereDoesNGoMode.values)
+      _GameMode(
+        label: mode.label,
+        storageKey: TrainingStorageService.whereDoesNGoKey(mode),
+        onStart: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => WhereDoesNGoScreen(
+              mode: mode,
+              settings: widget.settings,
+              trainingStorage: widget.trainingStorage,
+            ),
           ),
-      ];
+        ),
+      ),
+  ];
 
   List<_GameMode> _candidateFillModes() => [
-        for (final mode in CandidateFillMode.values)
-          _GameMode(
-            label: mode.label,
-            storageKey: TrainingStorageService.candidateFillKey(mode),
-            onStart: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => CandidateFillScreen(
-                mode: mode,
-                settings: widget.settings,
-                trainingStorage: widget.trainingStorage,
-              ),
-            )),
+    for (final mode in CandidateFillMode.values)
+      _GameMode(
+        label: mode.label,
+        storageKey: TrainingStorageService.candidateFillKey(mode),
+        onStart: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CandidateFillScreen(
+              mode: mode,
+              settings: widget.settings,
+              trainingStorage: widget.trainingStorage,
+            ),
           ),
-      ];
+        ),
+      ),
+  ];
 
   List<_GameMode> _bullsAndCowsModes() => [
-        for (final mode in BullsAndCowsMode.values)
-          _GameMode(
-            label: mode.label,
-            storageKey: TrainingStorageService.bullsAndCowsKey(mode),
-            onStart: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => BullsAndCowsScreen(
-                mode: mode,
-                settings: widget.settings,
-                trainingStorage: widget.trainingStorage,
-              ),
-            )),
+    for (final mode in BullsAndCowsMode.values)
+      _GameMode(
+        label: mode.label,
+        storageKey: TrainingStorageService.bullsAndCowsKey(mode),
+        onStart: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => BullsAndCowsScreen(
+              mode: mode,
+              settings: widget.settings,
+              trainingStorage: widget.trainingStorage,
+            ),
           ),
-      ];
+        ),
+      ),
+  ];
 
   List<_GameMode> _spotThePatternModes() => [
-        for (final mode in SpotThePatternMode.values)
-          _GameMode(
-            label: mode.label,
-            storageKey: TrainingStorageService.spotThePatternKey(mode),
-            onStart: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => SpotThePatternScreen(
-                mode: mode,
-                settings: widget.settings,
-                trainingStorage: widget.trainingStorage,
-              ),
-            )),
+    for (final mode in SpotThePatternMode.values)
+      _GameMode(
+        label: mode.label,
+        storageKey: TrainingStorageService.spotThePatternKey(mode),
+        onStart: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => SpotThePatternScreen(
+              mode: mode,
+              settings: widget.settings,
+              trainingStorage: widget.trainingStorage,
+            ),
           ),
-      ];
+        ),
+      ),
+  ];
 
   List<_GameMode> _candidateKillerModes() => [
-        for (final mode in CandidateKillerMode.values)
-          _GameMode(
-            label: mode.label,
-            storageKey: TrainingStorageService.candidateKillerKey(mode),
-            onStart: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => CandidateKillerScreen(
-                mode: mode,
-                settings: widget.settings,
-                trainingStorage: widget.trainingStorage,
-              ),
-            )),
+    for (final mode in CandidateKillerMode.values)
+      _GameMode(
+        label: mode.label,
+        storageKey: TrainingStorageService.candidateKillerKey(mode),
+        onStart: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CandidateKillerScreen(
+              mode: mode,
+              settings: widget.settings,
+              trainingStorage: widget.trainingStorage,
+            ),
           ),
-      ];
+        ),
+      ),
+  ];
 
   // ── Build ─────────────────────────────────────────────────────────
 
@@ -315,9 +327,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             Row(
               children: [
                 for (int i = 0; i < modes.length; i++) ...[
-                  Expanded(
-                    child: _modeButton(context, modes[i]),
-                  ),
+                  Expanded(child: _modeButton(context, modes[i])),
                   if (i < modes.length - 1) const SizedBox(width: 8),
                 ],
               ],
@@ -328,8 +338,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               _leaderboardToggle(
                 context,
                 expanded: expanded,
-                onToggle: () => setState(() =>
-                    _leaderboardExpanded[gameKey] = !expanded),
+                onToggle: () =>
+                    setState(() => _leaderboardExpanded[gameKey] = !expanded),
               ),
               AnimatedCrossFade(
                 firstChild: const SizedBox.shrink(),
@@ -434,8 +444,9 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
     String scoreLabel = 'streak',
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    final scores = widget.trainingStorage
-        .getLeaderboard(modes[selectedIdx].storageKey);
+    final scores = widget.trainingStorage.getLeaderboard(
+      modes[selectedIdx].storageKey,
+    );
 
     return Column(
       children: [
@@ -481,16 +492,18 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
                 height: 1,
                 color: colorScheme.outlineVariant.withValues(alpha: 0.5),
               ),
-            _leaderboardRow(context, i + 1, scores[i],
-                scoreLabel: scoreLabel),
+            _leaderboardRow(context, i + 1, scores[i], scoreLabel: scoreLabel),
           ],
       ],
     );
   }
 
   Widget _leaderboardRow(
-      BuildContext context, int rank, TrainingScore score,
-      {String scoreLabel = 'streak'}) {
+    BuildContext context,
+    int rank,
+    TrainingScore score, {
+    String scoreLabel = 'streak',
+  }) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -522,18 +535,12 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
           const SizedBox(width: 4),
           Text(
             scoreLabel,
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
           const Spacer(),
           Text(
             _formatTime(score.totalTimeMs),
-            style: TextStyle(
-              fontSize: 13,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(width: 10),
           Text(

@@ -40,10 +40,12 @@ class CliPdfService {
     if (puzzles.isEmpty) {
       throw StateError('Failed to generate any puzzles.');
     }
-    final bytes = await _buildPdf(puzzles,
-        includeRoughGrid: includeRoughGrid,
-        includeHints: includeHints,
-        includeQuotes: includeQuotes);
+    final bytes = await _buildPdf(
+      puzzles,
+      includeRoughGrid: includeRoughGrid,
+      includeHints: includeHints,
+      includeQuotes: includeQuotes,
+    );
     File(outputPath).writeAsBytesSync(bytes);
   }
 
@@ -65,12 +67,14 @@ class CliPdfService {
           'S${difficulty.index}${puzzle.initialBoard.toFlatString()}';
       final solveOrder = _solveOrderFromResult(puzzle);
 
-      puzzles.add(PdfPuzzle(
-        number: i + 1,
-        puzzle: puzzle,
-        qrData: qrData,
-        solveOrder: solveOrder,
-      ));
+      puzzles.add(
+        PdfPuzzle(
+          number: i + 1,
+          puzzle: puzzle,
+          qrData: qrData,
+          solveOrder: solveOrder,
+        ),
+      );
 
       onProgress?.call(i + 1);
     }
@@ -78,8 +82,8 @@ class CliPdfService {
   }
 
   static List<List<int>> _solveOrderFromResult(Puzzle puzzle) {
-    final steps = puzzle.solveResult?.steps ??
-        Solver().solve(puzzle.initialBoard).steps;
+    final steps =
+        puzzle.solveResult?.steps ?? Solver().solve(puzzle.initialBoard).steps;
 
     final order = List.generate(9, (_) => List.filled(9, 0));
     var stepNum = 0;
@@ -98,10 +102,7 @@ class CliPdfService {
     bool includeHints = true,
     bool includeQuotes = true,
   }) {
-    final doc = pw.Document(
-      title: 'Sudoku Puzzles',
-      author: 'Sudoku App',
-    );
+    final doc = pw.Document(title: 'Sudoku Puzzles', author: 'Sudoku App');
 
     // Puzzle pages.
     for (final p in puzzles) {
@@ -109,9 +110,11 @@ class CliPdfService {
         pw.Page(
           pageFormat: PdfPageFormat.a4,
           margin: const pw.EdgeInsets.all(40),
-          build: (context) => _buildPuzzlePage(p,
-              includeRoughGrid: includeRoughGrid,
-              includeQuotes: includeQuotes),
+          build: (context) => _buildPuzzlePage(
+            p,
+            includeRoughGrid: includeRoughGrid,
+            includeQuotes: includeQuotes,
+          ),
         ),
       );
     }
@@ -124,20 +127,26 @@ class CliPdfService {
             pageFormat: PdfPageFormat.a4,
             margin: const pw.EdgeInsets.all(30),
             build: (context) {
-              final batch =
-                  puzzles.sublist(i, (i + 4).clamp(0, puzzles.length));
+              final batch = puzzles.sublist(
+                i,
+                (i + 4).clamp(0, puzzles.length),
+              );
               return pw.Column(
                 children: [
                   pw.Text(
                     'Hints - Solve Order',
                     style: pw.TextStyle(
-                        fontSize: 16, fontWeight: pw.FontWeight.bold),
+                      fontSize: 16,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
                   ),
                   pw.SizedBox(height: 2),
                   pw.Text(
                     'Numbers show the order in which cells can be solved',
                     style: const pw.TextStyle(
-                        fontSize: 9, color: PdfColors.grey600),
+                      fontSize: 9,
+                      color: PdfColors.grey600,
+                    ),
                   ),
                   pw.SizedBox(height: 12),
                   pw.Expanded(
@@ -201,8 +210,7 @@ class CliPdfService {
           pw.SizedBox(height: 12),
           pw.Text(
             'Rough work',
-            style: const pw.TextStyle(
-                fontSize: 9, color: PdfColors.grey500),
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
           ),
           pw.SizedBox(height: 4),
           pw.Center(child: _buildEmptyGrid(width: 440, height: 220)),
@@ -224,7 +232,9 @@ class CliPdfService {
                 pw.Text(
                   'Scan to play',
                   style: const pw.TextStyle(
-                      fontSize: 7, color: PdfColors.grey600),
+                    fontSize: 7,
+                    color: PdfColors.grey600,
+                  ),
                 ),
               ],
             ),
@@ -292,7 +302,9 @@ class CliPdfService {
                 for (var boxCol = 0; boxCol < 3; boxCol++)
                   pw.Table(
                     border: pw.TableBorder.all(
-                        width: 0.5, color: PdfColors.grey400),
+                      width: 0.5,
+                      color: PdfColors.grey400,
+                    ),
                     defaultColumnWidth: const pw.FlexColumnWidth(),
                     children: [
                       for (var r = 0; r < 3; r++)
@@ -320,12 +332,7 @@ class CliPdfService {
           pw.TableRow(
             children: [
               for (var c = 0; c < 3; c++)
-                _buildCell(
-                  board,
-                  boxRow * 3 + r,
-                  boxCol * 3 + c,
-                  cellSize,
-                ),
+                _buildCell(board, boxRow * 3 + r, boxCol * 3 + c, cellSize),
             ],
           ),
       ],
@@ -376,7 +383,9 @@ class CliPdfService {
                     for (var boxCol = 0; boxCol < 3; boxCol++)
                       pw.Table(
                         border: pw.TableBorder.all(
-                            width: 0.5, color: PdfColors.grey400),
+                          width: 0.5,
+                          color: PdfColors.grey400,
+                        ),
                         defaultColumnWidth: const pw.FlexColumnWidth(),
                         children: [
                           for (var r = 0; r < 3; r++)

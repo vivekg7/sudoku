@@ -27,7 +27,8 @@ class CellWidget extends StatelessWidget {
     final isSelected = gameState.isSelected(row, col);
     final isRelated = gameState.isRelatedToSelected(row, col);
     final sameValue = gameState.hasSameValueAsSelected(row, col);
-    final isConflict = gameState.assistToggles.showConflicts &&
+    final isConflict =
+        gameState.assistToggles.showConflicts &&
         gameState.conflicts.contains((row, col));
     final isHintPlacement = gameState.hintPlacementCells.contains((row, col));
     final isHintInvolved = gameState.hintInvolvedCells.contains((row, col));
@@ -87,8 +88,7 @@ class CellWidget extends StatelessWidget {
         tween: Tween(begin: 1.08, end: 1.0),
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
-        builder: (context, s, child) =>
-            Transform.scale(scale: s, child: child),
+        builder: (context, s, child) => Transform.scale(scale: s, child: child),
         child: cellWidget,
       );
     }
@@ -122,19 +122,27 @@ class CellWidget extends StatelessWidget {
     if (isSelected) return colorScheme.primaryContainer;
     if (isConflict) return sudokuColors.conflict;
     final isAmoled = isDark && colorScheme.surface == const Color(0xFF000000);
-    final highlightAlpha = isAmoled ? 0.5 : isDark ? 0.3 : 0.4;
+    final highlightAlpha = isAmoled
+        ? 0.5
+        : isDark
+        ? 0.3
+        : 0.4;
 
     if (sameValue) {
       return colorScheme.primaryContainer.withValues(alpha: highlightAlpha);
     }
     if (isRelated) {
-      return colorScheme.surfaceContainerHighest.withValues(alpha: highlightAlpha);
+      return colorScheme.surfaceContainerHighest.withValues(
+        alpha: highlightAlpha,
+      );
     }
     return colorScheme.surface;
   }
 
   Border _cellBorder(ColorScheme colorScheme, bool isDark) {
-    final thinColor = isDark ? colorScheme.outlineVariant : const Color(0xFFBDBDBD);
+    final thinColor = isDark
+        ? colorScheme.outlineVariant
+        : const Color(0xFFBDBDBD);
     final thickColor = isDark ? colorScheme.outline : const Color(0xFF424242);
     final thin = BorderSide(color: thinColor, width: 0.5);
     final thick = BorderSide(color: thickColor, width: 1.5);
@@ -151,8 +159,8 @@ class CellWidget extends StatelessWidget {
     final color = isConflict
         ? colorScheme.error
         : cell.isGiven
-            ? colorScheme.onSurface
-            : colorScheme.primary;
+        ? colorScheme.onSurface
+        : colorScheme.primary;
 
     final textWidget = Center(
       child: FittedBox(
@@ -195,7 +203,10 @@ class CellWidget extends StatelessWidget {
   }
 
   Widget _buildCandidates(
-      CandidateSet candidates, ColorScheme colorScheme, int? highlightedDigit) {
+    CandidateSet candidates,
+    ColorScheme colorScheme,
+    int? highlightedDigit,
+  ) {
     if (candidates.isEmpty) return const SizedBox.shrink();
 
     return Padding(
@@ -210,7 +221,11 @@ class CellWidget extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: _candidateDigit(
-                            r * 3 + c + 1, candidates, colorScheme, highlightedDigit),
+                          r * 3 + c + 1,
+                          candidates,
+                          colorScheme,
+                          highlightedDigit,
+                        ),
                       ),
                     ),
                 ],
@@ -222,7 +237,11 @@ class CellWidget extends StatelessWidget {
   }
 
   Widget _candidateDigit(
-      int digit, CandidateSet candidates, ColorScheme colorScheme, int? highlightedDigit) {
+    int digit,
+    CandidateSet candidates,
+    ColorScheme colorScheme,
+    int? highlightedDigit,
+  ) {
     if (!candidates.contains(digit)) return const SizedBox.shrink();
     final isHighlighted = highlightedDigit == digit;
     return FittedBox(
@@ -232,7 +251,9 @@ class CellWidget extends StatelessWidget {
         style: TextStyle(
           fontSize: 10,
           fontWeight: isHighlighted ? FontWeight.w700 : null,
-          color: isHighlighted ? colorScheme.primary : colorScheme.onSurfaceVariant,
+          color: isHighlighted
+              ? colorScheme.primary
+              : colorScheme.onSurfaceVariant,
         ),
       ),
     );

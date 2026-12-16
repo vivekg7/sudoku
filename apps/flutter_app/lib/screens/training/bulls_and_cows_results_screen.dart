@@ -49,8 +49,7 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -62,11 +61,7 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
                     color: colorScheme.primary,
                   )
                 else
-                  Icon(
-                    Icons.close_rounded,
-                    size: 48,
-                    color: colorScheme.error,
-                  ),
+                  Icon(Icons.close_rounded, size: 48, color: colorScheme.error),
                 const SizedBox(height: 8),
                 Text(
                   solved ? 'Cracked it!' : 'Not this time',
@@ -139,7 +134,9 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
                 if (isNewRecord)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
@@ -246,17 +243,17 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
   }
 
   Widget _buildHistoryRow(
-      BuildContext context, int index, BullsAndCowsGuess guess) {
+    BuildContext context,
+    int index,
+    BullsAndCowsGuess guess,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
     final isFinal = index == guesses.length - 1 && solved;
 
@@ -315,10 +312,7 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
             ),
             Text(
               'B ',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.green.shade600,
-              ),
+              style: TextStyle(fontSize: 11, color: Colors.green.shade600),
             ),
             Text(
               '${guess.cows}',
@@ -330,10 +324,7 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
             ),
             Text(
               'C',
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.amber.shade700,
-              ),
+              style: TextStyle(fontSize: 11, color: Colors.amber.shade700),
             ),
           ],
         ],

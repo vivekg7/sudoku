@@ -31,8 +31,7 @@ class StatsStore {
   double get averageSolveTime {
     final completed = _games.where((g) => g.completed).toList();
     if (completed.isEmpty) return 0.0;
-    final total =
-        completed.fold<int>(0, (sum, g) => sum + g.solveTimeSeconds);
+    final total = completed.fold<int>(0, (sum, g) => sum + g.solveTimeSeconds);
     return total / completed.length;
   }
 
@@ -150,8 +149,8 @@ class StatsStore {
   }
 
   Map<String, dynamic> toJson() => {
-        'games': _games.map((g) => g.toJson()).toList(),
-      };
+    'games': _games.map((g) => g.toJson()).toList(),
+  };
 
   factory StatsStore.fromJson(Map<String, dynamic> json) {
     final store = StatsStore();

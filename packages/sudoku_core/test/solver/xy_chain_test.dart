@@ -27,8 +27,9 @@ void main() {
       expect(step!.strategy, StrategyType.xyChain);
       expect(step.eliminations, isNotEmpty);
 
-      final hasElim = step.eliminations
-          .any((e) => e.row == 3 && e.col == 0 && e.value == 1);
+      final hasElim = step.eliminations.any(
+        (e) => e.row == 3 && e.col == 0 && e.value == 1,
+      );
       expect(hasElim, isTrue);
     });
 

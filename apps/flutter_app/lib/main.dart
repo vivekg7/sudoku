@@ -12,11 +12,13 @@ void main() async {
   final settings = SettingsService();
   final trainingStorage = TrainingStorageService();
   await Future.wait([storage.init(), settings.init(), trainingStorage.init()]);
-  runApp(SudokuApp(
-    storage: storage,
-    settings: settings,
-    trainingStorage: trainingStorage,
-  ));
+  runApp(
+    SudokuApp(
+      storage: storage,
+      settings: settings,
+      trainingStorage: trainingStorage,
+    ),
+  );
 }
 
 class SudokuApp extends StatelessWidget {

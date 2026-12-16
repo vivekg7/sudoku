@@ -26,8 +26,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 4,
-    text:
-        'Small steps in the right direction can turn out to be the biggest step of your life.',
+    text: 'Small steps in the right direction can turn out to be the biggest step of your life.',
     author: 'Naeem Callaway',
     tier: QuoteTier.light,
   ),
@@ -51,15 +50,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 8,
-    text:
-        'The best time to plant a tree was twenty years ago. The second best time is now.',
+    text: 'The best time to plant a tree was twenty years ago. The second best time is now.',
     author: 'Chinese Proverb',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 9,
-    text:
-        'You don\'t have to be great to start, but you have to start to be great.',
+    text: 'You don\'t have to be great to start, but you have to start to be great.',
     author: 'Zig Ziglar',
     tier: QuoteTier.light,
   ),
@@ -71,8 +68,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 11,
-    text:
-        'Enjoy the little things, for one day you may look back and realise they were the big things.',
+    text: 'Enjoy the little things, for one day you may look back and realise they were the big things.',
     author: 'Robert Brault',
     tier: QuoteTier.light,
   ),
@@ -114,15 +110,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 42,
-    text:
-        'A calm mind brings inner strength and self-confidence, so that is very important for good health.',
+    text: 'A calm mind brings inner strength and self-confidence, so that is very important for good health.',
     author: 'Dalai Lama',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 43,
-    text:
-        'The flower that blooms in adversity is the rarest and most beautiful of all.',
+    text: 'The flower that blooms in adversity is the rarest and most beautiful of all.',
     author: 'Mulan (Chinese Proverb)',
     tier: QuoteTier.light,
   ),
@@ -140,15 +134,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 46,
-    text:
-        'Where there is a will, there is a way. If there is a chance in a million that you can do something to keep what you love from ending, do it.',
+    text: 'Where there is a will, there is a way. If there is a chance in a million that you can do something to keep what you love from ending, do it.',
     author: 'A.P.J. Abdul Kalam',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 47,
-    text:
-        'The greatest glory in living lies not in never falling, but in rising every time we fall.',
+    text: 'The greatest glory in living lies not in never falling, but in rising every time we fall.',
     author: 'Nelson Mandela',
     tier: QuoteTier.light,
   ),
@@ -160,8 +152,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 91,
-    text:
-        'Live as if you were to die tomorrow. Learn as if you were to live forever.',
+    text: 'Live as if you were to die tomorrow. Learn as if you were to live forever.',
     author: 'Mahatma Gandhi',
     tier: QuoteTier.light,
   ),
@@ -173,43 +164,37 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 93,
-    text:
-        'Happiness is when what you think, what you say, and what you do are in harmony.',
+    text: 'Happiness is when what you think, what you say, and what you do are in harmony.',
     author: 'Mahatma Gandhi',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 94,
-    text:
-        'All birds find shelter during a rain. But the eagle avoids rain by flying above the clouds.',
+    text: 'All birds find shelter during a rain. But the eagle avoids rain by flying above the clouds.',
     author: 'A.P.J. Abdul Kalam',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 95,
-    text:
-        'Take risks in your life. If you win, you can lead. If you lose, you can guide.',
+    text: 'Take risks in your life. If you win, you can lead. If you lose, you can guide.',
     author: 'Swami Vivekananda',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 96,
-    text:
-        'Let us sacrifice our today so that our children can have a better tomorrow.',
+    text: 'Let us sacrifice our today so that our children can have a better tomorrow.',
     author: 'A.P.J. Abdul Kalam',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 97,
-    text:
-        'The best way to find yourself is to lose yourself in the service of others.',
+    text: 'The best way to find yourself is to lose yourself in the service of others.',
     author: 'Mahatma Gandhi',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 98,
-    text:
-        'We are what our thoughts have made us; so take care about what you think.',
+    text: 'We are what our thoughts have made us; so take care about what you think.',
     author: 'Swami Vivekananda',
     tier: QuoteTier.light,
   ),
@@ -221,8 +206,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 117,
-    text:
-        'The bamboo that bends is stronger than the oak that resists.',
+    text: 'The bamboo that bends is stronger than the oak that resists.',
     author: 'Japanese Proverb',
     tier: QuoteTier.light,
   ),
@@ -246,8 +230,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 121,
-    text:
-        'Be not afraid of growing slowly, be afraid only of standing still.',
+    text: 'Be not afraid of growing slowly, be afraid only of standing still.',
     author: 'Chinese Proverb',
     tier: QuoteTier.light,
   ),
@@ -259,8 +242,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 123,
-    text:
-        'One who asks a question is a fool for five minutes; one who does not ask remains a fool forever.',
+    text: 'One who asks a question is a fool for five minutes; one who does not ask remains a fool forever.',
     author: 'Chinese Proverb',
     tier: QuoteTier.light,
   ),
@@ -284,8 +266,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 127,
-    text:
-        'It does not matter how slowly you go as long as you do not stop.',
+    text: 'It does not matter how slowly you go as long as you do not stop.',
     author: 'Confucius',
     tier: QuoteTier.light,
   ),
@@ -304,15 +285,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 130,
-    text:
-        'What lies behind us and what lies before us are tiny matters compared to what lies within us.',
+    text: 'What lies behind us and what lies before us are tiny matters compared to what lies within us.',
     author: 'Ralph Waldo Emerson',
     tier: QuoteTier.light,
   ),
   Quote(
     id: 131,
-    text:
-        'If you can\'t fly, then run. If you can\'t run, then walk. If you can\'t walk, then crawl, but whatever you do, you have to keep moving forward.',
+    text: 'If you can\'t fly, then run. If you can\'t run, then walk. If you can\'t walk, then crawl, but whatever you do, you have to keep moving forward.',
     author: 'Martin Luther King Jr.',
     tier: QuoteTier.light,
   ),
@@ -344,29 +323,25 @@ const allQuotes = <Quote>[
   // ── Medium tier (Medium, Hard) ───────────────────────────────────
   Quote(
     id: 13,
-    text:
-        'The impediment to action advances action. What stands in the way becomes the way.',
+    text: 'The impediment to action advances action. What stands in the way becomes the way.',
     author: 'Marcus Aurelius',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 14,
-    text:
-        'Patience is not the ability to wait, but the ability to keep a good attitude while waiting.',
+    text: 'Patience is not the ability to wait, but the ability to keep a good attitude while waiting.',
     author: 'Joyce Meyer',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 15,
-    text:
-        'The gem cannot be polished without friction, nor man perfected without trials.',
+    text: 'The gem cannot be polished without friction, nor man perfected without trials.',
     author: 'Chinese Proverb',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 16,
-    text:
-        'It is not that I\'m so smart. But I stay with the questions much longer.',
+    text: 'It is not that I\'m so smart. But I stay with the questions much longer.',
     author: 'Albert Einstein',
     tier: QuoteTier.medium,
   ),
@@ -396,8 +371,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 21,
-    text:
-        'Perseverance is not a long race; it is many short races one after the other.',
+    text: 'Perseverance is not a long race; it is many short races one after the other.',
     author: 'Walter Elliot',
     tier: QuoteTier.medium,
   ),
@@ -421,8 +395,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 49,
-    text:
-        'You have to grow from the inside out. None can teach you, none can make you spiritual. There is no other teacher but your own soul.',
+    text: 'You have to grow from the inside out. None can teach you, none can make you spiritual. There is no other teacher but your own soul.',
     author: 'Swami Vivekananda',
     tier: QuoteTier.medium,
   ),
@@ -452,22 +425,19 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 54,
-    text:
-        'Strength does not come from physical capacity. It comes from an indomitable will.',
+    text: 'Strength does not come from physical capacity. It comes from an indomitable will.',
     author: 'Mahatma Gandhi',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 55,
-    text:
-        'The world has enough for everyone\'s need, but not enough for everyone\'s greed.',
+    text: 'The world has enough for everyone\'s need, but not enough for everyone\'s greed.',
     author: 'Mahatma Gandhi',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 56,
-    text:
-        'Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt.',
+    text: 'Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt.',
     author: 'Sun Tzu',
     tier: QuoteTier.medium,
   ),
@@ -485,8 +455,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 59,
-    text:
-        'Before you speak, let your words pass through three gates: Is it true? Is it necessary? Is it kind?',
+    text: 'Before you speak, let your words pass through three gates: Is it true? Is it necessary? Is it kind?',
     author: 'Rumi',
     tier: QuoteTier.medium,
   ),
@@ -498,22 +467,19 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 61,
-    text:
-        'As the heat of a fire reduces wood to ashes, the fire of knowledge burns to ashes all karma.',
+    text: 'As the heat of a fire reduces wood to ashes, the fire of knowledge burns to ashes all karma.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 62,
-    text:
-        'If you want to walk fast, walk alone. If you want to walk far, walk together.',
+    text: 'If you want to walk fast, walk alone. If you want to walk far, walk together.',
     author: 'African Proverb',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 63,
-    text:
-        'Dream is not that which you see while sleeping. It is something that does not let you sleep.',
+    text: 'Dream is not that which you see while sleeping. It is something that does not let you sleep.',
     author: 'A.P.J. Abdul Kalam',
     tier: QuoteTier.medium,
   ),
@@ -525,8 +491,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 99,
-    text:
-        'The fragrance of flowers spreads only in the direction of the wind. But the goodness of a person spreads in all directions.',
+    text: 'The fragrance of flowers spreads only in the direction of the wind. But the goodness of a person spreads in all directions.',
     author: 'Chanakya',
     tier: QuoteTier.medium,
   ),
@@ -538,8 +503,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 101,
-    text:
-        'Do not dwell in the past, do not dream of the future, concentrate the mind on the present moment.',
+    text: 'Do not dwell in the past, do not dream of the future, concentrate the mind on the present moment.',
     author: 'Buddha',
     tier: QuoteTier.medium,
   ),
@@ -557,29 +521,25 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 104,
-    text:
-        'The earth is enjoyed by heroes — this is the unfailing truth. Be a hero.',
+    text: 'The earth is enjoyed by heroes — this is the unfailing truth. Be a hero.',
     author: 'Chanakya',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 105,
-    text:
-        'An equation for me has no meaning unless it expresses a thought of God.',
+    text: 'An equation for me has no meaning unless it expresses a thought of God.',
     author: 'Srinivasa Ramanujan',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 106,
-    text:
-        'Do not be led by others, awaken your own mind, amass your own experience, and decide for yourself your own path.',
+    text: 'Do not be led by others, awaken your own mind, amass your own experience, and decide for yourself your own path.',
     author: 'Atharva Veda',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 107,
-    text:
-        'There is no end to education. It is not that you read a book, pass an examination, and finish with education. The whole of life is a process of learning.',
+    text: 'There is no end to education. It is not that you read a book, pass an examination, and finish with education. The whole of life is a process of learning.',
     author: 'J. Krishnamurti',
     tier: QuoteTier.medium,
   ),
@@ -591,22 +551,19 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 133,
-    text:
-        'There is nothing outside of yourself that can ever enable you to get better, stronger, richer, quicker, or smarter. Everything is within.',
+    text: 'There is nothing outside of yourself that can ever enable you to get better, stronger, richer, quicker, or smarter. Everything is within.',
     author: 'Miyamoto Musashi',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 134,
-    text:
-        'Perception is strong and sight weak. In strategy it is important to see distant things as if they were close and to take a distanced view of close things.',
+    text: 'Perception is strong and sight weak. In strategy it is important to see distant things as if they were close and to take a distanced view of close things.',
     author: 'Miyamoto Musashi',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 135,
-    text:
-        'Do not seek to follow in the footsteps of the wise; seek what they sought.',
+    text: 'Do not seek to follow in the footsteps of the wise; seek what they sought.',
     author: 'Matsuo Bashō',
     tier: QuoteTier.medium,
   ),
@@ -630,8 +587,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 139,
-    text:
-        'The more you sweat in practice, the less you bleed in battle.',
+    text: 'The more you sweat in practice, the less you bleed in battle.',
     author: 'Chinese Proverb',
     tier: QuoteTier.medium,
   ),
@@ -668,8 +624,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 145,
-    text:
-        'Be like water making its way through cracks. Adjust, adapt, and find your way.',
+    text: 'Be like water making its way through cracks. Adjust, adapt, and find your way.',
     author: 'Bruce Lee',
     tier: QuoteTier.medium,
   ),
@@ -681,22 +636,19 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 147,
-    text:
-        'Knowing is not enough, we must apply. Willing is not enough, we must do.',
+    text: 'Knowing is not enough, we must apply. Willing is not enough, we must do.',
     author: 'Johann Wolfgang von Goethe',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 148,
-    text:
-        'The master has failed more times than the beginner has even tried.',
+    text: 'The master has failed more times than the beginner has even tried.',
     author: 'Stephen McCranie',
     tier: QuoteTier.medium,
   ),
   Quote(
     id: 167,
-    text:
-        'A river cuts through rock not because of its power, but because of its persistence.',
+    text: 'A river cuts through rock not because of its power, but because of its persistence.',
     author: 'H. Jackson Brown Jr.',
     tier: QuoteTier.medium,
   ),
@@ -708,8 +660,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 169,
-    text:
-        'Great things are done by a series of small things brought together.',
+    text: 'Great things are done by a series of small things brought together.',
     author: 'Vincent van Gogh',
     tier: QuoteTier.medium,
   ),
@@ -717,8 +668,7 @@ const allQuotes = <Quote>[
   // ── Deep tier (Expert, Master) ───────────────────────────────────
   Quote(
     id: 25,
-    text:
-        'We are what we repeatedly do. Excellence, then, is not an act, but a habit.',
+    text: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.',
     author: 'Aristotle',
     tier: QuoteTier.deep,
   ),
@@ -755,8 +705,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 31,
-    text:
-        'You have power over your mind - not outside events. Realise this, and you will find strength.',
+    text: 'You have power over your mind - not outside events. Realise this, and you will find strength.',
     author: 'Marcus Aurelius',
     tier: QuoteTier.deep,
   ),
@@ -768,15 +717,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 33,
-    text:
-        'Order and simplification are the first steps toward mastery of a subject.',
+    text: 'Order and simplification are the first steps toward mastery of a subject.',
     author: 'Thomas Mann',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 34,
-    text:
-        'What we observe is not nature itself, but nature exposed to our method of questioning.',
+    text: 'What we observe is not nature itself, but nature exposed to our method of questioning.',
     author: 'Werner Heisenberg',
     tier: QuoteTier.deep,
   ),
@@ -794,36 +741,31 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 65,
-    text:
-        'You have the right to work, but never to the fruit of work. You should never engage in action for the sake of reward.',
+    text: 'You have the right to work, but never to the fruit of work. You should never engage in action for the sake of reward.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 66,
-    text:
-        'When meditation is mastered, the mind is unwavering like the flame of a candle in a windless place.',
+    text: 'When meditation is mastered, the mind is unwavering like the flame of a candle in a windless place.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 67,
-    text:
-        'The one who sees inaction in action, and action in inaction, is wise among men.',
+    text: 'The one who sees inaction in action, and action in inaction, is wise among men.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 68,
-    text:
-        'Reshape yourself through the power of your will. Those who have conquered themselves live in peace, alike in cold and heat, pleasure and pain, praise and blame.',
+    text: 'Reshape yourself through the power of your will. Those who have conquered themselves live in peace, alike in cold and heat, pleasure and pain, praise and blame.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 69,
-    text:
-        'From a clear knowledge of the Bhagavad Gita all the goals of human existence become fulfilled.',
+    text: 'From a clear knowledge of the Bhagavad Gita all the goals of human existence become fulfilled.',
     author: 'Adi Shankaracharya',
     tier: QuoteTier.deep,
   ),
@@ -835,8 +777,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 71,
-    text:
-        'That which permeates the entire body, know it to be indestructible. No one can cause the destruction of the imperishable soul.',
+    text: 'That which permeates the entire body, know it to be indestructible. No one can cause the destruction of the imperishable soul.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
@@ -848,8 +789,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 73,
-    text:
-        'In the depth of winter, I finally learned that within me there lay an invincible summer.',
+    text: 'In the depth of winter, I finally learned that within me there lay an invincible summer.',
     author: 'Albert Camus',
     tier: QuoteTier.deep,
   ),
@@ -861,29 +801,25 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 75,
-    text:
-        'The self is the friend of the self, and the self is the enemy of the self.',
+    text: 'The self is the friend of the self, and the self is the enemy of the self.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 76,
-    text:
-        'There is nothing higher than dharma. The weak overcomes the stronger by dharma, as over a king.',
+    text: 'There is nothing higher than dharma. The weak overcomes the stronger by dharma, as over a king.',
     author: 'Brihadaranyaka Upanishad',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 77,
-    text:
-        'Lead me from the unreal to the real, from darkness to light, from death to immortality.',
+    text: 'Lead me from the unreal to the real, from darkness to light, from death to immortality.',
     author: 'Brihadaranyaka Upanishad',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 78,
-    text:
-        'As is the human body, so is the cosmic body. As is the human mind, so is the cosmic mind.',
+    text: 'As is the human body, so is the cosmic body. As is the human mind, so is the cosmic mind.',
     author: 'Upanishads',
     tier: QuoteTier.deep,
   ),
@@ -907,15 +843,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 82,
-    text:
-        'Where the mind is without fear and the head is held high, into that heaven of freedom, let my country awake.',
+    text: 'Where the mind is without fear and the head is held high, into that heaven of freedom, let my country awake.',
     author: 'Rabindranath Tagore',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 83,
-    text:
-        'The learned give up the fruit of action, and freed from the bondage of rebirth, they reach the state beyond all suffering.',
+    text: 'The learned give up the fruit of action, and freed from the bondage of rebirth, they reach the state beyond all suffering.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
@@ -940,8 +874,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 87,
-    text:
-        'Educating the mind without educating the heart is no education at all.',
+    text: 'Educating the mind without educating the heart is no education at all.',
     author: 'Aristotle',
     tier: QuoteTier.deep,
   ),
@@ -965,15 +898,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 108,
-    text:
-        'It is better to live your own destiny imperfectly than to live an imitation of somebody else\'s life with perfection.',
+    text: 'It is better to live your own destiny imperfectly than to live an imitation of somebody else\'s life with perfection.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 109,
-    text:
-        'There is neither this world, nor the world beyond, nor happiness for the one who doubts.',
+    text: 'There is neither this world, nor the world beyond, nor happiness for the one who doubts.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
@@ -985,43 +916,37 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 111,
-    text:
-        'The self-controlled soul, who moves amongst sense objects, free from either attachment or repulsion, wins eternal peace.',
+    text: 'The self-controlled soul, who moves amongst sense objects, free from either attachment or repulsion, wins eternal peace.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 112,
-    text:
-        'That which seems like poison at first, but tastes like nectar in the end — this is the joy of clarity, born from the serenity of one\'s own mind.',
+    text: 'That which seems like poison at first, but tastes like nectar in the end — this is the joy of clarity, born from the serenity of one\'s own mind.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 113,
-    text:
-        'The knowing self is not born, it does not die. It has not sprung from anything; nothing has sprung from it.',
+    text: 'The knowing self is not born, it does not die. It has not sprung from anything; nothing has sprung from it.',
     author: 'Katha Upanishad',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 114,
-    text:
-        'When the five senses and the mind are still, and the reasoning intellect does not stir, that is called the highest state.',
+    text: 'When the five senses and the mind are still, and the reasoning intellect does not stir, that is called the highest state.',
     author: 'Katha Upanishad',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 115,
-    text:
-        'Whatever happened, happened for the good. Whatever is happening, is happening for the good. Whatever will happen, will also happen for the good.',
+    text: 'Whatever happened, happened for the good. Whatever is happening, is happening for the good. Whatever will happen, will also happen for the good.',
     author: 'Bhagavad Gita',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 149,
-    text:
-        'No man ever steps in the same river twice, for it is not the same river and he is not the same man.',
+    text: 'No man ever steps in the same river twice, for it is not the same river and he is not the same man.',
     author: 'Heraclitus',
     tier: QuoteTier.deep,
   ),
@@ -1033,15 +958,13 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 151,
-    text:
-        'In the beginner\'s mind there are many possibilities, but in the expert\'s mind there are few.',
+    text: 'In the beginner\'s mind there are many possibilities, but in the expert\'s mind there are few.',
     author: 'Shunryu Suzuki',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 152,
-    text:
-        'Do you have the patience to wait till your mud settles and the water is clear?',
+    text: 'Do you have the patience to wait till your mud settles and the water is clear?',
     author: 'Lao Tzu',
     tier: QuoteTier.deep,
   ),
@@ -1059,8 +982,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 155,
-    text:
-        'One moment of patience may ward off great disaster. One moment of impatience may ruin a whole life.',
+    text: 'One moment of patience may ward off great disaster. One moment of impatience may ruin a whole life.',
     author: 'Chinese Proverb',
     tier: QuoteTier.deep,
   ),
@@ -1072,22 +994,19 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 157,
-    text:
-        'If you understand, things are just as they are; if you do not understand, things are just as they are.',
+    text: 'If you understand, things are just as they are; if you do not understand, things are just as they are.',
     author: 'Zen Proverb',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 158,
-    text:
-        'The first principle is that you must not fool yourself — and you are the easiest person to fool.',
+    text: 'The first principle is that you must not fool yourself — and you are the easiest person to fool.',
     author: 'Richard Feynman',
     tier: QuoteTier.deep,
   ),
   Quote(
     id: 159,
-    text:
-        'To think is easy. To act is hard. But the hardest thing in the world is to act in accordance with your thinking.',
+    text: 'To think is easy. To act is hard. But the hardest thing in the world is to act in accordance with your thinking.',
     author: 'Johann Wolfgang von Goethe',
     tier: QuoteTier.deep,
   ),
@@ -1099,8 +1018,7 @@ const allQuotes = <Quote>[
   ),
   Quote(
     id: 161,
-    text:
-        'The purpose of life is not to be happy. It is to be useful, to be honourable, to be compassionate.',
+    text: 'The purpose of life is not to be happy. It is to be useful, to be honourable, to be compassionate.',
     author: 'Ralph Waldo Emerson',
     tier: QuoteTier.deep,
   ),

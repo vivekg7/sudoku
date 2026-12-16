@@ -29,11 +29,7 @@ class HintGenerator {
   /// If [solution] and [initialBoard] are provided, checks for wrong
   /// values first. When found, returns a staged hint guiding the player
   /// to the mistake instead of a normal strategy hint.
-  HintResult generateHint(
-    Board board, {
-    Board? solution,
-    Board? initialBoard,
-  }) {
+  HintResult generateHint(Board board, {Board? solution, Board? initialBoard}) {
     // Check for wrong values before normal hint generation.
     if (solution != null && initialBoard != null) {
       final wrongHint = _checkWrongValues(board, solution, initialBoard);
@@ -84,12 +80,14 @@ class HintGenerator {
       if (_isStepAlreadyApplied(board, step)) continue;
 
       // This step has unapplied effects — build a hint for it.
-      return HintFound(Hint(
-        step: step,
-        nudge: _buildNudge(step),
-        strategyHint: _buildStrategyHint(step),
-        answer: _buildAnswer(step, userBoard: board),
-      ));
+      return HintFound(
+        Hint(
+          step: step,
+          nudge: _buildNudge(step),
+          strategyHint: _buildStrategyHint(step),
+          answer: _buildAnswer(step, userBoard: board),
+        ),
+      );
     }
 
     // All cached steps applied — try a fresh single-step lookup in case
@@ -99,12 +97,14 @@ class HintGenerator {
     final step = _solver.nextStep(work);
     if (step == null) return HintNotAvailable();
 
-    return HintFound(Hint(
-      step: step,
-      nudge: _buildNudge(step),
-      strategyHint: _buildStrategyHint(step),
-      answer: _buildAnswer(step),
-    ));
+    return HintFound(
+      Hint(
+        step: step,
+        nudge: _buildNudge(step),
+        strategyHint: _buildStrategyHint(step),
+        answer: _buildAnswer(step),
+      ),
+    );
   }
 
   /// Returns `true` if all effects of [step] are already reflected on [board].
@@ -197,9 +197,7 @@ class HintGenerator {
   String _buildWrongValueAnswer(
     List<({int row, int col, int value})> wrongCells,
   ) {
-    final parts = [
-      for (final w in wrongCells) 'R${w.row + 1}C${w.col + 1}',
-    ];
+    final parts = [for (final w in wrongCells) 'R${w.row + 1}C${w.col + 1}'];
     return '${parts.join(' and ')} ${wrongCells.length == 1 ? 'is' : 'are'} wrong';
   }
 
@@ -213,8 +211,8 @@ class HintGenerator {
       final p = step.placements.first;
       // Use the house from the strategy description when available
       // (e.g., hidden single reports "in row 1" or "in column 3").
-      final region = _extractHouse(step.description) ??
-          _mostSpecificRegion(p.row, p.col);
+      final region =
+          _extractHouse(step.description) ?? _mostSpecificRegion(p.row, p.col);
       return 'Look for ${p.value} in $region';
     }
 
@@ -285,7 +283,12 @@ class HintGenerator {
   String _describeNudgeRegion(SolveStep step) {
     final cells = step.involvedCells.isNotEmpty
         ? step.involvedCells
-        : [(row: step.eliminations.first.row, col: step.eliminations.first.col)];
+        : [
+            (
+              row: step.eliminations.first.row,
+              col: step.eliminations.first.col,
+            ),
+          ];
 
     final rows = cells.map((c) => c.row).toSet();
     final cols = cells.map((c) => c.col).toSet();

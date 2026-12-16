@@ -110,7 +110,9 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
-                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                        color: colorScheme.onSurfaceVariant.withValues(
+                          alpha: 0.7,
+                        ),
                         fontStyle: FontStyle.italic,
                         height: 1.4,
                       ),
@@ -121,9 +123,12 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                 // Learn link.
                 if (strategyGuides.containsKey(strategy))
                   TextButton(
-                    onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => StrategyWalkthroughScreen(strategy: strategy),
-                    )),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            StrategyWalkthroughScreen(strategy: strategy),
+                      ),
+                    ),
                     child: Text('Learn ${strategy.label} \u2192'),
                   ),
                 const SizedBox(height: 16),
@@ -152,7 +157,9 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                 if (rank == 1)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
@@ -181,14 +188,18 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _statChip(context,
-                        label: 'Total', value: _formatTime(score.totalTimeMs)),
+                    _statChip(
+                      context,
+                      label: 'Total',
+                      value: _formatTime(score.totalTimeMs),
+                    ),
                     const SizedBox(width: 16),
                     if (score.streak > 0)
-                      _statChip(context,
-                          label: 'Avg',
-                          value:
-                              '${score.avgTimePerAnswer.toStringAsFixed(1)}s'),
+                      _statChip(
+                        context,
+                        label: 'Avg',
+                        value: '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
+                      ),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -214,28 +225,30 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                       for (final (strategy, found, total) in roundHistory)
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: found == total
                                 ? Colors.green.withValues(alpha: 0.1)
                                 : found > 0
-                                    ? Colors.amber.withValues(alpha: 0.1)
-                                    : Colors.red.withValues(alpha: 0.1),
+                                ? Colors.amber.withValues(alpha: 0.1)
+                                : Colors.red.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             found == total
                                 ? '\u2713 ${strategy.label}'
                                 : found > 0
-                                    ? '\u21BB ${strategy.label} ($found/$total)'
-                                    : '\u2717 ${strategy.label}',
+                                ? '\u21BB ${strategy.label} ($found/$total)'
+                                : '\u2717 ${strategy.label}',
                             style: TextStyle(
                               fontSize: 12,
                               color: found == total
                                   ? Colors.green.shade700
                                   : found > 0
-                                      ? Colors.amber.shade800
-                                      : Colors.red.shade700,
+                                  ? Colors.amber.shade800
+                                  : Colors.red.shade700,
                             ),
                           ),
                         ),
@@ -248,14 +261,15 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                 SizedBox(
                   width: 220,
                   child: FilledButton(
-                    onPressed: () =>
-                        Navigator.of(context).pushReplacement(MaterialPageRoute(
-                      builder: (_) => CandidateKillerScreen(
-                        mode: mode,
-                        settings: settings,
-                        trainingStorage: trainingStorage,
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) => CandidateKillerScreen(
+                          mode: mode,
+                          settings: settings,
+                          trainingStorage: trainingStorage,
+                        ),
                       ),
-                    )),
+                    ),
                     child: const Text('Play Again'),
                   ),
                 ),
@@ -293,8 +307,9 @@ class CandidateKillerResultsScreen extends StatelessWidget {
             final col = index % 9;
             final value = challenge.boardValues[row][col];
             final cellCandidates = challenge.candidates[index];
-            final isHighlighted = challenge.step.involvedCells
-                .any((c) => c.row == row && c.col == col);
+            final isHighlighted = challenge.step.involvedCells.any(
+              (c) => c.row == row && c.col == col,
+            );
 
             Color bg;
             if (isHighlighted) {
@@ -338,8 +353,7 @@ class CandidateKillerResultsScreen extends StatelessWidget {
                       decoration = null;
                     } else {
                       // Normal candidate.
-                      textColor =
-                          colorScheme.onSurface.withValues(alpha: 0.5);
+                      textColor = colorScheme.onSurface.withValues(alpha: 0.5);
                       decoration = null;
                     }
 
@@ -404,8 +418,11 @@ class CandidateKillerResultsScreen extends StatelessWidget {
     );
   }
 
-  Widget _statChip(BuildContext context,
-      {required String label, required String value}) {
+  Widget _statChip(
+    BuildContext context, {
+    required String label,
+    required String value,
+  }) {
     final colorScheme = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -420,10 +437,7 @@ class CandidateKillerResultsScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );

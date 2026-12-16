@@ -48,10 +48,14 @@ class TuiGame {
 
   /// Creates a TUI game. If [terminal] and [input] are provided, they are
   /// borrowed (not disposed on exit). Otherwise new ones are created and owned.
-  TuiGame(this.puzzle, {Terminal? terminal, InputHandler? input, int initialElapsedSeconds = 0})
-      : _terminal = terminal ?? Terminal(),
-        _input = input ?? InputHandler(),
-        _ownsTerminal = terminal == null {
+  TuiGame(
+    this.puzzle, {
+    Terminal? terminal,
+    InputHandler? input,
+    int initialElapsedSeconds = 0,
+  }) : _terminal = terminal ?? Terminal(),
+       _input = input ?? InputHandler(),
+       _ownsTerminal = terminal == null {
     if (initialElapsedSeconds > 0) {
       _timer.setInitialOffset(initialElapsedSeconds);
     }
@@ -165,11 +169,15 @@ class TuiGame {
         _moveCursor(Direction.right);
       case 'n':
         _noteMode = !_noteMode;
-        _statusMessage = _noteMode ? 'Note mode ON - digits toggle candidates' : null;
+        _statusMessage = _noteMode
+            ? 'Note mode ON - digits toggle candidates'
+            : null;
         _redraw();
       case 'c':
         _showCandidates = !_showCandidates;
-        _statusMessage = _showCandidates ? 'Showing candidates' : 'Hiding candidates';
+        _statusMessage = _showCandidates
+            ? 'Showing candidates'
+            : 'Hiding candidates';
         _redraw();
       case 'h':
         _handleHint();
@@ -250,15 +258,17 @@ class TuiGame {
       return;
     }
 
-    puzzle.history.push(Move(
-      row: _cursorRow,
-      col: _cursorCol,
-      type: MoveType.setValue,
-      previousValue: cell.value,
-      newValue: value,
-      previousCandidates: cell.candidates.copy(),
-      newCandidates: CandidateSet(),
-    ));
+    puzzle.history.push(
+      Move(
+        row: _cursorRow,
+        col: _cursorCol,
+        type: MoveType.setValue,
+        previousValue: cell.value,
+        newValue: value,
+        previousCandidates: cell.candidates.copy(),
+        newCandidates: CandidateSet(),
+      ),
+    );
 
     cell.setValue(value);
     _clearHint();
@@ -289,14 +299,16 @@ class TuiGame {
     }
     if (cell.isEmpty) return;
 
-    puzzle.history.push(Move(
-      row: _cursorRow,
-      col: _cursorCol,
-      type: MoveType.clearValue,
-      previousValue: cell.value,
-      newValue: 0,
-      previousCandidates: cell.candidates.copy(),
-    ));
+    puzzle.history.push(
+      Move(
+        row: _cursorRow,
+        col: _cursorCol,
+        type: MoveType.clearValue,
+        previousValue: cell.value,
+        newValue: 0,
+        previousCandidates: cell.candidates.copy(),
+      ),
+    );
 
     cell.clearValue();
     _clearHint();
@@ -317,15 +329,17 @@ class TuiGame {
     cell.toggleCandidate(value);
     final newCandidates = cell.candidates.copy();
 
-    puzzle.history.push(Move(
-      row: _cursorRow,
-      col: _cursorCol,
-      type: cell.candidates.contains(value)
-          ? MoveType.addCandidate
-          : MoveType.removeCandidate,
-      previousCandidates: prevCandidates,
-      newCandidates: newCandidates,
-    ));
+    puzzle.history.push(
+      Move(
+        row: _cursorRow,
+        col: _cursorCol,
+        type: cell.candidates.contains(value)
+            ? MoveType.addCandidate
+            : MoveType.removeCandidate,
+        previousCandidates: prevCandidates,
+        newCandidates: newCandidates,
+      ),
+    );
 
     if (!_showCandidates) _showCandidates = true;
     _statusMessage = null;
@@ -490,13 +504,15 @@ class TuiGame {
 
         if (newCandidates == prevCandidates) continue;
 
-        moves.add(Move(
-          row: r,
-          col: c,
-          type: MoveType.setCandidates,
-          previousCandidates: prevCandidates,
-          newCandidates: newCandidates,
-        ));
+        moves.add(
+          Move(
+            row: r,
+            col: c,
+            type: MoveType.setCandidates,
+            previousCandidates: prevCandidates,
+            newCandidates: newCandidates,
+          ),
+        );
 
         cell.setCandidates(newCandidates);
       }
@@ -599,20 +615,20 @@ class TuiGame {
 
   /// Builds a [GameStats] from the current session.
   GameStats toGameStats() => GameStats(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        difficulty: puzzle.difficulty,
-        solveTimeSeconds: _timer.elapsedSeconds,
-        completed: puzzle.isSolved &&
-            puzzle.completionType != CompletionType.analyzed,
-        hintsByLevel: Map.of(_hintCounts),
-        hintsByStrategy: Map.of(_hintStrategyCounts),
-        playedAt: DateTime.now(),
-        puzzleId: puzzle.initialBoard.toFlatString(),
-        mistakeCount: _mistakeCount,
-        completionType: puzzle.completionType?.name,
-        boardLayout: 'cli',
-        assistLevel: 'none',
-      );
+    id: DateTime.now().millisecondsSinceEpoch.toString(),
+    difficulty: puzzle.difficulty,
+    solveTimeSeconds: _timer.elapsedSeconds,
+    completed:
+        puzzle.isSolved && puzzle.completionType != CompletionType.analyzed,
+    hintsByLevel: Map.of(_hintCounts),
+    hintsByStrategy: Map.of(_hintStrategyCounts),
+    playedAt: DateTime.now(),
+    puzzleId: puzzle.initialBoard.toFlatString(),
+    mistakeCount: _mistakeCount,
+    completionType: puzzle.completionType?.name,
+    boardLayout: 'cli',
+    assistLevel: 'none',
+  );
 }
 
 enum _ConfirmAction { quit, solve, save, analyze }

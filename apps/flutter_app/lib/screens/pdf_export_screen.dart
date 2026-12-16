@@ -54,7 +54,10 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
             const SizedBox(height: 8),
             Text(
               'Configure and export to PDF',
-              style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 14,
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 32),
             SizedBox(
@@ -67,8 +70,10 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
                 menuStyle: MenuStyle(
                   shape: WidgetStatePropertyAll(
@@ -94,8 +99,7 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
                 const SizedBox(width: 12),
                 IconButton.filled(
                   icon: const Icon(Icons.remove, size: 18),
-                  onPressed:
-                      _count > 1 ? () => setState(() => _count--) : null,
+                  onPressed: _count > 1 ? () => setState(() => _count--) : null,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(36, 36),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -115,8 +119,9 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
                 ),
                 IconButton.filled(
                   icon: const Icon(Icons.add, size: 18),
-                  onPressed:
-                      _count < 20 ? () => setState(() => _count++) : null,
+                  onPressed: _count < 20
+                      ? () => setState(() => _count++)
+                      : null,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(36, 36),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -128,8 +133,10 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
             SizedBox(
               width: 220,
               child: SwitchListTile(
-                title: const Text('Rough work grid',
-                    style: TextStyle(fontSize: 14)),
+                title: const Text(
+                  'Rough work grid',
+                  style: TextStyle(fontSize: 14),
+                ),
                 value: _includeRoughGrid,
                 onChanged: (v) => setState(() => _includeRoughGrid = v),
                 dense: true,
@@ -139,8 +146,10 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
             SizedBox(
               width: 220,
               child: SwitchListTile(
-                title: const Text('Solve order hints',
-                    style: TextStyle(fontSize: 14)),
+                title: const Text(
+                  'Solve order hints',
+                  style: TextStyle(fontSize: 14),
+                ),
                 value: _includeHints,
                 onChanged: (v) => setState(() => _includeHints = v),
                 dense: true,
@@ -167,7 +176,9 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
                         ? 'Generating puzzle $_generatedCount of $_count…'
                         : 'Building PDF…',
                     style: TextStyle(
-                        fontSize: 14, color: colorScheme.onSurfaceVariant),
+                      fontSize: 14,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               )
@@ -220,18 +231,15 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
       setState(() => _generating = false);
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (_) => _PdfPreviewScreen(
-            pdfBytes: bytes,
-            fileName: _pdfFileName,
-          ),
+          builder: (_) =>
+              _PdfPreviewScreen(pdfBytes: bytes, fileName: _pdfFileName),
         ),
       );
     } catch (e) {
       if (!mounted) return;
       setState(() => _generating = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Generation failed: $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Generation failed: $e')));
     }
   }
 }
@@ -240,10 +248,7 @@ class _PdfPreviewScreen extends StatelessWidget {
   final Uint8List pdfBytes;
   final String fileName;
 
-  const _PdfPreviewScreen({
-    required this.pdfBytes,
-    required this.fileName,
-  });
+  const _PdfPreviewScreen({required this.pdfBytes, required this.fileName});
 
   @override
   Widget build(BuildContext context) {
@@ -292,15 +297,13 @@ class _PdfPreviewScreen extends StatelessWidget {
         linuxOptions: const LinuxOptions(saveExtensions: ['pdf']),
       );
       if (result != null && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('PDF saved.')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('PDF saved.')));
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Save failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Save failed: $e')));
       }
     }
   }
@@ -310,9 +313,8 @@ class _PdfPreviewScreen extends StatelessWidget {
       await Printing.layoutPdf(onLayout: (_) async => pdfBytes);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Print failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Print failed: $e')));
       }
     }
   }
@@ -322,9 +324,8 @@ class _PdfPreviewScreen extends StatelessWidget {
       await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Share failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Share failed: $e')));
       }
     }
   }

@@ -25,8 +25,14 @@ class SueDeCoq extends Strategy {
 
       // Check intersections with columns.
       for (var c = boxStartCol; c < boxStartCol + 3; c++) {
-        final result =
-            _check(board, boxCells, board.getColumn(c), box, c, false);
+        final result = _check(
+          board,
+          boxCells,
+          board.getColumn(c),
+          box,
+          c,
+          false,
+        );
         if (result != null) return result;
       }
     }
@@ -81,8 +87,12 @@ class SueDeCoq extends Strategy {
     // Try to partition interCands into lineOnly + boxOnly + shared.
     // lineOnly: candidates that appear in restLine but not restBox.
     // boxOnly: candidates that appear in restBox but not restLine.
-    final lineOnly = interCands.intersection(restLineCands).difference(restBoxCands);
-    final boxOnly = interCands.intersection(restBoxCands).difference(restLineCands);
+    final lineOnly = interCands
+        .intersection(restLineCands)
+        .difference(restBoxCands);
+    final boxOnly = interCands
+        .intersection(restBoxCands)
+        .difference(restLineCands);
 
     if (lineOnly.isEmpty && boxOnly.isEmpty) return null;
 
@@ -113,8 +123,7 @@ class SueDeCoq extends Strategy {
 
     if (eliminations.isEmpty) return null;
 
-    final involved =
-        intersection.map((c) => (row: c.row, col: c.col)).toList();
+    final involved = intersection.map((c) => (row: c.row, col: c.col)).toList();
     final lineName = isRow ? 'row ${lineIdx + 1}' : 'column ${lineIdx + 1}';
 
     return SolveStep(

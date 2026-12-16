@@ -15,29 +15,43 @@ import 'package:cli/src/tui_game.dart';
 Future<void> main(List<String> arguments) async {
   final parser = ArgParser()
     ..addFlag('help', abbr: 'h', negatable: false, help: 'Show usage')
-    ..addFlag('classic',
-        negatable: false, help: 'Use classic line-based input mode')
-    ..addOption('difficulty',
-        abbr: 'd',
-        allowed: ['beginner', 'easy', 'medium', 'hard', 'expert', 'master'],
-        defaultsTo: 'beginner',
-        help: 'Puzzle difficulty')
-    ..addOption('load',
-        abbr: 'l', help: 'Load a saved game from a JSON file')
-    ..addOption('save-file',
-        abbr: 's',
-        defaultsTo: 'sudoku_save.json',
-        help: 'File path for saving games')
-    ..addOption('import',
-        help: 'Import a puzzle from an 81-character string')
+    ..addFlag(
+      'classic',
+      negatable: false,
+      help: 'Use classic line-based input mode',
+    )
+    ..addOption(
+      'difficulty',
+      abbr: 'd',
+      allowed: ['beginner', 'easy', 'medium', 'hard', 'expert', 'master'],
+      defaultsTo: 'beginner',
+      help: 'Puzzle difficulty',
+    )
+    ..addOption('load', abbr: 'l', help: 'Load a saved game from a JSON file')
+    ..addOption(
+      'save-file',
+      abbr: 's',
+      defaultsTo: 'sudoku_save.json',
+      help: 'File path for saving games',
+    )
+    ..addOption('import', help: 'Import a puzzle from an 81-character string')
     ..addFlag('stats', negatable: false, help: 'Show accumulated stats')
     ..addOption('pdf', help: 'Generate PDF puzzles to a file')
-    ..addOption('count',
-        defaultsTo: '6', help: 'Number of puzzles for PDF export')
-    ..addFlag('hints',
-        defaultsTo: true, help: 'Include solve-order hints in PDF')
-    ..addFlag('rough-grid',
-        negatable: false, help: 'Include rough work grid in PDF')
+    ..addOption(
+      'count',
+      defaultsTo: '6',
+      help: 'Number of puzzles for PDF export',
+    )
+    ..addFlag(
+      'hints',
+      defaultsTo: true,
+      help: 'Include solve-order hints in PDF',
+    )
+    ..addFlag(
+      'rough-grid',
+      negatable: false,
+      help: 'Include rough work grid in PDF',
+    )
     ..addFlag('quotes', defaultsTo: true, help: 'Include quotes in PDF');
 
   final ArgResults args;
@@ -87,7 +101,12 @@ Future<void> main(List<String> arguments) async {
   // Direct launch: --load, --import, or explicit --difficulty skip homepage.
   if (args.option('load') != null) {
     final entry = _loadGame(args.option('load')!);
-    await _runGame(entry.puzzle, saveFile, useClassic, initialElapsedSeconds: entry.elapsedSeconds);
+    await _runGame(
+      entry.puzzle,
+      saveFile,
+      useClassic,
+      initialElapsedSeconds: entry.elapsedSeconds,
+    );
     exit(0);
   }
   if (args.option('import') != null) {
@@ -161,7 +180,12 @@ Future<void> _homepageLoop(String saveFile, bool useClassic) async {
           final entry = _loadGame(saveFile);
           terminal.init();
           input.start();
-          final game = TuiGame(entry.puzzle, terminal: terminal, input: input, initialElapsedSeconds: entry.elapsedSeconds);
+          final game = TuiGame(
+            entry.puzzle,
+            terminal: terminal,
+            input: input,
+            initialElapsedSeconds: entry.elapsedSeconds,
+          );
           await game.run();
           terminal.dispose();
           if (game.analysis != null) _printAnalysis(game.analysis!);
@@ -169,7 +193,11 @@ Future<void> _homepageLoop(String saveFile, bool useClassic) async {
             stdout.write('Save game? (y/n): ');
             final answer = stdin.readLineSync()?.trim().toLowerCase();
             if (answer == 'y') {
-              _saveGame(entry.puzzle, saveFile, elapsedSeconds: game.elapsedSeconds);
+              _saveGame(
+                entry.puzzle,
+                saveFile,
+                elapsedSeconds: game.elapsedSeconds,
+              );
               print('Game saved to $saveFile.');
             }
           }
@@ -178,13 +206,13 @@ Future<void> _homepageLoop(String saveFile, bool useClassic) async {
           input.start();
 
         case ExportPdfAction(
-            :final difficulty,
-            :final count,
-            :final includeHints,
-            :final includeRoughGrid,
-            :final includeQuotes,
-            :final outputPath,
-          ):
+          :final difficulty,
+          :final count,
+          :final includeHints,
+          :final includeRoughGrid,
+          :final includeQuotes,
+          :final outputPath,
+        ):
           terminal.dispose();
           await _runPdfExport(
             outputPath: outputPath,
@@ -233,16 +261,21 @@ Future<void> _classicHomepageLoop(String saveFile) async {
           continue;
         }
         final entry = _loadGame(saveFile);
-        await _runGame(entry.puzzle, saveFile, true, initialElapsedSeconds: entry.elapsedSeconds);
+        await _runGame(
+          entry.puzzle,
+          saveFile,
+          true,
+          initialElapsedSeconds: entry.elapsedSeconds,
+        );
 
       case ExportPdfAction(
-          :final difficulty,
-          :final count,
-          :final includeHints,
-          :final includeRoughGrid,
-          :final includeQuotes,
-          :final outputPath,
-        ):
+        :final difficulty,
+        :final count,
+        :final includeHints,
+        :final includeRoughGrid,
+        :final includeQuotes,
+        :final outputPath,
+      ):
         await _runPdfExport(
           outputPath: outputPath,
           difficulty: difficulty,
@@ -263,7 +296,12 @@ Future<void> _classicHomepageLoop(String saveFile) async {
 
 // -- Game runner --
 
-Future<void> _runGame(Puzzle puzzle, String saveFile, bool useClassic, {int initialElapsedSeconds = 0}) async {
+Future<void> _runGame(
+  Puzzle puzzle,
+  String saveFile,
+  bool useClassic, {
+  int initialElapsedSeconds = 0,
+}) async {
   if (useClassic) {
     final game = Game(puzzle, initialElapsedSeconds: initialElapsedSeconds);
     game.run();
@@ -391,8 +429,10 @@ PuzzleEntry _loadGame(String path) {
   }
   final json = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
   final entry = PuzzleEntry.fromJson(json);
-  print('Loaded saved game (${entry.puzzle.difficulty.label}, '
-      '${_formatSeconds(entry.elapsedSeconds)} elapsed).');
+  print(
+    'Loaded saved game (${entry.puzzle.difficulty.label}, '
+    '${_formatSeconds(entry.elapsedSeconds)} elapsed).',
+  );
   return entry;
 }
 
@@ -402,18 +442,17 @@ void _showStats(String saveFile) {
     print('No stats recorded yet.');
     return;
   }
-  final json =
-      jsonDecode(statsFile.readAsStringSync()) as Map<String, dynamic>;
+  final json = jsonDecode(statsFile.readAsStringSync()) as Map<String, dynamic>;
   final store = StatsStore.fromJson(json);
 
   print('--- Accumulated Stats ---');
   print('Games played: ${store.totalGames}');
   print('Completed: ${store.completedGames}');
-  print(
-      'Completion rate: ${(store.completionRate * 100).toStringAsFixed(1)}%');
+  print('Completion rate: ${(store.completionRate * 100).toStringAsFixed(1)}%');
   if (store.completedGames > 0) {
     print(
-        'Average solve time: ${_formatSeconds(store.averageSolveTime.round())}');
+      'Average solve time: ${_formatSeconds(store.averageSolveTime.round())}',
+    );
     print('Best solve time: ${_formatSeconds(store.bestSolveTime!)}');
   }
   print('Current streak: ${store.currentStreak}');
@@ -456,8 +495,10 @@ void _recordStats(GameStats stats, String saveFile) {
 
 void _printAnalysis(PuzzleAnalysis analysis) {
   print('\n--- Puzzle Analysis ---');
-  print('Difficulty: ${analysis.difficulty.label} '
-      '(score: ${analysis.scoreBreakdown.totalScore})');
+  print(
+    'Difficulty: ${analysis.difficulty.label} '
+    '(score: ${analysis.scoreBreakdown.totalScore})',
+  );
   print('Hardest strategy: ${analysis.hardestStrategy.label}');
   print('Total steps: ${analysis.steps.length}');
   print('');
@@ -471,16 +512,22 @@ void _printAnalysis(PuzzleAnalysis analysis) {
     print('');
     print('Bottleneck cells:');
     for (final b in analysis.bottlenecks) {
-      print('  R${b.row + 1}C${b.col + 1} = ${b.value} '
-          '(${b.strategy.label})');
+      print(
+        '  R${b.row + 1}C${b.col + 1} = ${b.value} '
+        '(${b.strategy.label})',
+      );
     }
   }
 
   final sb = analysis.scoreBreakdown;
   print('');
   print('Score breakdown:');
-  print('  Hardest strategy weight: ${sb.hardestWeight} x3 = ${sb.hardestContribution}');
-  print('  Advanced techniques: ${sb.advancedTotal} /4 = ${sb.advancedContribution}');
+  print(
+    '  Hardest strategy weight: ${sb.hardestWeight} x3 = ${sb.hardestContribution}',
+  );
+  print(
+    '  Advanced techniques: ${sb.advancedTotal} /4 = ${sb.advancedContribution}',
+  );
   print('  Given penalty (${sb.givenCount} givens): ${sb.givenPenalty}');
   print('  Step penalty (${sb.stepCount} steps): ${sb.stepPenalty}');
   print('  Total: ${sb.totalScore}');

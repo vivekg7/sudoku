@@ -62,9 +62,7 @@ class XChain extends Strategy {
               if (eliminations.isNotEmpty) {
                 // Reconstruct chain for involved cells.
                 final involved = visited.keys
-                    .where((p) =>
-                        visited[p]! <= depth + 1 &&
-                        visited[p]! >= 0)
+                    .where((p) => visited[p]! <= depth + 1 && visited[p]! >= 0)
                     .map((p) => (row: p.row, col: p.col))
                     .toList();
 
@@ -87,17 +85,16 @@ class XChain extends Strategy {
     return null;
   }
 
-  void _addConjugatePair(
-      List<Cell> house, int v, Map<_Pos, Set<_Pos>> graph) {
-    final cells =
-        house.where((c) => c.isEmpty && c.candidates.contains(v)).toList();
+  void _addConjugatePair(List<Cell> house, int v, Map<_Pos, Set<_Pos>> graph) {
+    final cells = house
+        .where((c) => c.isEmpty && c.candidates.contains(v))
+        .toList();
     if (cells.length != 2) return;
     final a = _Pos(cells[0].row, cells[0].col);
     final b = _Pos(cells[1].row, cells[1].col);
     (graph[a] ??= {}).add(b);
     (graph[b] ??= {}).add(a);
   }
-
 }
 
 class _Pos {

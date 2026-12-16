@@ -29,7 +29,8 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 final simpleColoringGuide = StrategyGuide(
   strategy: StrategyType.simpleColoring,
   difficulty: Difficulty.expert,
-  intro: 'Color conjugate pairs of a candidate with two alternating '
+  intro:
+      'Color conjugate pairs of a candidate with two alternating '
       'colors - cells seeing both colors can\'t have that candidate.',
   board: [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -44,46 +45,51 @@ final simpleColoringGuide = StrategyGuide(
   ],
   candidates: _candidates({
     // Chain nodes for candidate 7:
-    0 * 9 + 2: {3, 7, 9},       // color A (blue)
-    2 * 9 + 0: {2, 7, 8},       // color B (amber)
-    6 * 9 + 0: {1, 5, 7},       // color A (blue)
-    6 * 9 + 8: {4, 6, 7},       // color B (amber)
+    0 * 9 + 2: {3, 7, 9}, // color A (blue)
+    2 * 9 + 0: {2, 7, 8}, // color B (amber)
+    6 * 9 + 0: {1, 5, 7}, // color A (blue)
+    6 * 9 + 8: {4, 6, 7}, // color B (amber)
     // Extra 7s to prevent row 0 and col 8 from being conjugate pairs
-    0 * 9 + 5: {5, 7, 8},       // 7 in row 0 -> not a conjugate pair
-    3 * 9 + 8: {2, 7, 9},       // 7 in col 8 -> not a conjugate pair
+    0 * 9 + 5: {5, 7, 8}, // 7 in row 0 -> not a conjugate pair
+    3 * 9 + 8: {2, 7, 9}, // 7 in col 8 -> not a conjugate pair
     // Target: sees color A (0,2) via row 0, color B (6,8) via col 8
-    0 * 9 + 8: {1, 4, 7},       // will be eliminated
+    0 * 9 + 8: {1, 4, 7}, // will be eliminated
   }),
   steps: [
     GuideStep(
-      caption: 'Focus on candidate 7. In some houses, 7 can only go '
+      caption:
+          'Focus on candidate 7. In some houses, 7 can only go '
           'in exactly two cells - these are conjugate pairs. '
           'One must be true, the other false.',
       highlightCandidates: {(0, 2, 7), (2, 0, 7)},
     ),
     GuideStep(
-      caption: 'Start coloring: in box 1, these two cells form a '
+      caption:
+          'Start coloring: in box 1, these two cells form a '
           'conjugate pair for 7. Give them alternating colors.',
       colorACells: {(0, 2)},
       colorBCells: {(2, 0)},
       highlightCandidates: {(0, 2, 7), (2, 0, 7)},
     ),
     GuideStep(
-      caption: 'Extend the chain. The amber cell links to another '
+      caption:
+          'Extend the chain. The amber cell links to another '
           'conjugate pair in column 1 - alternating to blue.',
       colorACells: {(0, 2), (6, 0)},
       colorBCells: {(2, 0)},
       highlightCandidates: {(0, 2, 7), (2, 0, 7), (6, 0, 7)},
     ),
     GuideStep(
-      caption: 'Continue along row 7 to another conjugate pair - '
+      caption:
+          'Continue along row 7 to another conjugate pair - '
           'alternating back to amber.',
       colorACells: {(0, 2), (6, 0)},
       colorBCells: {(2, 0), (6, 8)},
       highlightCandidates: {(0, 2, 7), (2, 0, 7), (6, 0, 7), (6, 8, 7)},
     ),
     GuideStep(
-      caption: 'Now look at this cell. It sees a blue cell in its row '
+      caption:
+          'Now look at this cell. It sees a blue cell in its row '
           'and an amber cell in its column. One of those colors must '
           'be 7 - either way, this cell can\'t be 7.',
       colorACells: {(0, 2), (6, 0)},
@@ -98,7 +104,8 @@ final simpleColoringGuide = StrategyGuide(
       eliminateCandidates: {(0, 8, 7)},
     ),
     GuideStep(
-      caption: 'Simple Coloring: build a chain of conjugate pairs, '
+      caption:
+          'Simple Coloring: build a chain of conjugate pairs, '
           'alternate two colors, and eliminate the candidate from '
           'any cell that can see both colors.',
     ),

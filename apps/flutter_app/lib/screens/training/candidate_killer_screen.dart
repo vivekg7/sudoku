@@ -82,10 +82,10 @@ List<Difficulty> _difficultiesForMode(CandidateKillerMode mode) {
     CandidateKillerMode.chill => [Difficulty.easy],
     CandidateKillerMode.quick => [Difficulty.medium],
     CandidateKillerMode.sprint => [
-        Difficulty.hard,
-        Difficulty.expert,
-        Difficulty.master,
-      ],
+      Difficulty.hard,
+      Difficulty.expert,
+      Difficulty.master,
+    ],
   };
 }
 
@@ -170,7 +170,9 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
   }
 
   void _onTimerStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && !_gameOver && !_showingInterstitial) {
+    if (status == AnimationStatus.completed &&
+        !_gameOver &&
+        !_showingInterstitial) {
       _endGame(phantom: false, timedOut: true);
     }
   }
@@ -205,7 +207,9 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
 
       final solveResult = _solver.solve(puzzle.initialBoard);
       if (!solveResult.isSolved) continue;
-      if (solveResult.steps.any((s) => s.strategy == StrategyType.backtracking)) {
+      if (solveResult.steps.any(
+        (s) => s.strategy == StrategyType.backtracking,
+      )) {
         continue;
       }
 
@@ -229,7 +233,8 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
         }
 
         // Repetition avoidance.
-        if (_recentStrategies.contains(step.strategy) && attempt < maxAttempts - 5) {
+        if (_recentStrategies.contains(step.strategy) &&
+            attempt < maxAttempts - 5) {
           _applyStep(workBoard, step);
           continue;
         }
@@ -239,7 +244,7 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
         final avgCount = _strategyCounts.isEmpty
             ? 0
             : _strategyCounts.values.reduce((a, b) => a + b) /
-                _strategyCounts.length;
+                  _strategyCounts.length;
         if (count > avgCount + 1 && attempt < maxAttempts - 5) {
           _applyStep(workBoard, step);
           continue;
@@ -282,14 +287,19 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
     }
   }
 
-  KillerChallenge _snapshotChallenge(Board workBoard, Puzzle puzzle, SolveStep step) {
+  KillerChallenge _snapshotChallenge(
+    Board workBoard,
+    Puzzle puzzle,
+    SolveStep step,
+  ) {
     final boardValues = List.generate(
       9,
       (r) => List.generate(9, (c) => workBoard.getCell(r, c).value),
     );
     final isGiven = List.generate(
       9,
-      (r) => List.generate(9, (c) => puzzle.initialBoard.getCell(r, c).isFilled),
+      (r) =>
+          List.generate(9, (c) => puzzle.initialBoard.getCell(r, c).isFilled),
     );
     final candidates = List.generate(81, (i) {
       final r = i ~/ 9;
@@ -572,21 +582,23 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
         .map((e) => (e.row, e.col, e.value))
         .toSet();
 
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
-      builder: (_) => CandidateKillerResultsScreen(
-        score: score,
-        rank: rank,
-        mode: widget.mode,
-        phantom: phantom,
-        timedOut: timedOut,
-        challenge: _challenge!,
-        markedEliminations: Set.from(_markedEliminations),
-        correctEliminations: correctSet,
-        roundHistory: List.from(_roundHistory),
-        settings: widget.settings,
-        trainingStorage: widget.trainingStorage,
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => CandidateKillerResultsScreen(
+          score: score,
+          rank: rank,
+          mode: widget.mode,
+          phantom: phantom,
+          timedOut: timedOut,
+          challenge: _challenge!,
+          markedEliminations: Set.from(_markedEliminations),
+          correctEliminations: correctSet,
+          roundHistory: List.from(_roundHistory),
+          settings: widget.settings,
+          trainingStorage: widget.trainingStorage,
+        ),
       ),
-    ));
+    );
   }
 
   // ── Build ───────────────────────────────────────────────────────────
@@ -620,7 +632,10 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
             children: [
               // Score row.
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -656,9 +671,16 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
                       barColor = colorScheme.primary;
                     } else if (remaining > 0.25) {
                       barColor = Color.lerp(
-                          Colors.amber, colorScheme.primary, (remaining - 0.25) / 0.25)!;
+                        Colors.amber,
+                        colorScheme.primary,
+                        (remaining - 0.25) / 0.25,
+                      )!;
                     } else {
-                      barColor = Color.lerp(Colors.red, Colors.amber, remaining / 0.25)!;
+                      barColor = Color.lerp(
+                        Colors.red,
+                        Colors.amber,
+                        remaining / 0.25,
+                      )!;
                     }
                     return ClipRRect(
                       borderRadius: BorderRadius.circular(4),
@@ -693,9 +715,15 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
               // Interstitial banner.
               if (_showingInterstitial)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 8,
+                  ),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.amber.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
@@ -726,7 +754,10 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
               // Numpad or Continue button.
               if (_showingInterstitial)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   child: SizedBox(
                     width: double.infinity,
                     child: FilledButton(
@@ -799,7 +830,12 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
               // Cell content.
               Widget cellContent;
               if (isEmpty && cellCandidates.isNotEmpty) {
-                cellContent = _buildCandidateGrid(context, row, col, cellCandidates);
+                cellContent = _buildCandidateGrid(
+                  context,
+                  row,
+                  col,
+                  cellCandidates,
+                );
               } else if (!isEmpty) {
                 cellContent = Center(
                   child: FittedBox(
@@ -848,7 +884,11 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
   }
 
   Widget _buildCandidateGrid(
-      BuildContext context, int row, int col, Set<int> cellCandidates) {
+    BuildContext context,
+    int row,
+    int col,
+    Set<int> cellCandidates,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -862,7 +902,8 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
           if (!cellCandidates.contains(digit)) return const SizedBox.shrink();
 
           final isMarked = _markedEliminations.contains((row, col, digit));
-          final isMissed = _showingInterstitial &&
+          final isMissed =
+              _showingInterstitial &&
               _missedEliminations.contains((row, col, digit));
           final isActive = _activeNumber == digit && !_showingInterstitial;
 
@@ -970,9 +1011,7 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
     final colorScheme = Theme.of(context).colorScheme;
 
     return Material(
-      color: enabled
-          ? colorScheme.primary
-          : colorScheme.surfaceContainerHigh,
+      color: enabled ? colorScheme.primary : colorScheme.surfaceContainerHigh,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: enabled ? _onSubmit : null,
@@ -982,7 +1021,9 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
           alignment: Alignment.center,
           child: Icon(
             Icons.check_rounded,
-            color: enabled ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+            color: enabled
+                ? colorScheme.onPrimary
+                : colorScheme.onSurfaceVariant,
             size: 24,
           ),
         ),

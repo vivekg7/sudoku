@@ -7,18 +7,14 @@ import '../widgets/guide/walkthrough_board_widget.dart';
 class StrategyWalkthroughScreen extends StatefulWidget {
   final StrategyType strategy;
 
-  const StrategyWalkthroughScreen({
-    super.key,
-    required this.strategy,
-  });
+  const StrategyWalkthroughScreen({super.key, required this.strategy});
 
   @override
   State<StrategyWalkthroughScreen> createState() =>
       _StrategyWalkthroughScreenState();
 }
 
-class _StrategyWalkthroughScreenState
-    extends State<StrategyWalkthroughScreen> {
+class _StrategyWalkthroughScreenState extends State<StrategyWalkthroughScreen> {
   late final StrategyGuide _guide;
   late final PageController _pageController;
 
@@ -79,8 +75,7 @@ class _StrategyWalkthroughScreenState
                     ),
                   ),
                   IconButton.outlined(
-                    onPressed:
-                        _step < _totalSteps - 1 ? _nextStep : null,
+                    onPressed: _step < _totalSteps - 1 ? _nextStep : null,
                     icon: const Icon(Icons.chevron_right),
                   ),
                 ],
@@ -115,9 +110,7 @@ class _StrategyWalkthroughScreenState
     final colorACells = currentStep?.colorACells ?? const {};
     final colorBCells = currentStep?.colorBCells ?? const {};
 
-    final caption = step == 0
-        ? _guide.intro
-        : _guide.steps[step - 1].caption;
+    final caption = step == 0 ? _guide.intro : _guide.steps[step - 1].caption;
 
     return Column(
       children: [

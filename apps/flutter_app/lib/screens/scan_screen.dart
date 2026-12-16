@@ -10,11 +10,7 @@ class ScanScreen extends StatefulWidget {
   final StorageService storage;
   final SettingsService settings;
 
-  const ScanScreen({
-    super.key,
-    required this.storage,
-    required this.settings,
-  });
+  const ScanScreen({super.key, required this.storage, required this.settings});
 
   @override
   State<ScanScreen> createState() => _ScanScreenState();
@@ -64,13 +60,18 @@ class _ScanScreenState extends State<ScanScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.camera_alt,
-                        size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Icon(
+                      Icons.camera_alt,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       'Camera unavailable: ${error.errorDetails?.message ?? error.errorCode.name}',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
@@ -87,7 +88,10 @@ class _ScanScreenState extends State<ScanScreen> {
           padding: const EdgeInsets.all(16),
           child: Text(
             'Point at a QR code on a printed puzzle',
-            style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: 14,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -107,7 +111,10 @@ class _ScanScreenState extends State<ScanScreen> {
           const SizedBox(height: 8),
           Text(
             'Paste the 83-character code from a printed puzzle.',
-            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: TextStyle(
+              fontSize: 13,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -145,13 +152,17 @@ class _ScanScreenState extends State<ScanScreen> {
 
     // Expected format: S<difficulty_index><81-char-flat-string>
     if (!code.startsWith('S') || code.length != 83) {
-      _showError('Invalid puzzle code. Expected 83 characters starting with S.');
+      _showError(
+        'Invalid puzzle code. Expected 83 characters starting with S.',
+      );
       _processed = false;
       return;
     }
 
     final diffIndex = int.tryParse(code[1]);
-    if (diffIndex == null || diffIndex < 0 || diffIndex >= Difficulty.values.length) {
+    if (diffIndex == null ||
+        diffIndex < 0 ||
+        diffIndex >= Difficulty.values.length) {
       _showError('Invalid difficulty in puzzle code.');
       _processed = false;
       return;
@@ -234,8 +245,7 @@ class _ScanScreenState extends State<ScanScreen> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }

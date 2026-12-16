@@ -44,8 +44,8 @@ class Puzzle {
     this.completionType,
     MoveHistory? history,
     DateTime? createdAt,
-  })  : history = history ?? MoveHistory(),
-        createdAt = createdAt ?? DateTime.now();
+  }) : history = history ?? MoveHistory(),
+       createdAt = createdAt ?? DateTime.now();
 
   /// Whether the player has correctly solved the puzzle.
   bool get isSolved => board.isSolved;

@@ -63,26 +63,30 @@ class CandidateFillResultsScreen extends StatelessWidget {
       // Missed candidates (correct but player didn't enter).
       for (final digit in correct) {
         if (!player.contains(digit)) {
-          errors.add(_CandidateError(
-            row: row,
-            col: col,
-            digit: digit,
-            isMissed: true,
-            reason: _buildMissedReason(digit, row, col),
-          ));
+          errors.add(
+            _CandidateError(
+              row: row,
+              col: col,
+              digit: digit,
+              isMissed: true,
+              reason: _buildMissedReason(digit, row, col),
+            ),
+          );
         }
       }
 
       // Phantom candidates (player entered but incorrect).
       for (final digit in player) {
         if (!correct.contains(digit)) {
-          errors.add(_CandidateError(
-            row: row,
-            col: col,
-            digit: digit,
-            isMissed: false,
-            reason: _buildPhantomReason(digit, row, col),
-          ));
+          errors.add(
+            _CandidateError(
+              row: row,
+              col: col,
+              digit: digit,
+              isMissed: false,
+              reason: _buildPhantomReason(digit, row, col),
+            ),
+          );
         }
       }
     }
@@ -174,8 +178,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -187,11 +190,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   )
                 else
-                  Icon(
-                    Icons.close_rounded,
-                    size: 48,
-                    color: colorScheme.error,
-                  ),
+                  Icon(Icons.close_rounded, size: 48, color: colorScheme.error),
                 const SizedBox(height: 8),
                 Text(
                   timedOut ? 'Time\'s Up' : 'Not Quite Right',
@@ -227,7 +226,9 @@ class CandidateFillResultsScreen extends StatelessWidget {
                 if (isNewRecord)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
@@ -266,8 +267,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
                       _statChip(
                         context,
                         label: 'Avg',
-                        value:
-                            '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
+                        value: '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
                       ),
                   ],
                 ),
@@ -294,33 +294,35 @@ class CandidateFillResultsScreen extends StatelessWidget {
                   _buildErrorBoard(context),
                   const SizedBox(height: 12),
                   // Per-error explanations.
-                  ...errors.map((e) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              e.isMissed
-                                  ? Icons.add_circle_outline
-                                  : Icons.remove_circle_outline,
-                              size: 16,
-                              color: e.isMissed
-                                  ? Colors.green
-                                  : colorScheme.error,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                e.reason,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
+                  ...errors.map(
+                    (e) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            e.isMissed
+                                ? Icons.add_circle_outline
+                                : Icons.remove_circle_outline,
+                            size: 16,
+                            color: e.isMissed
+                                ? Colors.green
+                                : colorScheme.error,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              e.reason,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
-                        ),
-                      )),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                 ],
 
@@ -385,10 +387,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -455,8 +454,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
         aspectRatio: 1.0,
         child: GridView.builder(
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate:
-              const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 9,
           ),
           itemCount: 81,
@@ -495,11 +493,10 @@ class CandidateFillResultsScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 5.5,
                           fontWeight: FontWeight.w500,
-                          color: color ??
-                              colorScheme.onSurface
-                                  .withValues(alpha: 0.7),
-                          decoration: color ==
-                                  colorScheme.error
+                          color:
+                              color ??
+                              colorScheme.onSurface.withValues(alpha: 0.7),
+                          decoration: color == colorScheme.error
                               ? TextDecoration.lineThrough
                               : null,
                           decorationColor: colorScheme.error,
@@ -518,7 +515,8 @@ class CandidateFillResultsScreen extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.w400,
                       color: colorScheme.onSurface.withValues(
-                          alpha: isInRegion ? 0.7 : 0.4),
+                        alpha: isInRegion ? 0.7 : 0.4,
+                      ),
                     ),
                   ),
                 ),
@@ -528,8 +526,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
             }
 
             final borderSide = BorderSide(
-              color:
-                  colorScheme.outlineVariant.withValues(alpha: 0.3),
+              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
               width: 0.5,
             );
             final thickSide = BorderSide(

@@ -5,11 +5,7 @@ class StatsCard extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  const StatsCard({
-    super.key,
-    required this.title,
-    required this.children,
-  });
+  const StatsCard({super.key, required this.title, required this.children});
 
   @override
   Widget build(BuildContext context) {

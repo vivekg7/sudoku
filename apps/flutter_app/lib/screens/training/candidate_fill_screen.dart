@@ -430,8 +430,9 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
           timedOut: timedOut,
           challenge: _challenge!,
           playerCandidates: Map.fromEntries(
-            _playerCandidates.entries
-                .map((e) => MapEntry(e.key, Set<int>.from(e.value))),
+            _playerCandidates.entries.map(
+              (e) => MapEntry(e.key, Set<int>.from(e.value)),
+            ),
           ),
           settings: widget.settings,
           trainingStorage: widget.trainingStorage,
@@ -470,119 +471,121 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
         onTap: _clearSelection,
         behavior: HitTestBehavior.translucent,
         child: SafeArea(
-        child: Column(
-          children: [
-            // Score row.
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Score: $_score',
+          child: Column(
+            children: [
+              // Score row.
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Score: $_score',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    if (_bestStreak != null)
+                      Text(
+                        'Best: $_bestStreak',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+              // Timer bar.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: AnimatedBuilder(
+                  animation: _timerController,
+                  builder: (context, _) {
+                    final progress = _timerController.value;
+                    final remaining = 1.0 - progress;
+
+                    final Color barColor;
+                    if (remaining > 0.5) {
+                      barColor = colorScheme.primary;
+                    } else if (remaining > 0.25) {
+                      barColor = Color.lerp(
+                        Colors.amber,
+                        colorScheme.primary,
+                        (remaining - 0.25) / 0.25,
+                      )!;
+                    } else {
+                      barColor = Color.lerp(
+                        Colors.red,
+                        Colors.amber,
+                        remaining / 0.25,
+                      )!;
+                    }
+
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: remaining,
+                        minHeight: 8,
+                        backgroundColor: colorScheme.surfaceContainerHighest,
+                        color: barColor,
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Prompt.
+              if (_challenge != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    _buildPrompt(),
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: colorScheme.onSurface,
                     ),
+                    textAlign: TextAlign.center,
                   ),
-                  if (_bestStreak != null)
-                    Text(
-                      'Best: $_bestStreak',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
+                ),
+
+              const SizedBox(height: 8),
+
+              // Board.
+              Expanded(
+                child: Center(
+                  child: _loading
+                      ? const CircularProgressIndicator()
+                      : _buildBoard(context),
+                ),
               ),
-            ),
 
-            // Timer bar.
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: AnimatedBuilder(
-                animation: _timerController,
-                builder: (context, _) {
-                  final progress = _timerController.value;
-                  final remaining = 1.0 - progress;
+              // Number pad + Submit.
+              _buildNumberPad(context),
 
-                  final Color barColor;
-                  if (remaining > 0.5) {
-                    barColor = colorScheme.primary;
-                  } else if (remaining > 0.25) {
-                    barColor = Color.lerp(
-                      Colors.amber,
-                      colorScheme.primary,
-                      (remaining - 0.25) / 0.25,
-                    )!;
-                  } else {
-                    barColor = Color.lerp(
-                      Colors.red,
-                      Colors.amber,
-                      remaining / 0.25,
-                    )!;
-                  }
-
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: remaining,
-                      minHeight: 8,
-                      backgroundColor: colorScheme.surfaceContainerHighest,
-                      color: barColor,
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Prompt.
-            if (_challenge != null)
+              // Streak label.
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.only(bottom: 12, top: 4),
                 child: Text(
-                  _buildPrompt(),
+                  'streak: $_score',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
-
-            const SizedBox(height: 8),
-
-            // Board.
-            Expanded(
-              child: Center(
-                child: _loading
-                    ? const CircularProgressIndicator()
-                    : _buildBoard(context),
-              ),
-            ),
-
-            // Number pad + Submit.
-            _buildNumberPad(context),
-
-            // Streak label.
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12, top: 4),
-              child: Text(
-                'streak: $_score',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -633,7 +636,10 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
                 // Show player's candidates as a 3x3 mini grid.
                 final candidates = _playerCandidates[pos] ?? {};
                 cellContent = _buildCandidateGrid(
-                    context, candidates, isSelected);
+                  context,
+                  candidates,
+                  isSelected,
+                );
               } else if (isEmpty) {
                 cellContent = const SizedBox.shrink();
               } else {
@@ -643,10 +649,10 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
                       '$value',
                       style: TextStyle(
                         fontSize: 18,
-                        fontWeight:
-                            given ? FontWeight.w600 : FontWeight.w400,
-                        color: colorScheme.onSurface
-                            .withValues(alpha: textOpacity),
+                        fontWeight: given ? FontWeight.w600 : FontWeight.w400,
+                        color: colorScheme.onSurface.withValues(
+                          alpha: textOpacity,
+                        ),
                       ),
                     ),
                   ),
@@ -673,10 +679,7 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
               return GestureDetector(
                 onTap: () => _onCellTap(row, col),
                 child: Container(
-                  decoration: BoxDecoration(
-                    color: bg,
-                    border: border,
-                  ),
+                  decoration: BoxDecoration(color: bg, border: border),
                   child: cellContent,
                 ),
               );
@@ -688,7 +691,10 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
   }
 
   Widget _buildCandidateGrid(
-      BuildContext context, Set<int> candidates, bool isSelected) {
+    BuildContext context,
+    Set<int> candidates,
+    bool isSelected,
+  ) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -707,8 +713,7 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
               isPresent ? '$digit' : '',
               style: TextStyle(
                 fontSize: 7,
-                fontWeight:
-                    isActive ? FontWeight.w700 : FontWeight.w400,
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
                 color: isActive
                     ? colorScheme.primary
                     : colorScheme.onSurface.withValues(alpha: 0.7),
@@ -742,9 +747,7 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
                 Expanded(child: _digitButton(context, i)),
                 const SizedBox(width: 6),
               ],
-              Expanded(
-                child: _submitButton(context),
-              ),
+              Expanded(child: _submitButton(context)),
             ],
           ),
         ],
@@ -772,9 +775,7 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: isActive
-                  ? colorScheme.primary
-                  : colorScheme.onSurface,
+              color: isActive ? colorScheme.primary : colorScheme.onSurface,
             ),
           ),
         ),

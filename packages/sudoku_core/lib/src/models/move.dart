@@ -40,8 +40,8 @@ class Move {
     CandidateSet? previousCandidates,
     CandidateSet? newCandidates,
     this.removedPeerCandidates = const [],
-  })  : previousCandidates = previousCandidates ?? CandidateSet(),
-        newCandidates = newCandidates ?? CandidateSet();
+  }) : previousCandidates = previousCandidates ?? CandidateSet(),
+       newCandidates = newCandidates ?? CandidateSet();
 
   @override
   String toString() =>

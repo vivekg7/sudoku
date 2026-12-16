@@ -24,8 +24,8 @@ class PuzzleGenerator {
   final int maxAttempts;
 
   PuzzleGenerator({Random? random, this.maxAttempts = 100})
-      : _random = random ?? Random(),
-        _solver = Solver();
+    : _random = random ?? Random(),
+      _solver = Solver();
 
   /// Generates a puzzle at the requested difficulty.
   ///

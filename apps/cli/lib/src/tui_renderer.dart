@@ -98,12 +98,16 @@ class TuiRenderer {
     if (state.quoteId == null) return;
     final quote = QuoteRepository.instance.getById(state.quoteId!);
     if (quote == null) return;
-    buf.write('${Ansi.fgGray}${Ansi.dim}  "${quote.text}" - ${quote.author}${Ansi.reset}');
+    buf.write(
+      '${Ansi.fgGray}${Ansi.dim}  "${quote.text}" - ${quote.author}${Ansi.reset}',
+    );
     buf.writeln();
   }
 
   void _renderBoard(StringBuffer buf, RenderState state) {
-    final selectedValue = state.board.getCell(state.cursorRow, state.cursorCol).value;
+    final selectedValue = state.board
+        .getCell(state.cursorRow, state.cursorCol)
+        .value;
 
     // Column headers - 4 chars prefix (3 label + 1 border), 3 chars per cell, 1 char per separator
     buf.write('${Ansi.fgGray}    ');
@@ -114,22 +118,36 @@ class TuiRenderer {
     buf.writeln(Ansi.reset);
 
     // Top border
-    _renderThickHorizontalLine(buf, Ansi.boxThickTopLeft, Ansi.boxThickTeeDown, Ansi.boxThickTopRight);
+    _renderThickHorizontalLine(
+      buf,
+      Ansi.boxThickTopLeft,
+      Ansi.boxThickTeeDown,
+      Ansi.boxThickTopRight,
+    );
 
     for (var r = 0; r < 9; r++) {
       if (r > 0 && r % 3 == 0) {
-        _renderThickHorizontalLine(buf, Ansi.boxThickTeeRight, Ansi.boxThickCross, Ansi.boxThickTeeLeft);
+        _renderThickHorizontalLine(
+          buf,
+          Ansi.boxThickTeeRight,
+          Ansi.boxThickCross,
+          Ansi.boxThickTeeLeft,
+        );
       } else if (r > 0) {
         _renderThinHorizontalLine(buf);
       }
 
       // Row label
       buf.write('${Ansi.fgGray} ${r + 1} ${Ansi.reset}');
-      buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+      buf.write(
+        '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+      );
 
       for (var c = 0; c < 9; c++) {
         if (c > 0 && c % 3 == 0) {
-          buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+          buf.write(
+            '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+          );
         } else if (c > 0) {
           buf.write('${Ansi.fgGray}${Ansi.boxVertical}${Ansi.reset}');
         }
@@ -137,21 +155,38 @@ class TuiRenderer {
         _renderCell(buf, state, r, c, selectedValue);
       }
 
-      buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+      buf.write(
+        '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+      );
       buf.writeln();
     }
 
     // Bottom border
-    _renderThickHorizontalLine(buf, Ansi.boxThickBottomLeft, Ansi.boxThickTeeUp, Ansi.boxThickBottomRight);
+    _renderThickHorizontalLine(
+      buf,
+      Ansi.boxThickBottomLeft,
+      Ansi.boxThickTeeUp,
+      Ansi.boxThickBottomRight,
+    );
   }
 
-  void _renderCell(StringBuffer buf, RenderState state, int r, int c, int selectedValue) {
+  void _renderCell(
+    StringBuffer buf,
+    RenderState state,
+    int r,
+    int c,
+    int selectedValue,
+  ) {
     final cell = state.board.getCell(r, c);
     final isSelected = r == state.cursorRow && c == state.cursorCol;
     final isRelated = _isRelated(r, c, state.cursorRow, state.cursorCol);
     final isConflict = state.conflictCells.contains((r, c));
     final isHint = state.hintCells.contains((r, c));
-    final isSameDigit = !cell.isEmpty && cell.value == selectedValue && selectedValue != 0 && !isSelected;
+    final isSameDigit =
+        !cell.isEmpty &&
+        cell.value == selectedValue &&
+        selectedValue != 0 &&
+        !isSelected;
 
     // Determine background
     String bg;
@@ -201,7 +236,9 @@ class TuiRenderer {
   }
 
   void _renderBoardWithCandidates(StringBuffer buf, RenderState state) {
-    final selectedValue = state.board.getCell(state.cursorRow, state.cursorCol).value;
+    final selectedValue = state.board
+        .getCell(state.cursorRow, state.cursorCol)
+        .value;
 
     // Column headers - 6 chars prefix (5 label + 1 border), 5 chars per cell, 1 char per separator
     buf.write('${Ansi.fgGray}      ');
@@ -212,11 +249,21 @@ class TuiRenderer {
     buf.writeln(Ansi.reset);
 
     // Top border
-    _renderThickHorizontalLineCandidates(buf, Ansi.boxThickTopLeft, Ansi.boxThickTeeDown, Ansi.boxThickTopRight);
+    _renderThickHorizontalLineCandidates(
+      buf,
+      Ansi.boxThickTopLeft,
+      Ansi.boxThickTeeDown,
+      Ansi.boxThickTopRight,
+    );
 
     for (var r = 0; r < 9; r++) {
       if (r > 0 && r % 3 == 0) {
-        _renderThickHorizontalLineCandidates(buf, Ansi.boxThickTeeRight, Ansi.boxThickCross, Ansi.boxThickTeeLeft);
+        _renderThickHorizontalLineCandidates(
+          buf,
+          Ansi.boxThickTeeRight,
+          Ansi.boxThickCross,
+          Ansi.boxThickTeeLeft,
+        );
       } else if (r > 0) {
         _renderThinHorizontalLineCandidates(buf);
       }
@@ -228,11 +275,15 @@ class TuiRenderer {
         } else {
           buf.write('     ');
         }
-        buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+        buf.write(
+          '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+        );
 
         for (var c = 0; c < 9; c++) {
           if (c > 0 && c % 3 == 0) {
-            buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+            buf.write(
+              '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+            );
           } else if (c > 0) {
             buf.write('${Ansi.fgGray}${Ansi.boxVertical}${Ansi.reset}');
           }
@@ -240,21 +291,39 @@ class TuiRenderer {
           _renderCandidateCell(buf, state, r, c, subRow, selectedValue);
         }
 
-        buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+        buf.write(
+          '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+        );
         buf.writeln();
       }
     }
 
-    _renderThickHorizontalLineCandidates(buf, Ansi.boxThickBottomLeft, Ansi.boxThickTeeUp, Ansi.boxThickBottomRight);
+    _renderThickHorizontalLineCandidates(
+      buf,
+      Ansi.boxThickBottomLeft,
+      Ansi.boxThickTeeUp,
+      Ansi.boxThickBottomRight,
+    );
   }
 
-  void _renderCandidateCell(StringBuffer buf, RenderState state, int r, int c, int subRow, int selectedValue) {
+  void _renderCandidateCell(
+    StringBuffer buf,
+    RenderState state,
+    int r,
+    int c,
+    int subRow,
+    int selectedValue,
+  ) {
     final cell = state.board.getCell(r, c);
     final isSelected = r == state.cursorRow && c == state.cursorCol;
     final isRelated = _isRelated(r, c, state.cursorRow, state.cursorCol);
     final isConflict = state.conflictCells.contains((r, c));
     final isHint = state.hintCells.contains((r, c));
-    final isSameDigit = !cell.isEmpty && cell.value == selectedValue && selectedValue != 0 && !isSelected;
+    final isSameDigit =
+        !cell.isEmpty &&
+        cell.value == selectedValue &&
+        selectedValue != 0 &&
+        !isSelected;
 
     String bg;
     if (isSelected) {
@@ -307,7 +376,12 @@ class TuiRenderer {
     }
   }
 
-  void _renderThickHorizontalLine(StringBuffer buf, String left, String mid, String right) {
+  void _renderThickHorizontalLine(
+    StringBuffer buf,
+    String left,
+    String mid,
+    String right,
+  ) {
     // 3 spaces prefix (matching row label width), 11 chars per box group (3+1+3+1+3)
     buf.write('${Ansi.bold}${Ansi.fgWhite}   $left');
     for (var i = 0; i < 3; i++) {
@@ -319,15 +393,30 @@ class TuiRenderer {
 
   void _renderThinHorizontalLine(StringBuffer buf) {
     // 3 spaces prefix, then ┃ + (───┼───┼───) per box group + ┃
-    buf.write('${Ansi.fgGray}   ${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+    buf.write(
+      '${Ansi.fgGray}   ${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+    );
     for (var i = 0; i < 3; i++) {
-      if (i > 0) buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
-      buf.write('${Ansi.fgGray}${Ansi.boxHorizontal * 3}${Ansi.boxCross}${Ansi.boxHorizontal * 3}${Ansi.boxCross}${Ansi.boxHorizontal * 3}${Ansi.reset}');
+      if (i > 0) {
+        buf.write(
+          '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+        );
+      }
+      buf.write(
+        '${Ansi.fgGray}${Ansi.boxHorizontal * 3}${Ansi.boxCross}${Ansi.boxHorizontal * 3}${Ansi.boxCross}${Ansi.boxHorizontal * 3}${Ansi.reset}',
+      );
     }
-    buf.writeln('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+    buf.writeln(
+      '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+    );
   }
 
-  void _renderThickHorizontalLineCandidates(StringBuffer buf, String left, String mid, String right) {
+  void _renderThickHorizontalLineCandidates(
+    StringBuffer buf,
+    String left,
+    String mid,
+    String right,
+  ) {
     buf.write('${Ansi.bold}${Ansi.fgWhite}     $left');
     for (var i = 0; i < 3; i++) {
       if (i > 0) buf.write(mid);
@@ -337,12 +426,22 @@ class TuiRenderer {
   }
 
   void _renderThinHorizontalLineCandidates(StringBuffer buf) {
-    buf.write('     ${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+    buf.write(
+      '     ${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+    );
     for (var i = 0; i < 3; i++) {
-      if (i > 0) buf.write('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
-      buf.write('${Ansi.fgGray}${Ansi.boxHorizontal * 5}${Ansi.boxCross}${Ansi.boxHorizontal * 5}${Ansi.boxCross}${Ansi.boxHorizontal * 5}${Ansi.reset}');
+      if (i > 0) {
+        buf.write(
+          '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+        );
+      }
+      buf.write(
+        '${Ansi.fgGray}${Ansi.boxHorizontal * 5}${Ansi.boxCross}${Ansi.boxHorizontal * 5}${Ansi.boxCross}${Ansi.boxHorizontal * 5}${Ansi.reset}',
+      );
     }
-    buf.writeln('${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}');
+    buf.writeln(
+      '${Ansi.bold}${Ansi.fgWhite}${Ansi.boxThickVertical}${Ansi.reset}',
+    );
   }
 
   void _renderStatusBar(StringBuffer buf, RenderState state) {
@@ -355,7 +454,9 @@ class TuiRenderer {
     }
 
     if (state.confirmPrompt != null) {
-      buf.write('${Ansi.bold}${Ansi.fgYellow}  ${state.confirmPrompt}${Ansi.reset}');
+      buf.write(
+        '${Ansi.bold}${Ansi.fgYellow}  ${state.confirmPrompt}${Ansi.reset}',
+      );
       buf.writeln();
       return;
     }

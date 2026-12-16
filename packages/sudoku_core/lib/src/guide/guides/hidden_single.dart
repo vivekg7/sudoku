@@ -66,14 +66,16 @@ final hiddenSingleGuide = StrategyGuide(
   steps: [
     // Step 1: Focus on the row
     GuideStep(
-      caption: "Let's find where 7 goes in row 4. "
+      caption:
+          "Let's find where 7 goes in row 4. "
           "Some cells are already filled - focus on the empty ones.",
       highlightCells: {(3, 0), (3, 4), (3, 5), (3, 7)},
     ),
 
     // Step 2: Col 0 has 7
     GuideStep(
-      caption: 'Column 1 already has a 7 at the top. '
+      caption:
+          'Column 1 already has a 7 at the top. '
           "So 7 can't go here.",
       highlightCells: {(0, 0)},
       blockedCells: {(3, 0)},
@@ -81,7 +83,8 @@ final hiddenSingleGuide = StrategyGuide(
 
     // Step 3: Col 5 has 7
     GuideStep(
-      caption: 'Column 6 has a 7 further down. '
+      caption:
+          'Column 6 has a 7 further down. '
           'Ruled out too.',
       highlightCells: {(7, 5)},
       blockedCells: {(3, 5)},
@@ -89,7 +92,8 @@ final hiddenSingleGuide = StrategyGuide(
 
     // Step 4: Col 7 has 7
     GuideStep(
-      caption: 'Column 8 also has a 7. '
+      caption:
+          'Column 8 also has a 7. '
           'Another cell ruled out.',
       highlightCells: {(1, 7)},
       blockedCells: {(3, 7)},
@@ -97,14 +101,16 @@ final hiddenSingleGuide = StrategyGuide(
 
     // Step 5: Only one cell left
     GuideStep(
-      caption: 'Only one empty cell in this row can still hold 7. '
+      caption:
+          'Only one empty cell in this row can still hold 7. '
           "That's a Hidden Single - 7 has nowhere else to go.",
       highlightCells: {(3, 4)},
     ),
 
     // Step 6: Place it
     GuideStep(
-      caption: 'Place 7 here. You found it by scanning the row '
+      caption:
+          'Place 7 here. You found it by scanning the row '
           'and ruling out every other spot.',
       placeCells: {(3, 4, 7)},
     ),

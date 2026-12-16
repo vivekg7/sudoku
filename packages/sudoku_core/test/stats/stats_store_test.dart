@@ -11,15 +11,14 @@ void main() {
       int time = 100,
       bool completed = true,
       Map<HintLevel, int> hints = const {},
-    }) =>
-        GameStats(
-          id: id,
-          difficulty: difficulty,
-          solveTimeSeconds: time,
-          completed: completed,
-          hintsByLevel: hints,
-          playedAt: DateTime(2026),
-        );
+    }) => GameStats(
+      id: id,
+      difficulty: difficulty,
+      solveTimeSeconds: time,
+      completed: completed,
+      hintsByLevel: hints,
+      playedAt: DateTime(2026),
+    );
 
     setUp(() {
       store = StatsStore();
@@ -87,23 +86,19 @@ void main() {
     });
 
     test('average time by difficulty', () {
-      store.record(
-          makeGame(id: '1', difficulty: Difficulty.easy, time: 100));
-      store.record(
-          makeGame(id: '2', difficulty: Difficulty.easy, time: 200));
+      store.record(makeGame(id: '1', difficulty: Difficulty.easy, time: 100));
+      store.record(makeGame(id: '2', difficulty: Difficulty.easy, time: 200));
 
       expect(store.averageTimeByDifficulty[Difficulty.easy], 150.0);
     });
 
     test('total hints by level', () {
-      store.record(makeGame(
-        id: '1',
-        hints: {HintLevel.nudge: 3, HintLevel.strategy: 1},
-      ));
-      store.record(makeGame(
-        id: '2',
-        hints: {HintLevel.nudge: 1, HintLevel.answer: 2},
-      ));
+      store.record(
+        makeGame(id: '1', hints: {HintLevel.nudge: 3, HintLevel.strategy: 1}),
+      );
+      store.record(
+        makeGame(id: '2', hints: {HintLevel.nudge: 1, HintLevel.answer: 2}),
+      );
 
       final byLevel = store.totalHintsByLevel;
       expect(byLevel[HintLevel.nudge], 4);
@@ -113,10 +108,7 @@ void main() {
 
     test('no hint rate', () {
       store.record(makeGame(id: '1'));
-      store.record(makeGame(
-        id: '2',
-        hints: {HintLevel.nudge: 1},
-      ));
+      store.record(makeGame(id: '2', hints: {HintLevel.nudge: 1}));
       store.record(makeGame(id: '3'));
 
       expect(store.noHintRate, closeTo(2 / 3, 0.001));

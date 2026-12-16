@@ -35,7 +35,9 @@ void main() {
     test('returns null when no hidden pair exists', () {
       final board = Board.empty();
       for (var c = 0; c < 9; c++) {
-        board.getCell(0, c).setCandidates(CandidateSet.of([1, 2, 3, 4, 5, 6, 7, 8, 9]));
+        board
+            .getCell(0, c)
+            .setCandidates(CandidateSet.of([1, 2, 3, 4, 5, 6, 7, 8, 9]));
       }
 
       final step = strategy.apply(board);

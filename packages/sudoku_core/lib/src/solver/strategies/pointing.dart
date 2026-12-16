@@ -16,8 +16,7 @@ class Pointing extends Strategy {
         // Skip if value is already placed in this box.
         if (boxCells.any((c) => c.value == v)) continue;
 
-        final cells =
-            boxCells.where((c) => c.candidates.contains(v)).toList();
+        final cells = boxCells.where((c) => c.candidates.contains(v)).toList();
         if (cells.length < 2 || cells.length > 3) continue;
 
         // Check if all cells are in the same row.
@@ -38,8 +37,9 @@ class Pointing extends Strategy {
             return SolveStep(
               strategy: type,
               eliminations: eliminations,
-              involvedCells:
-                  cells.map((c) => (row: c.row, col: c.col)).toList(),
+              involvedCells: cells
+                  .map((c) => (row: c.row, col: c.col))
+                  .toList(),
               description:
                   '${type.label}: $v in box ${box + 1} is locked to '
                   'row ${row + 1}',
@@ -65,8 +65,9 @@ class Pointing extends Strategy {
             return SolveStep(
               strategy: type,
               eliminations: eliminations,
-              involvedCells:
-                  cells.map((c) => (row: c.row, col: c.col)).toList(),
+              involvedCells: cells
+                  .map((c) => (row: c.row, col: c.col))
+                  .toList(),
               description:
                   '${type.label}: $v in box ${box + 1} is locked to '
                   'column ${col + 1}',

@@ -38,7 +38,8 @@ class NakedSubset extends Strategy {
   @override
   SolveStep? apply(Board board) {
     for (var i = 0; i < 9; i++) {
-      final result = _findInHouse(board.getRow(i), 'row ${i + 1}') ??
+      final result =
+          _findInHouse(board.getRow(i), 'row ${i + 1}') ??
           _findInHouse(board.getColumn(i), 'column ${i + 1}') ??
           _findInHouse(board.getBox(i), 'box ${i + 1}');
       if (result != null) return result;
@@ -47,8 +48,9 @@ class NakedSubset extends Strategy {
   }
 
   SolveStep? _findInHouse(List<Cell> house, String houseName) {
-    final emptyCells =
-        house.where((c) => c.isEmpty && c.candidates.isNotEmpty).toList();
+    final emptyCells = house
+        .where((c) => c.isEmpty && c.candidates.isNotEmpty)
+        .toList();
 
     // Find all combinations of `size` cells from emptyCells.
     final combos = combinations(emptyCells, size);

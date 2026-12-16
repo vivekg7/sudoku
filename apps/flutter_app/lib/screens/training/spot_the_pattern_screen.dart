@@ -73,10 +73,7 @@ const _sprintStrategies = {
 };
 
 /// Singles are trivially easy to spot — skip them in Quick and Sprint.
-const _singlesOnly = {
-  StrategyType.hiddenSingle,
-  StrategyType.nakedSingle,
-};
+const _singlesOnly = {StrategyType.hiddenSingle, StrategyType.nakedSingle};
 
 const _subFamilies = <String, Set<StrategyType>>{
   'singles': {StrategyType.nakedSingle, StrategyType.hiddenSingle},
@@ -93,11 +90,7 @@ const _subFamilies = <String, Set<StrategyType>>{
     StrategyType.pointingTriple,
     StrategyType.boxLineReduction,
   },
-  'fish': {
-    StrategyType.xWing,
-    StrategyType.swordfish,
-    StrategyType.jellyfish,
-  },
+  'fish': {StrategyType.xWing, StrategyType.swordfish, StrategyType.jellyfish},
   'wings': {StrategyType.xyWing, StrategyType.xyzWing},
   'urs': {
     StrategyType.uniqueRectangleType1,
@@ -128,8 +121,7 @@ Set<StrategyType> _poolForMode(SpotThePatternMode mode) {
 }
 
 /// Whether to skip singles (they're trivial in Quick/Sprint).
-bool _skipSingles(SpotThePatternMode mode) =>
-    mode != SpotThePatternMode.chill;
+bool _skipSingles(SpotThePatternMode mode) => mode != SpotThePatternMode.chill;
 
 /// Difficulty to generate for a given mode.
 List<Difficulty> _difficultiesForMode(SpotThePatternMode mode) {
@@ -137,10 +129,10 @@ List<Difficulty> _difficultiesForMode(SpotThePatternMode mode) {
     SpotThePatternMode.chill => [Difficulty.beginner, Difficulty.easy],
     SpotThePatternMode.quick => [Difficulty.medium],
     SpotThePatternMode.sprint => [
-        Difficulty.hard,
-        Difficulty.expert,
-        Difficulty.master,
-      ],
+      Difficulty.hard,
+      Difficulty.expert,
+      Difficulty.master,
+    ],
   };
 }
 
@@ -164,26 +156,27 @@ Set<StrategyType> _sameTier(StrategyType s, Set<StrategyType> pool) {
 Set<StrategyType> _sameSubFamily(StrategyType s, Set<StrategyType> pool) {
   final family = _subFamilyOf(s);
   if (family == null) return {};
-  return pool
-      .where((t) => t != s && _subFamilies[family]!.contains(t))
-      .toSet();
+  return pool.where((t) => t != s && _subFamilies[family]!.contains(t)).toSet();
 }
 
 enum _Tightness { wide, sameTier, sameSubFamily }
 
 _Tightness _tightnessForRound(SpotThePatternMode mode, int round) {
   return switch (mode) {
-    SpotThePatternMode.chill => round < 5 ? _Tightness.wide : _Tightness.sameTier,
-    SpotThePatternMode.quick => round < 3
-        ? _Tightness.wide
-        : round < 10
-            ? _Tightness.sameTier
-            : _Tightness.sameSubFamily,
-    SpotThePatternMode.sprint => round < 2
-        ? _Tightness.wide
-        : round < 7
-            ? _Tightness.sameTier
-            : _Tightness.sameSubFamily,
+    SpotThePatternMode.chill =>
+      round < 5 ? _Tightness.wide : _Tightness.sameTier,
+    SpotThePatternMode.quick =>
+      round < 3
+          ? _Tightness.wide
+          : round < 10
+          ? _Tightness.sameTier
+          : _Tightness.sameSubFamily,
+    SpotThePatternMode.sprint =>
+      round < 2
+          ? _Tightness.wide
+          : round < 7
+          ? _Tightness.sameTier
+          : _Tightness.sameSubFamily,
   };
 }
 
@@ -292,7 +285,9 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
 
       final solveResult = _solver.solve(puzzle.initialBoard);
       if (!solveResult.isSolved) continue;
-      if (solveResult.steps.any((s) => s.strategy == StrategyType.backtracking)) {
+      if (solveResult.steps.any(
+        (s) => s.strategy == StrategyType.backtracking,
+      )) {
         continue;
       }
 
@@ -329,7 +324,7 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
         final avgCount = _strategyCounts.isEmpty
             ? 0
             : _strategyCounts.values.reduce((a, b) => a + b) /
-                _strategyCounts.length;
+                  _strategyCounts.length;
         if (count > avgCount + 1 && attempt < maxAttempts - 5) {
           _applyStep(workBoard, step);
           continue;
@@ -342,13 +337,18 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
         );
         final isGiven = List.generate(
           9,
-          (r) => List.generate(9, (c) => puzzle.initialBoard.getCell(r, c).isFilled),
+          (r) => List.generate(
+            9,
+            (c) => puzzle.initialBoard.getCell(r, c).isFilled,
+          ),
         );
         final candidates = List.generate(81, (i) {
           final r = i ~/ 9;
           final c = i % 9;
           final cell = workBoard.getCell(r, c);
-          return cell.isEmpty ? Set<int>.from(cell.candidates.toList()) : <int>{};
+          return cell.isEmpty
+              ? Set<int>.from(cell.candidates.toList())
+              : <int>{};
         });
 
         // Build distractors.
@@ -399,13 +399,18 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
         );
         final isGiven = List.generate(
           9,
-          (r) => List.generate(9, (c) => puzzle.initialBoard.getCell(r, c).isFilled),
+          (r) => List.generate(
+            9,
+            (c) => puzzle.initialBoard.getCell(r, c).isFilled,
+          ),
         );
         final candidates = List.generate(81, (i) {
           final r = i ~/ 9;
           final c = i % 9;
           final cell = workBoard.getCell(r, c);
-          return cell.isEmpty ? Set<int>.from(cell.candidates.toList()) : <int>{};
+          return cell.isEmpty
+              ? Set<int>.from(cell.candidates.toList())
+              : <int>{};
         });
 
         final distractors = _pickDistractors(step.strategy, _score);
@@ -436,20 +441,24 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
         candidates = _sameSubFamily(correct, pool);
         // If sub-family too small (≤2 members), fall back to same tier.
         if (candidates.length < 3) {
-          final tierCandidates = _sameTier(correct, pool)
-              .difference(sameFamily)
+          final tierCandidates = _sameTier(correct, pool).difference(sameFamily)
             ..addAll(candidates);
           candidates = tierCandidates;
         }
       case _Tightness.sameTier:
         candidates = _sameTier(correct, pool).difference(sameFamily);
       case _Tightness.wide:
-        candidates = pool.where((s) => s != correct).toSet().difference(sameFamily);
+        candidates = pool
+            .where((s) => s != correct)
+            .toSet()
+            .difference(sameFamily);
     }
 
     // If still not enough, widen.
     if (candidates.length < 3) {
-      final wider = pool.where((s) => s != correct && !sameFamily.contains(s)).toSet();
+      final wider = pool
+          .where((s) => s != correct && !sameFamily.contains(s))
+          .toSet();
       candidates = {...candidates, ...wider};
     }
     // Last resort: include sub-family members if absolutely needed.
@@ -523,19 +532,21 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
     final rank = await widget.trainingStorage.addScore(key, score);
 
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
-      builder: (_) => SpotThePatternResultsScreen(
-        score: score,
-        rank: rank,
-        mode: widget.mode,
-        wrongAnswer: wrongAnswer,
-        correctStrategy: _challenge!.correctStrategy,
-        challenge: _challenge!,
-        roundHistory: _roundHistory,
-        settings: widget.settings,
-        trainingStorage: widget.trainingStorage,
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => SpotThePatternResultsScreen(
+          score: score,
+          rank: rank,
+          mode: widget.mode,
+          wrongAnswer: wrongAnswer,
+          correctStrategy: _challenge!.correctStrategy,
+          challenge: _challenge!,
+          roundHistory: _roundHistory,
+          settings: widget.settings,
+          trainingStorage: widget.trainingStorage,
+        ),
       ),
-    ));
+    );
   }
 
   // ── Build ───────────────────────────────────────────────────────────
@@ -560,8 +571,10 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
                 children: [
                   // Score bar.
                   Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 8,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -635,8 +648,7 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
                             minHeight: 6,
                             backgroundColor:
                                 colorScheme.surfaceContainerHighest,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(barColor),
+                            valueColor: AlwaysStoppedAnimation<Color>(barColor),
                           ),
                         );
                       },
@@ -653,12 +665,18 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
                           children: [
                             Expanded(
                               child: _optionButton(
-                                  _challenge!.options[0], colorScheme, animate),
+                                _challenge!.options[0],
+                                colorScheme,
+                                animate,
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: _optionButton(
-                                  _challenge!.options[1], colorScheme, animate),
+                                _challenge!.options[1],
+                                colorScheme,
+                                animate,
+                              ),
                             ),
                           ],
                         ),
@@ -667,12 +685,18 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
                           children: [
                             Expanded(
                               child: _optionButton(
-                                  _challenge!.options[2], colorScheme, animate),
+                                _challenge!.options[2],
+                                colorScheme,
+                                animate,
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: _optionButton(
-                                  _challenge!.options[3], colorScheme, animate),
+                                _challenge!.options[3],
+                                colorScheme,
+                                animate,
+                              ),
                             ),
                           ],
                         ),
@@ -697,7 +721,10 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
   }
 
   Widget _optionButton(
-      StrategyType strategy, ColorScheme colorScheme, bool animate) {
+    StrategyType strategy,
+    ColorScheme colorScheme,
+    bool animate,
+  ) {
     return FilledButton.tonal(
       onPressed: () => _onOptionTap(strategy),
       style: FilledButton.styleFrom(

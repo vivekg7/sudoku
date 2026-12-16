@@ -9,16 +9,15 @@ void main() {
     bool completed = true,
     Map<HintLevel, int> hints = const {},
     String assistLevel = 'full',
-  }) =>
-      GameStats(
-        id: id,
-        difficulty: difficulty,
-        solveTimeSeconds: time,
-        completed: completed,
-        hintsByLevel: hints,
-        playedAt: DateTime(2026),
-        assistLevel: assistLevel,
-      );
+  }) => GameStats(
+    id: id,
+    difficulty: difficulty,
+    solveTimeSeconds: time,
+    completed: completed,
+    hintsByLevel: hints,
+    playedAt: DateTime(2026),
+    assistLevel: assistLevel,
+  );
 
   group('StatsSlice', () {
     test('empty slice returns defaults', () {
@@ -91,36 +90,46 @@ void main() {
 
     setUp(() {
       store = StatsStore();
-      store.record(makeGame(
-        id: '1',
-        difficulty: Difficulty.easy,
-        time: 300,
-        assistLevel: 'none',
-      ));
-      store.record(makeGame(
-        id: '2',
-        difficulty: Difficulty.easy,
-        time: 200,
-        assistLevel: 'full',
-      ));
-      store.record(makeGame(
-        id: '3',
-        difficulty: Difficulty.hard,
-        time: 500,
-        assistLevel: 'none',
-      ));
-      store.record(makeGame(
-        id: '4',
-        difficulty: Difficulty.easy,
-        time: 100,
-        assistLevel: 'basic',
-      ));
-      store.record(makeGame(
-        id: '5',
-        difficulty: Difficulty.hard,
-        completed: false,
-        time: 50,
-      ));
+      store.record(
+        makeGame(
+          id: '1',
+          difficulty: Difficulty.easy,
+          time: 300,
+          assistLevel: 'none',
+        ),
+      );
+      store.record(
+        makeGame(
+          id: '2',
+          difficulty: Difficulty.easy,
+          time: 200,
+          assistLevel: 'full',
+        ),
+      );
+      store.record(
+        makeGame(
+          id: '3',
+          difficulty: Difficulty.hard,
+          time: 500,
+          assistLevel: 'none',
+        ),
+      );
+      store.record(
+        makeGame(
+          id: '4',
+          difficulty: Difficulty.easy,
+          time: 100,
+          assistLevel: 'basic',
+        ),
+      );
+      store.record(
+        makeGame(
+          id: '5',
+          difficulty: Difficulty.hard,
+          completed: false,
+          time: 50,
+        ),
+      );
     });
 
     test('gamesForDifficulty filters correctly', () {

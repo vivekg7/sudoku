@@ -43,7 +43,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final showPlayerProgress =
         widget.puzzle.completionType == CompletionType.analyzed &&
-            widget.playerFilledCount > 0;
+        widget.playerFilledCount > 0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Puzzle Analysis')),
@@ -153,11 +153,7 @@ class _SectionCard extends StatelessWidget {
   final Widget child;
   final Widget? trailing;
 
-  const _SectionCard({
-    required this.title,
-    required this.child,
-    this.trailing,
-  });
+  const _SectionCard({required this.title, required this.child, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -266,22 +262,18 @@ class _StrategySummarySection extends StatelessWidget {
             child: GestureDetector(
               onTap: hasGuide
                   ? () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => StrategyWalkthroughScreen(
-                            strategy: sc.strategy,
-                          ),
-                        ),
-                      )
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            StrategyWalkthroughScreen(strategy: sc.strategy),
+                      ),
+                    )
                   : null,
               child: Text(
                 sc.strategy.label,
                 style: TextStyle(
                   fontSize: 14,
-                  color: hasGuide
-                      ? colorScheme.primary
-                      : colorScheme.onSurface,
-                  decoration:
-                      hasGuide ? TextDecoration.underline : null,
+                  color: hasGuide ? colorScheme.primary : colorScheme.onSurface,
+                  decoration: hasGuide ? TextDecoration.underline : null,
                   decorationColor: colorScheme.primary,
                   fontWeight: isHardest ? FontWeight.w600 : null,
                 ),
@@ -348,8 +340,10 @@ class _DifficultyBreakdownSection extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
@@ -428,10 +422,7 @@ class _DifficultyBreakdownSection extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${breakdown.givenCount} givens (${81 - breakdown.givenCount} to solve)',
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -478,8 +469,8 @@ class _DifficultyBreakdownSection extends StatelessWidget {
                     ),
                     // Score indicator
                     Positioned(
-                      left: (score.clamp(0, maxDisplay) / maxDisplay) * width -
-                          2,
+                      left:
+                          (score.clamp(0, maxDisplay) / maxDisplay) * width - 2,
                       top: 0,
                       bottom: 0,
                       child: Container(
@@ -531,10 +522,7 @@ class _DifficultyBreakdownSection extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 13,
-                color: colorScheme.onSurface,
-              ),
+              style: TextStyle(fontSize: 13, color: colorScheme.onSurface),
             ),
           ),
           SizedBox(
@@ -623,16 +611,18 @@ class _StepCard extends StatelessWidget {
               GestureDetector(
                 onTap: hasGuide
                     ? () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => StrategyWalkthroughScreen(
-                              strategy: step.strategy,
-                            ),
+                        MaterialPageRoute(
+                          builder: (_) => StrategyWalkthroughScreen(
+                            strategy: step.strategy,
                           ),
-                        )
+                        ),
+                      )
                     : null,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: isHardest
                         ? colorScheme.primaryContainer
@@ -867,8 +857,9 @@ class _SolveOrderHeatmapSection extends StatelessWidget {
                 final thinColor = isDark
                     ? colorScheme.outlineVariant
                     : const Color(0xFFBDBDBD);
-                final thickColor =
-                    isDark ? colorScheme.outline : const Color(0xFF424242);
+                final thickColor = isDark
+                    ? colorScheme.outline
+                    : const Color(0xFF424242);
                 final thin = BorderSide(color: thinColor, width: 0.5);
                 final thick = BorderSide(color: thickColor, width: 1.5);
 
@@ -928,10 +919,7 @@ class _BottleneckSection extends StatelessWidget {
         title: 'Bottleneck Cells',
         child: Text(
           'No advanced bottlenecks - this puzzle uses only basic strategies.',
-          style: TextStyle(
-            fontSize: 13,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
         ),
       );
     }
@@ -943,10 +931,7 @@ class _BottleneckSection extends StatelessWidget {
         children: [
           Text(
             'Cells that required the most advanced techniques:',
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -958,8 +943,10 @@ class _BottleneckSection extends StatelessWidget {
                   onTap: () => onTapStep(b.stepIndex),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(8),
@@ -1026,10 +1013,7 @@ class _PlayerProgressSection extends StatelessWidget {
         children: [
           Text(
             'You solved $playerFilledCount of $totalToFill cells ($pct%)',
-            style: TextStyle(
-              fontSize: 14,
-              color: colorScheme.onSurface,
-            ),
+            style: TextStyle(fontSize: 14, color: colorScheme.onSurface),
           ),
           const SizedBox(height: 8),
           // Progress bar

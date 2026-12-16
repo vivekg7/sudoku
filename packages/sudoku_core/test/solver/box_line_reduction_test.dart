@@ -70,24 +70,44 @@ void main() {
       board.getCell(0, 1).setCandidates(CandidateSet.of([4, 5]));
       board.getCell(0, 2).setCandidates(CandidateSet.of([4, 5]));
       board.getCell(0, 3).setCandidates(CandidateSet.of([6, 9]));
-      board.getCell(0, 4).setCandidates(CandidateSet.of([3, 6])); // 3 in box 1 - breaks row confinement
+      board
+          .getCell(0, 4)
+          .setCandidates(
+            CandidateSet.of([3, 6]),
+          ); // 3 in box 1 - breaks row confinement
       board.getCell(0, 5).setCandidates(CandidateSet.of([5, 9]));
       board.getCell(0, 6).setCandidates(CandidateSet.of([4, 9]));
       board.getCell(0, 7).setCandidates(CandidateSet.of([5, 6]));
       board.getCell(0, 8).setCandidates(CandidateSet.of([4, 9]));
       // Row 1: 3 in cols 0 (box 0) and 5 (box 1).
-      board.getCell(1, 1).setCandidates(CandidateSet.of([3, 8])); // 3 here → will be eliminated
+      board
+          .getCell(1, 1)
+          .setCandidates(
+            CandidateSet.of([3, 8]),
+          ); // 3 here → will be eliminated
       board.getCell(1, 2).setCandidates(CandidateSet.of([4, 8]));
       board.getCell(1, 3).setCandidates(CandidateSet.of([5, 9]));
       board.getCell(1, 4).setCandidates(CandidateSet.of([6, 9]));
-      board.getCell(1, 5).setCandidates(CandidateSet.of([3, 5])); // 3 in box 1 - breaks row confinement
+      board
+          .getCell(1, 5)
+          .setCandidates(
+            CandidateSet.of([3, 5]),
+          ); // 3 in box 1 - breaks row confinement
       board.getCell(1, 6).setCandidates(CandidateSet.of([4, 6]));
       board.getCell(1, 7).setCandidates(CandidateSet.of([5, 8]));
       board.getCell(1, 8).setCandidates(CandidateSet.of([6, 9]));
       // Row 2: no 3 anywhere in col 0, so it's fine.
-      board.getCell(2, 1).setCandidates(CandidateSet.of([3, 5])); // 3 here → will be eliminated
+      board
+          .getCell(2, 1)
+          .setCandidates(
+            CandidateSet.of([3, 5]),
+          ); // 3 here → will be eliminated
       board.getCell(2, 2).setCandidates(CandidateSet.of([4, 8]));
-      board.getCell(2, 3).setCandidates(CandidateSet.of([3, 9])); // 3 in box 1 - breaks row confinement
+      board
+          .getCell(2, 3)
+          .setCandidates(
+            CandidateSet.of([3, 9]),
+          ); // 3 in box 1 - breaks row confinement
       board.getCell(2, 4).setCandidates(CandidateSet.of([5, 6]));
       board.getCell(2, 5).setCandidates(CandidateSet.of([4, 9]));
       board.getCell(2, 6).setCandidates(CandidateSet.of([5, 8]));
@@ -104,7 +124,7 @@ void main() {
       for (final e in step.eliminations) {
         expect(e.value, 3);
         expect(e.row, lessThan(3)); // in box 0
-        expect(e.col, isNot(0));    // not in col 0
+        expect(e.col, isNot(0)); // not in col 0
         expect(e.col, lessThan(3)); // but still in box 0
       }
     });

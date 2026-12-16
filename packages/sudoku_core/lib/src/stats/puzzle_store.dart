@@ -43,36 +43,34 @@ class PuzzleEntry {
   }) : savedAt = savedAt ?? DateTime.now();
 
   PuzzleEntry copyWith({bool? bookmarked, int? elapsedSeconds}) => PuzzleEntry(
-        id: id,
-        puzzle: puzzle,
-        bookmarked: bookmarked ?? this.bookmarked,
-        elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
-        hintsByLevel: hintsByLevel,
-        hintsByStrategy: hintsByStrategy,
-        mistakeCount: mistakeCount,
-        savedAt: savedAt,
-      );
+    id: id,
+    puzzle: puzzle,
+    bookmarked: bookmarked ?? this.bookmarked,
+    elapsedSeconds: elapsedSeconds ?? this.elapsedSeconds,
+    hintsByLevel: hintsByLevel,
+    hintsByStrategy: hintsByStrategy,
+    mistakeCount: mistakeCount,
+    savedAt: savedAt,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'initialBoard': puzzle.initialBoard.toFlatString(),
-        'solution': puzzle.solution.toFlatString(),
-        'currentBoard': puzzle.board.toFlatString(),
-        'candidates': puzzle.board.toCandidateBits(),
-        'difficulty': puzzle.difficulty.name,
-        'bookmarked': bookmarked,
-        'savedAt': savedAt.toIso8601String(),
-        'createdAt': puzzle.createdAt.toIso8601String(),
-        if (puzzle.quoteId != null) 'quoteId': puzzle.quoteId,
-        'elapsedSeconds': elapsedSeconds,
-        'hintsByLevel': {
-          for (final e in hintsByLevel.entries) e.key.name: e.value,
-        },
-        'hintsByStrategy': {
-          for (final e in hintsByStrategy.entries) e.key.name: e.value,
-        },
-        'mistakeCount': mistakeCount,
-      };
+    'id': id,
+    'initialBoard': puzzle.initialBoard.toFlatString(),
+    'solution': puzzle.solution.toFlatString(),
+    'currentBoard': puzzle.board.toFlatString(),
+    'candidates': puzzle.board.toCandidateBits(),
+    'difficulty': puzzle.difficulty.name,
+    'bookmarked': bookmarked,
+    'savedAt': savedAt.toIso8601String(),
+    'createdAt': puzzle.createdAt.toIso8601String(),
+    if (puzzle.quoteId != null) 'quoteId': puzzle.quoteId,
+    'elapsedSeconds': elapsedSeconds,
+    'hintsByLevel': {for (final e in hintsByLevel.entries) e.key.name: e.value},
+    'hintsByStrategy': {
+      for (final e in hintsByStrategy.entries) e.key.name: e.value,
+    },
+    'mistakeCount': mistakeCount,
+  };
 
   factory PuzzleEntry.fromJson(Map<String, dynamic> json) {
     final initialBoard = Board.fromString(json['initialBoard'] as String);
@@ -85,8 +83,11 @@ class PuzzleEntry {
     final candidateBits = (json['candidates'] as List<dynamic>?)
         ?.map((e) => e as int)
         .toList();
-    final currentBoard =
-        _restoreCurrentBoard(initialBoard, currentFlat, candidateBits);
+    final currentBoard = _restoreCurrentBoard(
+      initialBoard,
+      currentFlat,
+      candidateBits,
+    );
 
     final puzzle = Puzzle(
       initialBoard: initialBoard,
@@ -129,7 +130,10 @@ class PuzzleEntry {
   /// as given and other filled cells are user-entered.
   /// Optionally restores candidate pencil marks from [candidateBits].
   static Board _restoreCurrentBoard(
-      Board initialBoard, String flat, List<int>? candidateBits) {
+    Board initialBoard,
+    String flat,
+    List<int>? candidateBits,
+  ) {
     final values = List.generate(9, (r) {
       return List.generate(9, (c) {
         final ch = flat[r * 9 + c];
@@ -138,12 +142,14 @@ class PuzzleEntry {
     });
 
     // Build with givens from initial board.
-    final board = Board.fromValues(List.generate(9, (r) {
-      return List.generate(9, (c) {
-        final initial = initialBoard.getCell(r, c);
-        return initial.isGiven ? initial.value : 0;
-      });
-    }));
+    final board = Board.fromValues(
+      List.generate(9, (r) {
+        return List.generate(9, (c) {
+          final initial = initialBoard.getCell(r, c);
+          return initial.isGiven ? initial.value : 0;
+        });
+      }),
+    );
 
     // Set user-filled values and restore candidates.
     for (var r = 0; r < 9; r++) {
@@ -176,9 +182,8 @@ class PuzzleStore {
       _entries.values.toList()..sort((a, b) => b.savedAt.compareTo(a.savedAt));
 
   /// In-progress puzzles (not solved, not bookmarked).
-  List<PuzzleEntry> get inProgress => entries
-      .where((e) => !e.puzzle.isSolved && !e.bookmarked)
-      .toList();
+  List<PuzzleEntry> get inProgress =>
+      entries.where((e) => !e.puzzle.isSolved && !e.bookmarked).toList();
 
   /// Bookmarked puzzles.
   List<PuzzleEntry> get bookmarked =>
@@ -205,8 +210,8 @@ class PuzzleStore {
   }
 
   Map<String, dynamic> toJson() => {
-        'entries': _entries.values.map((e) => e.toJson()).toList(),
-      };
+    'entries': _entries.values.map((e) => e.toJson()).toList(),
+  };
 
   factory PuzzleStore.fromJson(Map<String, dynamic> json) {
     final store = PuzzleStore();

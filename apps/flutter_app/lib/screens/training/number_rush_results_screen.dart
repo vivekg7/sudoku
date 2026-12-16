@@ -54,11 +54,7 @@ class NumberRushResultsScreen extends StatelessWidget {
               children: [
                 // Game over header.
                 if (wrongAnswer != null)
-                  Icon(
-                    Icons.close_rounded,
-                    size: 48,
-                    color: colorScheme.error,
-                  )
+                  Icon(Icons.close_rounded, size: 48, color: colorScheme.error)
                 else
                   Icon(
                     Icons.timer_off_outlined,
@@ -100,7 +96,9 @@ class NumberRushResultsScreen extends StatelessWidget {
                 if (isNewRecord)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
@@ -139,8 +137,7 @@ class NumberRushResultsScreen extends StatelessWidget {
                       _statChip(
                         context,
                         label: 'Avg',
-                        value:
-                            '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
+                        value: '${score.avgTimePerAnswer.toStringAsFixed(1)}s',
                       ),
                   ],
                 ),
@@ -195,10 +192,7 @@ class NumberRushResultsScreen extends StatelessWidget {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 12,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -216,10 +210,7 @@ class NumberRushResultsScreen extends StatelessWidget {
         RichText(
           textAlign: TextAlign.center,
           text: TextSpan(
-            style: TextStyle(
-              fontSize: 14,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 14, color: colorScheme.onSurfaceVariant),
             children: [
               const TextSpan(text: 'You tapped '),
               TextSpan(
@@ -247,8 +238,7 @@ class NumberRushResultsScreen extends StatelessWidget {
           height: 180,
           child: GridView.builder(
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               mainAxisSpacing: 3,
               crossAxisSpacing: 3,
@@ -263,7 +253,8 @@ class NumberRushResultsScreen extends StatelessWidget {
               final shape = isCircular
                   ? const CircleBorder()
                   : RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6));
+                      borderRadius: BorderRadius.circular(6),
+                    );
 
               return Material(
                 color: bg,
@@ -273,8 +264,7 @@ class NumberRushResultsScreen extends StatelessWidget {
                     isEmpty ? '$correctAnswer' : '$value',
                     style: TextStyle(
                       fontSize: 22,
-                      fontWeight:
-                          isEmpty ? FontWeight.w700 : FontWeight.w400,
+                      fontWeight: isEmpty ? FontWeight.w700 : FontWeight.w400,
                       color: isEmpty
                           ? colorScheme.primary
                           : colorScheme.onSurface,

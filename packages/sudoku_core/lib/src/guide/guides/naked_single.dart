@@ -26,7 +26,8 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 final nakedSingleGuide = StrategyGuide(
   strategy: StrategyType.nakedSingle,
   difficulty: Difficulty.beginner,
-  intro: 'A cell with only one possible candidate left - all others are '
+  intro:
+      'A cell with only one possible candidate left - all others are '
       'eliminated by its row, column, and box.',
   board: [
     [0, 0, 0, 0, 2, 0, 0, 0, 0], // row 0: 2 in col 4
@@ -43,42 +44,48 @@ final nakedSingleGuide = StrategyGuide(
   steps: [
     // Step 1: Focus on the cell
     GuideStep(
-      caption: "Look at the centre cell. Let's figure out what can go here "
+      caption:
+          "Look at the centre cell. Let's figure out what can go here "
           'by checking its row, column, and box.',
       highlightCells: {(4, 4)},
     ),
 
     // Step 2: Check the row
     GuideStep(
-      caption: 'Its row has 5 and 3. '
+      caption:
+          'Its row has 5 and 3. '
           'That rules out two numbers.',
       highlightCells: {(4, 0), (4, 8)},
     ),
 
     // Step 3: Check the column
     GuideStep(
-      caption: 'Its column has 2 and 8. '
+      caption:
+          'Its column has 2 and 8. '
           'Two more ruled out.',
       highlightCells: {(0, 4), (8, 4)},
     ),
 
     // Step 4: Check the box
     GuideStep(
-      caption: 'Its box has 1, 9, 4, and 6. '
+      caption:
+          'Its box has 1, 9, 4, and 6. '
           'Four more gone.',
       highlightCells: {(3, 3), (3, 5), (5, 3), (5, 5)},
     ),
 
     // Step 5: Count what's left
     GuideStep(
-      caption: '1, 2, 3, 4, 5, 6, 8, 9 are all taken. '
+      caption:
+          '1, 2, 3, 4, 5, 6, 8, 9 are all taken. '
           'Only one number is left: 7.',
       highlightCells: {(4, 4)},
     ),
 
     // Step 6: Place it
     GuideStep(
-      caption: 'Place 7. When every digit but one is ruled out, '
+      caption:
+          'Place 7. When every digit but one is ruled out, '
           "that's a Naked Single - the answer is right there "
           'in plain sight.',
       placeCells: {(4, 4, 7)},

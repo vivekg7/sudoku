@@ -15,15 +15,19 @@ class BoardRenderer {
     Set<({int row, int col})>? highlights,
   }) {
     if (showCandidates) {
-      return _renderWithCandidates(board,
-          selectedRow: selectedRow,
-          selectedCol: selectedCol,
-          highlights: highlights);
-    }
-    return _renderSimple(board,
+      return _renderWithCandidates(
+        board,
         selectedRow: selectedRow,
         selectedCol: selectedCol,
-        highlights: highlights);
+        highlights: highlights,
+      );
+    }
+    return _renderSimple(
+      board,
+      selectedRow: selectedRow,
+      selectedCol: selectedCol,
+      highlights: highlights,
+    );
   }
 
   String _renderSimple(
@@ -93,8 +97,7 @@ class BoardRenderer {
 
     for (var r = 0; r < 9; r++) {
       if (r % 3 == 0) {
-        buf.writeln(
-            '  +${'-' * 17}+${'-' * 17}+${'-' * 17}+');
+        buf.writeln('  +${'-' * 17}+${'-' * 17}+${'-' * 17}+');
       }
 
       // Three sub-rows per cell row.
@@ -126,8 +129,7 @@ class BoardRenderer {
             final start = subRow * 3 + 1;
             final candidateStr = StringBuffer();
             for (var v = start; v < start + 3; v++) {
-              candidateStr
-                  .write(cell.candidates.contains(v) ? '$v' : '.');
+              candidateStr.write(cell.candidates.contains(v) ? '$v' : '.');
             }
             if (subRow == 1 && isSelected) {
               buf.write('[$candidateStr]  ');
@@ -139,8 +141,7 @@ class BoardRenderer {
         buf.writeln('|');
       }
     }
-    buf.writeln(
-        '  +${'-' * 17}+${'-' * 17}+${'-' * 17}+');
+    buf.writeln('  +${'-' * 17}+${'-' * 17}+${'-' * 17}+');
 
     return buf.toString();
   }

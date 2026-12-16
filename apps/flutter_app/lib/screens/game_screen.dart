@@ -31,8 +31,7 @@ class GameScreen extends StatefulWidget {
   State<GameScreen> createState() => _GameScreenState();
 }
 
-class _GameScreenState extends State<GameScreen>
-    with WidgetsBindingObserver {
+class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   late final GameState _gameState;
   final FocusNode _focusNode = FocusNode();
   String? _puzzleEntryId;
@@ -89,25 +88,28 @@ class _GameScreenState extends State<GameScreen>
     final puzzle = _gameState.puzzle;
     if (puzzle == null || puzzle.isSolved) return;
 
-    _puzzleEntryId ??=
-        DateTime.now().millisecondsSinceEpoch.toString();
-    await widget.storage.savePuzzle(PuzzleEntry(
-      id: _puzzleEntryId!,
-      puzzle: puzzle,
-      elapsedSeconds: _gameState.elapsedSeconds,
-      hintsByLevel: _gameState.hintCounts,
-      hintsByStrategy: _gameState.hintStrategyCounts,
-      mistakeCount: _gameState.mistakeCount,
-    ));
+    _puzzleEntryId ??= DateTime.now().millisecondsSinceEpoch.toString();
+    await widget.storage.savePuzzle(
+      PuzzleEntry(
+        id: _puzzleEntryId!,
+        puzzle: puzzle,
+        elapsedSeconds: _gameState.elapsedSeconds,
+        hintsByLevel: _gameState.hintCounts,
+        hintsByStrategy: _gameState.hintStrategyCounts,
+        mistakeCount: _gameState.mistakeCount,
+      ),
+    );
   }
 
   /// Record game stats on completion.
   Future<void> _recordStats() async {
     if (_gameState.puzzle == null) return;
-    await widget.storage.recordGame(_gameState.toGameStats(
-      showTimer: widget.settings.showTimer,
-      boardLayout: widget.settings.boardLayout.name,
-    ));
+    await widget.storage.recordGame(
+      _gameState.toGameStats(
+        showTimer: widget.settings.showTimer,
+        boardLayout: widget.settings.boardLayout.name,
+      ),
+    );
     // Remove from saved games if it was saved.
     if (_puzzleEntryId != null) {
       await widget.storage.removePuzzle(_puzzleEntryId!);
@@ -150,10 +152,10 @@ class _GameScreenState extends State<GameScreen>
             body: _gameState.error != null
                 ? _errorView()
                 : _gameState.puzzle == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : _gameState.isPaused
-                        ? _pausedView()
-                        : _gameView(),
+                ? const Center(child: CircularProgressIndicator())
+                : _gameState.isPaused
+                ? _pausedView()
+                : _gameView(),
           );
         },
       ),
@@ -208,7 +210,11 @@ class _GameScreenState extends State<GameScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.error_outline, size: 48, color: colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.error_outline,
+              size: 48,
+              color: colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(
               _gameState.error!,
@@ -344,8 +350,11 @@ class _GameScreenState extends State<GameScreen>
     final content = Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.pause_circle_outline,
-            size: 64, color: colorScheme.onSurfaceVariant),
+        Icon(
+          Icons.pause_circle_outline,
+          size: 64,
+          color: colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(height: 16),
         Text(
           'Paused',
@@ -411,31 +420,31 @@ class _GameScreenState extends State<GameScreen>
                   ),
                 ),
               ),
-            if (widget.settings.quotesEnabled)
-              QuoteBanner(quoteId: _gameState.puzzle?.quoteId),
-            AnimatedSize(
-              duration: widget.settings.animationsEnabled
-                  ? const Duration(milliseconds: 300)
-                  : Duration.zero,
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              clipBehavior: Clip.hardEdge,
-              child: HintPanel(
-                gameState: _gameState,
-                animationsEnabled: widget.settings.animationsEnabled,
-                onRequestAnswer: _showAnswerConfirmation,
+              if (widget.settings.quotesEnabled)
+                QuoteBanner(quoteId: _gameState.puzzle?.quoteId),
+              AnimatedSize(
+                duration: widget.settings.animationsEnabled
+                    ? const Duration(milliseconds: 300)
+                    : Duration.zero,
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                clipBehavior: Clip.hardEdge,
+                child: HintPanel(
+                  gameState: _gameState,
+                  animationsEnabled: widget.settings.animationsEnabled,
+                  onRequestAnswer: _showAnswerConfirmation,
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: NumberPad(
-                gameState: _gameState,
-                boardLayout: widget.settings.boardLayout,
-                assistToggles: widget.settings.assistToggles,
-                animationsEnabled: widget.settings.animationsEnabled,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: NumberPad(
+                  gameState: _gameState,
+                  boardLayout: widget.settings.boardLayout,
+                  assistToggles: widget.settings.assistToggles,
+                  animationsEnabled: widget.settings.animationsEnabled,
+                ),
               ),
-            ),
-          ],
+            ],
           ),
         ),
       ),
@@ -481,9 +490,7 @@ class _GameScreenState extends State<GameScreen>
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
+                      color: Theme.of(context).colorScheme.primary
                           .withValues(alpha: 0.12 * p),
                     ),
                   ),

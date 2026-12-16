@@ -118,27 +118,27 @@ class HowToSolveScreen extends StatelessWidget {
                 _bulletPoint(
                   'Use pencil marks. ',
                   'In an empty cell, note down every number that could '
-                  'still go there. As you fill in other cells, come back '
-                  'and cross numbers off. Pencil marks help you spot '
-                  "things you'd miss otherwise.",
+                      'still go there. As you fill in other cells, come back '
+                      'and cross numbers off. Pencil marks help you spot '
+                      "things you'd miss otherwise.",
                   colorScheme,
                 ),
                 const SizedBox(height: 8),
                 _bulletPoint(
                   'Use the hint system. ',
                   'The hint button needs a long press to activate - '
-                  "a quick tap won't do anything. It starts with "
-                  'a gentle nudge about which area to look at, '
-                  'and only tells you more if you ask. '
-                  "It's built to teach, not to spoil.",
+                      "a quick tap won't do anything. It starts with "
+                      'a gentle nudge about which area to look at, '
+                      'and only tells you more if you ask. '
+                      "It's built to teach, not to spoil.",
                   colorScheme,
                 ),
                 const SizedBox(height: 8),
                 _bulletPoint(
                   "Don't guess. ",
                   "There's always a logical next step - you just "
-                  "haven't found it yet. "
-                  'Ask for a hint if you need a push.',
+                      "haven't found it yet. "
+                      'Ask for a hint if you need a push.',
                   colorScheme,
                 ),
 
@@ -155,7 +155,9 @@ class HowToSolveScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                      color: colorScheme.primaryContainer.withValues(
+                        alpha: 0.3,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -197,7 +199,9 @@ class HowToSolveScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(alpha: 0.3),
+                      color: colorScheme.primaryContainer.withValues(
+                        alpha: 0.3,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -300,15 +304,65 @@ class HowToSolveScreen extends StatelessWidget {
 
     // 8 placed digits eliminate 1,2,4,5,6,7,8,9 from centre cell → answer is 3.
     final cells = [
-      [e, e, e, e, GuideCell(value: '2', bgColor: given, bold: true), e, e, e, e],
+      [
+        e,
+        e,
+        e,
+        e,
+        GuideCell(value: '2', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+        e,
+      ],
       [e, e, e, e, e, e, e, e, e],
       [e, e, e, e, e, e, e, e, e],
-      [e, e, e, GuideCell(value: '4', bgColor: given, bold: true), e, GuideCell(value: '9', bgColor: given, bold: true), e, e, e],
-      [GuideCell(value: '1', bgColor: given, bold: true), e, e, e, GuideCell(value: '3', bgColor: answer, bold: true), e, e, e, GuideCell(value: '7', bgColor: given, bold: true)],
-      [e, e, e, GuideCell(value: '5', bgColor: given, bold: true), e, GuideCell(value: '6', bgColor: given, bold: true), e, e, e],
+      [
+        e,
+        e,
+        e,
+        GuideCell(value: '4', bgColor: given, bold: true),
+        e,
+        GuideCell(value: '9', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+      ],
+      [
+        GuideCell(value: '1', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+        GuideCell(value: '3', bgColor: answer, bold: true),
+        e,
+        e,
+        e,
+        GuideCell(value: '7', bgColor: given, bold: true),
+      ],
+      [
+        e,
+        e,
+        e,
+        GuideCell(value: '5', bgColor: given, bold: true),
+        e,
+        GuideCell(value: '6', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+      ],
       [e, e, e, e, e, e, e, e, e],
       [e, e, e, e, e, e, e, e, e],
-      [e, e, e, e, GuideCell(value: '8', bgColor: given, bold: true), e, e, e, e],
+      [
+        e,
+        e,
+        e,
+        e,
+        GuideCell(value: '8', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+        e,
+      ],
     ];
     return Center(
       child: GuideGridWidget(
@@ -337,14 +391,64 @@ class HowToSolveScreen extends StatelessWidget {
     // Box 2 remaining: only (1,5) → answer!
 
     final cells = [
-      [e, e, GuideCell(value: '7', bgColor: given, bold: true), e, e, e, e, e, e],
-      [e, e, e, e, e, GuideCell(value: '7', bgColor: answer, bold: true), e, e, e],
-      [e, e, e, e, e, e, e, e, GuideCell(value: '7', bgColor: given, bold: true)],
+      [
+        e,
+        e,
+        GuideCell(value: '7', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+        e,
+        e,
+        e,
+      ],
+      [
+        e,
+        e,
+        e,
+        e,
+        e,
+        GuideCell(value: '7', bgColor: answer, bold: true),
+        e,
+        e,
+        e,
+      ],
+      [
+        e,
+        e,
+        e,
+        e,
+        e,
+        e,
+        e,
+        e,
+        GuideCell(value: '7', bgColor: given, bold: true),
+      ],
       [e, e, e, e, e, e, e, e, e],
-      [e, e, e, e, GuideCell(value: '7', bgColor: given, bold: true), e, e, e, e],
+      [
+        e,
+        e,
+        e,
+        e,
+        GuideCell(value: '7', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+        e,
+      ],
       [e, e, e, e, e, e, e, e, e],
       [e, e, e, e, e, e, e, e, e],
-      [e, e, e, GuideCell(value: '7', bgColor: given, bold: true), e, e, e, e, e],
+      [
+        e,
+        e,
+        e,
+        GuideCell(value: '7', bgColor: given, bold: true),
+        e,
+        e,
+        e,
+        e,
+        e,
+      ],
       [e, e, e, e, e, e, e, e, e],
     ];
     return Center(
@@ -363,19 +467,11 @@ class HowToSolveScreen extends StatelessWidget {
   Widget _body(String text, ColorScheme colorScheme) {
     return Text(
       text,
-      style: TextStyle(
-        fontSize: 15,
-        height: 1.6,
-        color: colorScheme.onSurface,
-      ),
+      style: TextStyle(fontSize: 15, height: 1.6, color: colorScheme.onSurface),
     );
   }
 
-  Widget _bulletPoint(
-    String label,
-    String text,
-    ColorScheme colorScheme,
-  ) {
+  Widget _bulletPoint(String label, String text, ColorScheme colorScheme) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -383,10 +479,7 @@ class HowToSolveScreen extends StatelessWidget {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
             '•  ',
-            style: TextStyle(
-              fontSize: 15,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 15, color: colorScheme.onSurfaceVariant),
           ),
         ),
         Expanded(

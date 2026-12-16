@@ -108,8 +108,7 @@ class AIC extends Strategy {
               if (r == start.row && c == start.col) continue;
               if (r == current.row && c == current.col) continue;
               final cell = board.getCell(r, c);
-              if (cell.isFilled ||
-                  !cell.candidates.contains(start.value)) {
+              if (cell.isFilled || !cell.candidates.contains(start.value)) {
                 continue;
               }
               if (isPeer(r, c, start.row, start.col) &&
@@ -155,8 +154,9 @@ class AIC extends Strategy {
 
   void _addStrongLinks(List<Cell> house, Map<_Node, Set<_Node>> graph) {
     for (var v = 1; v <= 9; v++) {
-      final cells =
-          house.where((c) => c.isEmpty && c.candidates.contains(v)).toList();
+      final cells = house
+          .where((c) => c.isEmpty && c.candidates.contains(v))
+          .toList();
       if (cells.length != 2) continue;
       final a = _Node(cells[0].row, cells[0].col, v);
       final b = _Node(cells[1].row, cells[1].col, v);
@@ -164,7 +164,6 @@ class AIC extends Strategy {
       (graph[b] ??= {}).add(a);
     }
   }
-
 }
 
 class _Node {

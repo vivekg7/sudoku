@@ -27,8 +27,9 @@ class XYWing extends Strategy {
       final y = pivotCands[1];
 
       final peers = board.peers(pivot.row, pivot.col);
-      final peerBiCells =
-          peers.where((c) => c.isEmpty && c.candidates.length == 2).toList();
+      final peerBiCells = peers
+          .where((c) => c.isEmpty && c.candidates.length == 2)
+          .toList();
 
       // Find pincer1 with {X, Z} and pincer2 with {Y, Z}.
       for (var i = 0; i < peerBiCells.length; i++) {

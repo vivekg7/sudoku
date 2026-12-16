@@ -75,8 +75,7 @@ class UniqueRectangle extends Strategy {
   ) {
     final roofCells = [roof1, roof2];
     final allCells = [floor1, floor2, roof1, roof2];
-    final involved =
-        allCells.map((c) => (row: c.row, col: c.col)).toList();
+    final involved = allCells.map((c) => (row: c.row, col: c.col)).toList();
 
     // Type 1: One roof cell is bi-value {x,y}, the other has extra candidates.
     // The bi-value roof would complete the deadly pattern, so the other roof
@@ -115,8 +114,7 @@ class UniqueRectangle extends Strategy {
     if (roof1.candidates.length == 3 &&
         roof2.candidates.length == 3 &&
         _sameCandidates(roof1, roof2)) {
-      final extras =
-          roof1.candidates.where((v) => v != x && v != y).toList();
+      final extras = roof1.candidates.where((v) => v != x && v != y).toList();
       if (extras.length == 1) {
         final z = extras.first;
         final r1Peers = board.peers(roof1.row, roof1.col).toSet();
@@ -164,10 +162,12 @@ class UniqueRectangle extends Strategy {
       if (roof1.row == roof2.row) {
         final row = board.getRow(roof1.row);
         final vCells = row
-            .where((c) =>
-                c.candidates.contains(v) &&
-                !(c.row == roof1.row && c.col == roof1.col) &&
-                !(c.row == roof2.row && c.col == roof2.col))
+            .where(
+              (c) =>
+                  c.candidates.contains(v) &&
+                  !(c.row == roof1.row && c.col == roof1.col) &&
+                  !(c.row == roof2.row && c.col == roof2.col),
+            )
             .toList();
         if (vCells.isEmpty) {
           // v is locked to roof cells in this row.
@@ -195,10 +195,12 @@ class UniqueRectangle extends Strategy {
       if (roof1.col == roof2.col) {
         final col = board.getColumn(roof1.col);
         final vCells = col
-            .where((c) =>
-                c.candidates.contains(v) &&
-                !(c.row == roof1.row && c.col == roof1.col) &&
-                !(c.row == roof2.row && c.col == roof2.col))
+            .where(
+              (c) =>
+                  c.candidates.contains(v) &&
+                  !(c.row == roof1.row && c.col == roof1.col) &&
+                  !(c.row == roof2.row && c.col == roof2.col),
+            )
             .toList();
         if (vCells.isEmpty) {
           final eliminations = <Elimination>[];
@@ -328,10 +330,7 @@ class UniqueRectangle extends Strategy {
           return SolveStep(
             strategy: StrategyType.uniqueRectangleType3,
             eliminations: eliminations,
-            involvedCells: [
-              ...involved,
-              (row: cell.row, col: cell.col),
-            ],
+            involvedCells: [...involved, (row: cell.row, col: cell.col)],
             description:
                 'UR Type 3: extras {${extras.toList()..sort()}} form '
                 'naked pair with ${_cellName(cell)} in $houseName',

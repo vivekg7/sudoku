@@ -51,7 +51,9 @@ class BoardWidget extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final thickColor = isDark ? colorScheme.outline : const Color(0xFF424242);
-    final thinColor = isDark ? colorScheme.outlineVariant : const Color(0xFFBDBDBD);
+    final thinColor = isDark
+        ? colorScheme.outlineVariant
+        : const Color(0xFFBDBDBD);
 
     return Stack(
       children: [
@@ -151,5 +153,6 @@ class _GridLinesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridLinesPainter oldDelegate) =>
-      thickColor != oldDelegate.thickColor || thinColor != oldDelegate.thinColor;
+      thickColor != oldDelegate.thickColor ||
+      thinColor != oldDelegate.thinColor;
 }

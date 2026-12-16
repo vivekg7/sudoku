@@ -105,10 +105,7 @@ class Solver {
       break;
     }
 
-    final difficulty = classifyPuzzle(
-      steps: steps,
-      givenCount: givenCount,
-    );
+    final difficulty = classifyPuzzle(steps: steps, givenCount: givenCount);
 
     return SolveResult(
       steps: steps,
@@ -232,7 +229,8 @@ class Solver {
 
     // 5. Combine into a final score.
     //    maxWeight is the dominant factor; others are modifiers.
-    final score = maxWeight * 3 + advancedScore ~/ 4 + givenPenalty + stepPenalty;
+    final score =
+        maxWeight * 3 + advancedScore ~/ 4 + givenPenalty + stepPenalty;
 
     // 6. Map score to difficulty.
     if (score <= 12) return Difficulty.beginner;

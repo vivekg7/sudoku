@@ -107,9 +107,7 @@ class Game {
       case 'candidates':
         _showCandidates = !_showCandidates;
         _printBoard();
-        print(_showCandidates
-            ? 'Showing candidates.'
-            : 'Hiding candidates.');
+        print(_showCandidates ? 'Showing candidates.' : 'Hiding candidates.');
 
       case 'timer':
         print('Time: ${_timer.formatted}');
@@ -168,15 +166,17 @@ class Game {
     }
 
     // Record move for undo.
-    puzzle.history.push(Move(
-      row: row,
-      col: col,
-      type: MoveType.setValue,
-      previousValue: cell.value,
-      newValue: value,
-      previousCandidates: cell.candidates.copy(),
-      newCandidates: CandidateSet(),
-    ));
+    puzzle.history.push(
+      Move(
+        row: row,
+        col: col,
+        type: MoveType.setValue,
+        previousValue: cell.value,
+        newValue: value,
+        previousCandidates: cell.candidates.copy(),
+        newCandidates: CandidateSet(),
+      ),
+    );
 
     cell.setValue(value);
 
@@ -216,14 +216,16 @@ class Game {
       return;
     }
 
-    puzzle.history.push(Move(
-      row: row,
-      col: col,
-      type: MoveType.clearValue,
-      previousValue: cell.value,
-      newValue: 0,
-      previousCandidates: cell.candidates.copy(),
-    ));
+    puzzle.history.push(
+      Move(
+        row: row,
+        col: col,
+        type: MoveType.clearValue,
+        previousValue: cell.value,
+        newValue: 0,
+        previousCandidates: cell.candidates.copy(),
+      ),
+    );
 
     cell.clearValue();
     _clearHint();
@@ -266,15 +268,17 @@ class Game {
     cell.toggleCandidate(value);
     final newCandidates = cell.candidates.copy();
 
-    puzzle.history.push(Move(
-      row: row,
-      col: col,
-      type: cell.candidates.contains(value)
-          ? MoveType.addCandidate
-          : MoveType.removeCandidate,
-      previousCandidates: prevCandidates,
-      newCandidates: newCandidates,
-    ));
+    puzzle.history.push(
+      Move(
+        row: row,
+        col: col,
+        type: cell.candidates.contains(value)
+            ? MoveType.addCandidate
+            : MoveType.removeCandidate,
+        previousCandidates: prevCandidates,
+        newCandidates: newCandidates,
+      ),
+    );
 
     _cursorRow = row;
     _cursorCol = col;
@@ -384,8 +388,7 @@ class Game {
     // Track hint usage.
     _hintCounts[level] = (_hintCounts[level] ?? 0) + 1;
     final strategy = _currentHint!.step.strategy;
-    _hintStrategyCounts[strategy] =
-        (_hintStrategyCounts[strategy] ?? 0) + 1;
+    _hintStrategyCounts[strategy] = (_hintStrategyCounts[strategy] ?? 0) + 1;
 
     print('Hint (${level.name}): $text');
 
@@ -395,10 +398,14 @@ class Game {
       if (cells.isNotEmpty) {
         final highlights = cells.toSet();
         print('');
-        print(_renderer.render(puzzle.board,
+        print(
+          _renderer.render(
+            puzzle.board,
             selectedRow: _cursorRow,
             selectedCol: _cursorCol,
-            highlights: highlights));
+            highlights: highlights,
+          ),
+        );
       }
       print('Type "hint" again for the next step.');
     }
@@ -430,8 +437,10 @@ class Game {
   void _printBoard() {
     // Clear screen for a cleaner experience.
     print('\x1B[2J\x1B[H');
-    print('Sudoku - ${puzzle.difficulty.label}    Time: ${_timer.formatted}'
-        '    Empty: ${puzzle.emptyCellCount}');
+    print(
+      'Sudoku - ${puzzle.difficulty.label}    Time: ${_timer.formatted}'
+      '    Empty: ${puzzle.emptyCellCount}',
+    );
     if (puzzle.quoteId != null) {
       final quote = QuoteRepository.instance.getById(puzzle.quoteId!);
       if (quote != null) {
@@ -439,12 +448,14 @@ class Game {
       }
     }
     print('');
-    print(_renderer.render(
-      puzzle.board,
-      selectedRow: _cursorRow,
-      selectedCol: _cursorCol,
-      showCandidates: _showCandidates,
-    ));
+    print(
+      _renderer.render(
+        puzzle.board,
+        selectedRow: _cursorRow,
+        selectedCol: _cursorCol,
+        showCandidates: _showCandidates,
+      ),
+    );
   }
 
   void _printHelp() {
@@ -489,8 +500,7 @@ class Game {
     print('Moves: ${puzzle.history.undoCount}');
   }
 
-  int _totalHints() =>
-      _hintCounts.values.fold(0, (sum, c) => sum + c);
+  int _totalHints() => _hintCounts.values.fold(0, (sum, c) => sum + c);
 
   void _handleFill() {
     final board = puzzle.board;
@@ -511,13 +521,15 @@ class Game {
 
         if (newCandidates == prevCandidates) continue;
 
-        moves.add(Move(
-          row: r,
-          col: c,
-          type: MoveType.setCandidates,
-          previousCandidates: prevCandidates,
-          newCandidates: newCandidates,
-        ));
+        moves.add(
+          Move(
+            row: r,
+            col: c,
+            type: MoveType.setCandidates,
+            previousCandidates: prevCandidates,
+            newCandidates: newCandidates,
+          ),
+        );
 
         cell.setCandidates(newCandidates);
       }
@@ -565,8 +577,10 @@ class Game {
 
   void _printAnalysis(PuzzleAnalysis analysis) {
     print('\n--- Puzzle Analysis ---');
-    print('Difficulty: ${analysis.difficulty.label} '
-        '(score: ${analysis.scoreBreakdown.totalScore})');
+    print(
+      'Difficulty: ${analysis.difficulty.label} '
+      '(score: ${analysis.scoreBreakdown.totalScore})',
+    );
     print('Hardest strategy: ${analysis.hardestStrategy.label}');
     print('Total steps: ${analysis.steps.length}');
     print('');
@@ -580,16 +594,22 @@ class Game {
       print('');
       print('Bottleneck cells:');
       for (final b in analysis.bottlenecks) {
-        print('  R${b.row + 1}C${b.col + 1} = ${b.value} '
-            '(${b.strategy.label})');
+        print(
+          '  R${b.row + 1}C${b.col + 1} = ${b.value} '
+          '(${b.strategy.label})',
+        );
       }
     }
 
     final sb = analysis.scoreBreakdown;
     print('');
     print('Score breakdown:');
-    print('  Hardest strategy weight: ${sb.hardestWeight} x3 = ${sb.hardestContribution}');
-    print('  Advanced techniques: ${sb.advancedTotal} /4 = ${sb.advancedContribution}');
+    print(
+      '  Hardest strategy weight: ${sb.hardestWeight} x3 = ${sb.hardestContribution}',
+    );
+    print(
+      '  Advanced techniques: ${sb.advancedTotal} /4 = ${sb.advancedContribution}',
+    );
     print('  Given penalty (${sb.givenCount} givens): ${sb.givenPenalty}');
     print('  Step penalty (${sb.stepCount} steps): ${sb.stepPenalty}');
     print('  Total: ${sb.totalScore}');
@@ -610,7 +630,12 @@ class Game {
     }
     final row = int.tryParse(s[0]);
     final col = int.tryParse(s[1]);
-    if (row == null || col == null || row < 1 || row > 9 || col < 1 || col > 9) {
+    if (row == null ||
+        col == null ||
+        row < 1 ||
+        row > 9 ||
+        col < 1 ||
+        col > 9) {
       print('Invalid position. Use digits 1-9 for row and column.');
       return null;
     }
@@ -657,18 +682,18 @@ class Game {
 
   /// Builds a [GameStats] from the current session.
   GameStats toGameStats() => GameStats(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        difficulty: puzzle.difficulty,
-        solveTimeSeconds: _timer.elapsedSeconds,
-        completed: puzzle.isSolved &&
-            puzzle.completionType != CompletionType.analyzed,
-        hintsByLevel: Map.of(_hintCounts),
-        hintsByStrategy: Map.of(_hintStrategyCounts),
-        playedAt: DateTime.now(),
-        puzzleId: puzzle.initialBoard.toFlatString(),
-        mistakeCount: _mistakeCount,
-        completionType: puzzle.completionType?.name,
-        boardLayout: 'cli',
-        assistLevel: 'none',
-      );
+    id: DateTime.now().millisecondsSinceEpoch.toString(),
+    difficulty: puzzle.difficulty,
+    solveTimeSeconds: _timer.elapsedSeconds,
+    completed:
+        puzzle.isSolved && puzzle.completionType != CompletionType.analyzed,
+    hintsByLevel: Map.of(_hintCounts),
+    hintsByStrategy: Map.of(_hintStrategyCounts),
+    playedAt: DateTime.now(),
+    puzzleId: puzzle.initialBoard.toFlatString(),
+    mistakeCount: _mistakeCount,
+    completionType: puzzle.completionType?.name,
+    boardLayout: 'cli',
+    assistLevel: 'none',
+  );
 }

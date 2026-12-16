@@ -24,8 +24,9 @@ class AlmostLockedSet extends Strategy {
         final b = alsList[j];
 
         // ALS must not overlap.
-        if (a.cells.any((ac) =>
-            b.cells.any((bc) => ac.row == bc.row && ac.col == bc.col))) {
+        if (a.cells.any(
+          (ac) => b.cells.any((bc) => ac.row == bc.row && ac.col == bc.col),
+        )) {
           continue;
         }
 
@@ -34,15 +35,19 @@ class AlmostLockedSet extends Strategy {
 
         // Find restricted common candidate X.
         for (final x in commonCands) {
-          final aCellsWithX =
-              a.cells.where((c) => c.candidates.contains(x)).toList();
-          final bCellsWithX =
-              b.cells.where((c) => c.candidates.contains(x)).toList();
+          final aCellsWithX = a.cells
+              .where((c) => c.candidates.contains(x))
+              .toList();
+          final bCellsWithX = b.cells
+              .where((c) => c.candidates.contains(x))
+              .toList();
 
           // X is restricted if every cell in A with X sees every cell in B with X.
-          final isRestricted = aCellsWithX.every((ac) =>
-              bCellsWithX.every((bc) =>
-                  isPeer(ac.row, ac.col, bc.row, bc.col)));
+          final isRestricted = aCellsWithX.every(
+            (ac) => bCellsWithX.every(
+              (bc) => isPeer(ac.row, ac.col, bc.row, bc.col),
+            ),
+          );
 
           if (!isRestricted) continue;
 
@@ -50,10 +55,12 @@ class AlmostLockedSet extends Strategy {
           for (final z in commonCands) {
             if (z == x) continue;
 
-            final aCellsWithZ =
-                a.cells.where((c) => c.candidates.contains(z)).toList();
-            final bCellsWithZ =
-                b.cells.where((c) => c.candidates.contains(z)).toList();
+            final aCellsWithZ = a.cells
+                .where((c) => c.candidates.contains(z))
+                .toList();
+            final bCellsWithZ = b.cells
+                .where((c) => c.candidates.contains(z))
+                .toList();
 
             if (aCellsWithZ.isEmpty || bCellsWithZ.isEmpty) continue;
 
@@ -67,9 +74,11 @@ class AlmostLockedSet extends Strategy {
                 if (b.cells.any((bc) => bc.row == r && bc.col == c)) continue;
 
                 final seesAllA = aCellsWithZ.every(
-                    (ac) => isPeer(r, c, ac.row, ac.col));
+                  (ac) => isPeer(r, c, ac.row, ac.col),
+                );
                 final seesAllB = bCellsWithZ.every(
-                    (bc) => isPeer(r, c, bc.row, bc.col));
+                  (bc) => isPeer(r, c, bc.row, bc.col),
+                );
 
                 if (seesAllA && seesAllB) {
                   eliminations.add(Elimination(r, c, z));
@@ -86,8 +95,7 @@ class AlmostLockedSet extends Strategy {
                 strategy: StrategyType.almostLockedSet,
                 eliminations: eliminations,
                 involvedCells: involved,
-                description:
-                    'ALS-XZ: X=$x, Z=$z → eliminate $z',
+                description: 'ALS-XZ: X=$x, Z=$z → eliminate $z',
               );
             }
           }
@@ -111,8 +119,9 @@ class AlmostLockedSet extends Strategy {
   }
 
   void _findALSInHouse(List<Cell> house, List<_ALS> result) {
-    final emptyCells =
-        house.where((c) => c.isEmpty && c.candidates.isNotEmpty).toList();
+    final emptyCells = house
+        .where((c) => c.isEmpty && c.candidates.isNotEmpty)
+        .toList();
 
     // An ALS is N cells with N+1 candidates. Try sizes 1..4.
     for (var size = 1; size <= 4 && size <= emptyCells.length; size++) {
@@ -127,7 +136,6 @@ class AlmostLockedSet extends Strategy {
       }
     }
   }
-
 }
 
 class _ALS {

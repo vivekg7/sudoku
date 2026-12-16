@@ -55,10 +55,7 @@ class ForcingChain extends Strategy {
             return SolveStep(
               strategy: StrategyType.forcingChain,
               placements: [Placement(pos.$1, pos.$2, value)],
-              involvedCells: [
-                (row: r, col: c),
-                (row: pos.$1, col: pos.$2),
-              ],
+              involvedCells: [(row: r, col: c), (row: pos.$1, col: pos.$2)],
               description:
                   'Forcing Chain: all candidates at R${r + 1}C${c + 1} '
                   'force $value at R${pos.$1 + 1}C${pos.$2 + 1}',
@@ -169,7 +166,9 @@ class ForcingChain extends Strategy {
   }
 
   List<Elimination> _getEliminations(
-      Board original, Map<(int, int), int> outcome) {
+    Board original,
+    Map<(int, int), int> outcome,
+  ) {
     final elims = <Elimination>[];
     for (final entry in outcome.entries) {
       final (r, c) = entry.key;

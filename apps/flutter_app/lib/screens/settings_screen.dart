@@ -122,7 +122,10 @@ class SettingsScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.brightness_6_outlined, color: colorScheme.onSurfaceVariant),
+          Icon(
+            Icons.brightness_6_outlined,
+            color: colorScheme.onSurfaceVariant,
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -357,9 +360,8 @@ class SettingsScreen extends StatelessWidget {
           children: [
             Text(
               'Board layout',
-              style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(ctx).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
             Row(
@@ -397,7 +399,9 @@ class SettingsScreen extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isSelected ? colorScheme.primary : colorScheme.outlineVariant,
+            color: isSelected
+                ? colorScheme.primary
+                : colorScheme.outlineVariant,
             width: isSelected ? 2.5 : 1,
           ),
         ),
@@ -410,7 +414,9 @@ class SettingsScreen extends StatelessWidget {
               child: CustomPaint(
                 painter: _LayoutPreviewPainter(
                   layout: layout,
-                  color: isSelected ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                  color: isSelected
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -462,14 +468,15 @@ class SettingsScreen extends StatelessWidget {
             style: TextStyle(fontStyle: FontStyle.italic),
           ),
           SizedBox(height: 16),
-          Text(
-            'Philosophy',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
+          Text('Philosophy', style: TextStyle(fontWeight: FontWeight.w600)),
           SizedBox(height: 4),
           Text('\u2022 Offline-first \u2014 everything works without internet'),
-          Text('\u2022 Respect the player \u2014 hints are layered and intentional'),
-          Text('\u2022 Teach, don\'t tell \u2014 guide thinking, not just answers'),
+          Text(
+            '\u2022 Respect the player \u2014 hints are layered and intentional',
+          ),
+          Text(
+            '\u2022 Teach, don\'t tell \u2014 guide thinking, not just answers',
+          ),
           Text('\u2022 No bloat \u2014 no tracking, no ads, just sudoku'),
           SizedBox(height: 12),
           Text(
@@ -501,9 +508,8 @@ class SettingsScreen extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Export failed: $e')));
       }
     }
   }
@@ -529,9 +535,8 @@ class SettingsScreen extends StatelessWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Import failed: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Import failed: $e')));
       }
     }
   }
@@ -599,7 +604,11 @@ class _LayoutPreviewPainter extends CustomPainter {
       final y = r * cellSize;
       for (var c = 0; c < 3; c++) {
         final midX = (c + 0.5) * cellSize;
-        canvas.drawLine(Offset(midX - tickLen, y), Offset(midX + tickLen, y), tickPaint);
+        canvas.drawLine(
+          Offset(midX - tickLen, y),
+          Offset(midX + tickLen, y),
+          tickPaint,
+        );
       }
     }
 
@@ -608,7 +617,11 @@ class _LayoutPreviewPainter extends CustomPainter {
       final x = c * cellSize;
       for (var r = 0; r < 3; r++) {
         final midY = (r + 0.5) * cellSize;
-        canvas.drawLine(Offset(x, midY - tickLen), Offset(x, midY + tickLen), tickPaint);
+        canvas.drawLine(
+          Offset(x, midY - tickLen),
+          Offset(x, midY + tickLen),
+          tickPaint,
+        );
       }
     }
   }

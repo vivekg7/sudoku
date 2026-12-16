@@ -32,8 +32,11 @@ void main() {
     for (final difficulty in Difficulty.values) {
       for (var seed = 0; seed < 100; seed++) {
         final id = repo.pickQuoteId(difficulty, seed);
-        expect(repo.getById(id), isNotNull,
-            reason: 'invalid ID $id for $difficulty seed $seed');
+        expect(
+          repo.getById(id),
+          isNotNull,
+          reason: 'invalid ID $id for $difficulty seed $seed',
+        );
       }
     }
   });
@@ -60,8 +63,14 @@ void main() {
       tierCounts[quote.tier] = (tierCounts[quote.tier] ?? 0) + 1;
     }
     // Light should dominate (60%) but all tiers should appear.
-    expect(tierCounts[QuoteTier.light]!, greaterThan(tierCounts[QuoteTier.medium]!));
-    expect(tierCounts[QuoteTier.medium]!, greaterThan(tierCounts[QuoteTier.deep]!));
+    expect(
+      tierCounts[QuoteTier.light]!,
+      greaterThan(tierCounts[QuoteTier.medium]!),
+    );
+    expect(
+      tierCounts[QuoteTier.medium]!,
+      greaterThan(tierCounts[QuoteTier.deep]!),
+    );
     expect(tierCounts[QuoteTier.deep]!, greaterThan(0));
   });
 
@@ -73,8 +82,14 @@ void main() {
       tierCounts[quote.tier] = (tierCounts[quote.tier] ?? 0) + 1;
     }
     // Deep should dominate (65%) but all tiers should appear.
-    expect(tierCounts[QuoteTier.deep]!, greaterThan(tierCounts[QuoteTier.medium]!));
-    expect(tierCounts[QuoteTier.medium]!, greaterThan(tierCounts[QuoteTier.light]!));
+    expect(
+      tierCounts[QuoteTier.deep]!,
+      greaterThan(tierCounts[QuoteTier.medium]!),
+    );
+    expect(
+      tierCounts[QuoteTier.medium]!,
+      greaterThan(tierCounts[QuoteTier.light]!),
+    );
     expect(tierCounts[QuoteTier.light]!, greaterThan(0));
   });
 

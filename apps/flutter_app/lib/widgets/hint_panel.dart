@@ -83,34 +83,34 @@ class HintPanel extends StatelessWidget {
   }
 
   String _label(HintLevel level) => switch (level) {
-        HintLevel.nudge => 'NUDGE',
-        HintLevel.strategy => 'STRATEGY',
-        HintLevel.answer => 'ANSWER',
-      };
+    HintLevel.nudge => 'NUDGE',
+    HintLevel.strategy => 'STRATEGY',
+    HintLevel.answer => 'ANSWER',
+  };
 
   IconData _icon(HintLevel level) => switch (level) {
-        HintLevel.nudge => Icons.lightbulb_outline,
-        HintLevel.strategy => Icons.psychology_outlined,
-        HintLevel.answer => Icons.check_circle_outline,
-      };
+    HintLevel.nudge => Icons.lightbulb_outline,
+    HintLevel.strategy => Icons.psychology_outlined,
+    HintLevel.answer => Icons.check_circle_outline,
+  };
 
   Color _bgColor(HintLevel level, SudokuColors sc) => switch (level) {
-        HintLevel.nudge => sc.nudgeBg,
-        HintLevel.strategy => sc.strategyBg,
-        HintLevel.answer => sc.answerBg,
-      };
+    HintLevel.nudge => sc.nudgeBg,
+    HintLevel.strategy => sc.strategyBg,
+    HintLevel.answer => sc.answerBg,
+  };
 
   Color _borderColor(HintLevel level, SudokuColors sc) => switch (level) {
-        HintLevel.nudge => sc.nudgeBorder,
-        HintLevel.strategy => sc.strategyBorder,
-        HintLevel.answer => sc.answerBorder,
-      };
+    HintLevel.nudge => sc.nudgeBorder,
+    HintLevel.strategy => sc.strategyBorder,
+    HintLevel.answer => sc.answerBorder,
+  };
 
   Color _accentColor(HintLevel level, SudokuColors sc) => switch (level) {
-        HintLevel.nudge => sc.nudgeAccent,
-        HintLevel.strategy => sc.strategyAccent,
-        HintLevel.answer => sc.answerAccent,
-      };
+    HintLevel.nudge => sc.nudgeAccent,
+    HintLevel.strategy => sc.strategyAccent,
+    HintLevel.answer => sc.answerAccent,
+  };
 
   Widget _buildHintText(BuildContext context, String text, HintLevel level) {
     // At strategy level, make the strategy name tappable if a guide exists.
@@ -133,9 +133,8 @@ class HintPanel extends StatelessWidget {
                   child: GestureDetector(
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => StrategyWalkthroughScreen(
-                          strategy: strategy,
-                        ),
+                        builder: (_) =>
+                            StrategyWalkthroughScreen(strategy: strategy),
                       ),
                     ),
                     child: Text(
@@ -206,8 +205,7 @@ class HintPanel extends StatelessWidget {
                         minimumSize: const Size(0, 32),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child:
-                          const Text('Skip', style: TextStyle(fontSize: 12)),
+                      child: const Text('Skip', style: TextStyle(fontSize: 12)),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
@@ -217,8 +215,10 @@ class HintPanel extends StatelessWidget {
                         minimumSize: const Size(0, 32),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text('Auto-fill notes',
-                          style: TextStyle(fontSize: 12)),
+                      child: const Text(
+                        'Auto-fill notes',
+                        style: TextStyle(fontSize: 12),
+                      ),
                     ),
                   ],
                 ),
@@ -282,10 +282,7 @@ class HintPanel extends StatelessWidget {
             children: [
               Text(
                 'More',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: colorScheme.primary,
-                ),
+                style: TextStyle(fontSize: 12, color: colorScheme.primary),
               ),
               const SizedBox(height: 1),
               SizedBox(

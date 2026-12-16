@@ -44,8 +44,9 @@ class XYChain extends Strategy {
       for (final startValue in startCands) {
         // startValue is the "free" end of the chain at the start.
         // We need to find a chain ending with startValue as the free end too.
-        final otherValue =
-            startCands[0] == startValue ? startCands[1] : startCands[0];
+        final otherValue = startCands[0] == startValue
+            ? startCands[1]
+            : startCands[0];
 
         // DFS: track current cell, the candidate we entered with (the
         // shared one), and visited cells.
@@ -77,8 +78,7 @@ class XYChain extends Strategy {
       if (visited.contains(next)) continue;
 
       // The shared candidate between current and next.
-      final shared =
-          current.candidates.intersection(next.candidates);
+      final shared = current.candidates.intersection(next.candidates);
       if (shared.length != 1) continue;
       if (shared.first != exitCandidate) continue;
 
@@ -117,8 +117,9 @@ class XYChain extends Strategy {
           return SolveStep(
             strategy: StrategyType.xyChain,
             eliminations: eliminations,
-            involvedCells:
-                newChain.map((c) => (row: c.row, col: c.col)).toList(),
+            involvedCells: newChain
+                .map((c) => (row: c.row, col: c.col))
+                .toList(),
             description:
                 'XY-Chain: ${newChain.map((c) => 'R${c.row + 1}C${c.col + 1}').join('→')} '
                 '→ eliminate $targetValue',
@@ -142,5 +143,4 @@ class XYChain extends Strategy {
     }
     return null;
   }
-
 }

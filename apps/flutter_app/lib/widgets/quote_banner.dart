@@ -24,7 +24,8 @@ class QuoteBanner extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontStyle: FontStyle.italic,
-          color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+          color: Theme.of(context).colorScheme.onSurfaceVariant
+              .withValues(alpha: 0.7),
           height: 1.4,
         ),
       ),

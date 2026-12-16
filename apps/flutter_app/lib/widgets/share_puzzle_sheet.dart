@@ -100,9 +100,7 @@ class _SharePuzzleSheetState extends State<_SharePuzzleSheet> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.share, size: 18),
                     label: const Text('Share Image'),
@@ -120,17 +118,17 @@ class _SharePuzzleSheetState extends State<_SharePuzzleSheet> {
     Clipboard.setData(ClipboardData(text: _puzzleCode));
     if (mounted) {
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Puzzle code copied')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Puzzle code copied')));
     }
   }
 
   Future<void> _shareImage() async {
     setState(() => _sharing = true);
     try {
-      final boundary = _repaintKey.currentContext!.findRenderObject()
-          as RenderRepaintBoundary;
+      final boundary =
+          _repaintKey.currentContext!.findRenderObject()
+              as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3.0);
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       if (byteData == null) return;
@@ -143,7 +141,8 @@ class _SharePuzzleSheetState extends State<_SharePuzzleSheet> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: 'Can you solve this ${widget.puzzle.difficulty.label} '
+          text:
+              'Can you solve this ${widget.puzzle.difficulty.label} '
               'Sudoku puzzle?',
         ),
       );

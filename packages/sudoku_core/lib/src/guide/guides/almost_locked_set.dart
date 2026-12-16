@@ -29,7 +29,8 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 final almostLockedSetGuide = StrategyGuide(
   strategy: StrategyType.almostLockedSet,
   difficulty: Difficulty.master,
-  intro: 'Two groups of cells, each "almost locked" (N cells with N+1 '
+  intro:
+      'Two groups of cells, each "almost locked" (N cells with N+1 '
       'candidates), sharing two common digits - one digit can be '
       'eliminated from cells seeing both groups.',
   board: [
@@ -51,41 +52,44 @@ final almostLockedSetGuide = StrategyGuide(
     6 * 9 + 0: {2, 4},
     6 * 9 + 1: {4, 8},
     // Target: sees Z=8 holders (1,1) and (6,1) via col 1
-    3 * 9 + 1: {1, 8, 9},       // will be eliminated
+    3 * 9 + 1: {1, 8, 9}, // will be eliminated
   }),
   steps: [
     GuideStep(
-      caption: 'An Almost Locked Set (ALS) is a group of N cells '
+      caption:
+          'An Almost Locked Set (ALS) is a group of N cells '
           'with N+1 candidates. Here are two such groups.',
       highlightCells: {(1, 0), (1, 1), (6, 0), (6, 1)},
     ),
     GuideStep(
-      caption: 'ALS A: two cells in row 2 with candidates '
+      caption:
+          'ALS A: two cells in row 2 with candidates '
           '{2, 5} and {5, 8} - three candidates total in two cells. '
           'If you fixed any one candidate, the rest would be locked.',
       colorACells: {(1, 0), (1, 1)},
       highlightCandidates: {(1, 0, 2), (1, 0, 5), (1, 1, 5), (1, 1, 8)},
     ),
     GuideStep(
-      caption: 'ALS B: two cells in row 7 with candidates '
+      caption:
+          'ALS B: two cells in row 7 with candidates '
           '{2, 4} and {4, 8} - three candidates in two cells.',
       colorACells: {(1, 0), (1, 1)},
       colorBCells: {(6, 0), (6, 1)},
       highlightCandidates: {(6, 0, 2), (6, 0, 4), (6, 1, 4), (6, 1, 8)},
     ),
     GuideStep(
-      caption: 'The two groups share candidate 2 via column 1 - '
+      caption:
+          'The two groups share candidate 2 via column 1 - '
           'cells that can see each other. This is the '
           '"restricted common" (X). They also share candidate 8 '
           'via column 2 - this is Z.',
       colorACells: {(1, 0), (1, 1)},
       colorBCells: {(6, 0), (6, 1)},
-      highlightCandidates: {
-        (1, 0, 2), (6, 0, 2), (1, 1, 8), (6, 1, 8),
-      },
+      highlightCandidates: {(1, 0, 2), (6, 0, 2), (1, 1, 8), (6, 1, 8)},
     ),
     GuideStep(
-      caption: 'Because X=2 is restricted (the groups see each other '
+      caption:
+          'Because X=2 is restricted (the groups see each other '
           'on 2), at most one group can contain 2. This forces '
           'Z=8 into one of the groups. So 8 must be in one '
           'of the Z-holders.',
@@ -94,7 +98,8 @@ final almostLockedSetGuide = StrategyGuide(
       highlightCandidates: {(1, 1, 8), (6, 1, 8)},
     ),
     GuideStep(
-      caption: 'Any cell seeing all Z-holders can\'t have 8. '
+      caption:
+          'Any cell seeing all Z-holders can\'t have 8. '
           'This cell shares a column with both.',
       colorACells: {(1, 0), (1, 1)},
       colorBCells: {(6, 0), (6, 1)},
@@ -108,7 +113,8 @@ final almostLockedSetGuide = StrategyGuide(
       eliminateCandidates: {(3, 1, 8)},
     ),
     GuideStep(
-      caption: 'ALS-XZ: two almost locked sets share a restricted '
+      caption:
+          'ALS-XZ: two almost locked sets share a restricted '
           'common (X) and another common (Z). Z gets eliminated '
           'from cells seeing all Z-holders in both groups.',
     ),

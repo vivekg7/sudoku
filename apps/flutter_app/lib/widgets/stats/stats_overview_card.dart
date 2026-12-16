@@ -24,10 +24,7 @@ class StatsOverviewCard extends StatelessWidget {
           '${(slice.noHintRate * 100).toStringAsFixed(0)}%',
         ),
         StatRow('Total mistakes', '${slice.totalMistakes}'),
-        StatRow(
-          'Avg mistakes/game',
-          slice.averageMistakes.toStringAsFixed(1),
-        ),
+        StatRow('Avg mistakes/game', slice.averageMistakes.toStringAsFixed(1)),
       ],
     );
   }

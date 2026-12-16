@@ -3,10 +3,10 @@ import 'package:test/test.dart';
 
 /// Helper: extracts a [Hint] from a [HintResult], or returns null.
 Hint? _extractHint(HintResult result) => switch (result) {
-      HintFound(:final hint) => hint,
-      HintNeedsCandidates(:final placementHint) => placementHint,
-      HintNotAvailable() => null,
-    };
+  HintFound(:final hint) => hint,
+  HintNeedsCandidates(:final placementHint) => placementHint,
+  HintNotAvailable() => null,
+};
 
 /// Creates a board with candidates already filled so the hint generator
 /// goes through the candidate-aware path.
@@ -115,8 +115,10 @@ void main() {
       final hint = _extractHint(hintGen.generateHint(board))!;
 
       // Nudge should mention a region (box, row, or column) but not "R_C_".
-      expect(hint.nudge,
-          anyOf(contains('box'), contains('row'), contains('column')));
+      expect(
+        hint.nudge,
+        anyOf(contains('box'), contains('row'), contains('column')),
+      );
       expect(hint.nudge, isNot(contains('R')));
     });
 

@@ -36,19 +36,39 @@ class _StatsLeaderboardCardState extends State<StatsLeaderboardCard> {
           segments: const [
             ButtonSegment(
               value: null,
-              label: Text('All', maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
+              label: Text(
+                'All',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+              ),
             ),
             ButtonSegment(
               value: 'none',
-              label: Text('None', maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
+              label: Text(
+                'None',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+              ),
             ),
             ButtonSegment(
               value: 'custom',
-              label: Text('Custom', maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
+              label: Text(
+                'Custom',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+              ),
             ),
             ButtonSegment(
               value: 'full',
-              label: Text('Full', maxLines: 1, softWrap: false, overflow: TextOverflow.fade),
+              label: Text(
+                'Full',
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.fade,
+              ),
             ),
           ],
           selected: {_assistFilter},
@@ -108,10 +128,7 @@ class _LeaderboardEntry extends StatelessWidget {
           : null,
       child: Row(
         children: [
-          SizedBox(
-            width: 28,
-            child: _rankBadge(context),
-          ),
+          SizedBox(width: 28, child: _rankBadge(context)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -125,10 +142,7 @@ class _LeaderboardEntry extends StatelessWidget {
           ),
           Text(
             _formatDate(game.playedAt),
-            style: TextStyle(
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+            style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
           ),
           const SizedBox(width: 8),
           _hintChip(context),
@@ -149,8 +163,8 @@ class _LeaderboardEntry extends StatelessWidget {
           color: rank == 1
               ? colorScheme.primary
               : rank == 2
-                  ? colorScheme.tertiary
-                  : colorScheme.secondary,
+              ? colorScheme.tertiary
+              : colorScheme.secondary,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -162,8 +176,8 @@ class _LeaderboardEntry extends StatelessWidget {
             color: rank == 1
                 ? colorScheme.onPrimary
                 : rank == 2
-                    ? colorScheme.onTertiary
-                    : colorScheme.onSecondary,
+                ? colorScheme.onTertiary
+                : colorScheme.onSecondary,
           ),
         ),
       );
@@ -171,16 +185,23 @@ class _LeaderboardEntry extends StatelessWidget {
     return Text(
       '$rank',
       textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: 13,
-        color: colorScheme.onSurfaceVariant,
-      ),
+      style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
     );
   }
 
   static const _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
 
   String _formatDate(DateTime d) => '${_months[d.month - 1]} ${d.day}';
@@ -196,10 +217,7 @@ class _LeaderboardEntry extends StatelessWidget {
       ),
       child: Text(
         '${game.mistakeCount}',
-        style: TextStyle(
-          fontSize: 11,
-          color: colorScheme.onErrorContainer,
-        ),
+        style: TextStyle(fontSize: 11, color: colorScheme.onErrorContainer),
       ),
     );
   }
@@ -221,10 +239,7 @@ class _LeaderboardEntry extends StatelessWidget {
       ),
       child: Text(
         '${game.totalHints}',
-        style: TextStyle(
-          fontSize: 11,
-          color: colorScheme.onSurfaceVariant,
-        ),
+        style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
       ),
     );
   }

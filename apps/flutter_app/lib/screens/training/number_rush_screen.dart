@@ -57,10 +57,9 @@ class _NumberRushScreenState extends State<NumberRushScreen>
   @override
   void initState() {
     super.initState();
-    final best =
-        widget.trainingStorage.getBest(
-          TrainingStorageService.numberRushKey(widget.mode),
-        );
+    final best = widget.trainingStorage.getBest(
+      TrainingStorageService.numberRushKey(widget.mode),
+    );
     _bestStreak = best?.streak;
     _timeAllowedMs = widget.mode.timeForRound(0);
 
@@ -110,11 +109,7 @@ class _NumberRushScreenState extends State<NumberRushScreen>
     final cells = List<int?>.from(digits);
     cells[removeIndex] = null;
 
-    _challenge = _RushChallenge(
-      houseType: type,
-      cells: cells,
-      answer: answer,
-    );
+    _challenge = _RushChallenge(houseType: type, cells: cells, answer: answer);
   }
 
   void _onNumberTap(int value) {
@@ -197,8 +192,7 @@ class _NumberRushScreenState extends State<NumberRushScreen>
           children: [
             // Score row.
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -254,8 +248,7 @@ class _NumberRushScreenState extends State<NumberRushScreen>
                     child: LinearProgressIndicator(
                       value: remaining,
                       minHeight: 8,
-                      backgroundColor:
-                          colorScheme.surfaceContainerHighest,
+                      backgroundColor: colorScheme.surfaceContainerHighest,
                       color: barColor,
                     ),
                   );
@@ -314,18 +307,14 @@ class _NumberRushScreenState extends State<NumberRushScreen>
   Widget _buildLinearHouse(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isCircular = widget.settings.boardLayout == BoardLayout.circular;
-    final label =
-        _challenge.houseType == HouseType.row ? 'Row' : 'Column';
+    final label = _challenge.houseType == HouseType.row ? 'Row' : 'Column';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 8),
         Center(
@@ -419,7 +408,11 @@ class _NumberRushScreenState extends State<NumberRushScreen>
                       child: Padding(
                         padding: const EdgeInsets.all(3),
                         child: _rushNumberButton(
-                            context, i, isCircular, colorScheme),
+                          context,
+                          i,
+                          isCircular,
+                          colorScheme,
+                        ),
                       ),
                     ),
                 ],
@@ -434,7 +427,11 @@ class _NumberRushScreenState extends State<NumberRushScreen>
                       child: Padding(
                         padding: const EdgeInsets.all(3),
                         child: _rushNumberButton(
-                            context, i, isCircular, colorScheme),
+                          context,
+                          i,
+                          isCircular,
+                          colorScheme,
+                        ),
                       ),
                     ),
                   const Spacer(),

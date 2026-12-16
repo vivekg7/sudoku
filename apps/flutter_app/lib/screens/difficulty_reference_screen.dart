@@ -70,11 +70,11 @@ class _DifficultyCard extends StatelessWidget {
                 ),
                 onPressed: hasGuide
                     ? () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                StrategyWalkthroughScreen(strategy: strategy),
-                          ),
-                        )
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              StrategyWalkthroughScreen(strategy: strategy),
+                        ),
+                      )
                     : null,
               );
             }).toList(),

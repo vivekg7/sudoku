@@ -10,12 +10,12 @@ void main() {
     });
 
     Move makeMove(int row, int col, int value) => Move(
-          row: row,
-          col: col,
-          type: MoveType.setValue,
-          previousValue: 0,
-          newValue: value,
-        );
+      row: row,
+      col: col,
+      type: MoveType.setValue,
+      previousValue: 0,
+      newValue: value,
+    );
 
     test('starts empty', () {
       expect(history.canUndo, false);

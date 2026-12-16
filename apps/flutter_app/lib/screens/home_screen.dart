@@ -50,30 +50,31 @@ class HomeScreen extends StatelessWidget {
                 for (final difficulty in Difficulty.values) ...[
                   SizedBox(
                     width: 220,
-                    child: Builder(builder: (context) {
-                      final colorScheme = Theme.of(context).colorScheme;
-                      // 0.0 (Beginner) to 1.0 (Master)
-                      final t = difficulty.index /
-                          (Difficulty.values.length - 1);
-                      final bg = Color.lerp(
-                        colorScheme.secondaryContainer,
-                        colorScheme.primary.withValues(alpha: 0.10),
-                        t,
-                      )!;
-                      return FilledButton.tonal(
-                        onPressed: () => _startGame(context, difficulty),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: bg,
-                          foregroundColor: colorScheme.onSurface,
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        child: Text(
-                          difficulty.label,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                      );
-                    }),
+                    child: Builder(
+                      builder: (context) {
+                        final colorScheme = Theme.of(context).colorScheme;
+                        // 0.0 (Beginner) to 1.0 (Master)
+                        final t =
+                            difficulty.index / (Difficulty.values.length - 1);
+                        final bg = Color.lerp(
+                          colorScheme.secondaryContainer,
+                          colorScheme.primary.withValues(alpha: 0.10),
+                          t,
+                        )!;
+                        return FilledButton.tonal(
+                          onPressed: () => _startGame(context, difficulty),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: bg,
+                            foregroundColor: colorScheme.onSurface,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          child: Text(
+                            difficulty.label,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                   const SizedBox(height: 10),
                 ],
@@ -160,10 +161,7 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -193,28 +191,23 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openHowToSolve(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const HowToSolveScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const HowToSolveScreen()));
   }
 
   void _openStrategyGuide(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const StrategyGuideScreen()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const StrategyGuideScreen()));
   }
 
   void _openStats(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => StatsScreen(storage: storage)),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => StatsScreen(storage: storage)));
   }
 
   void _openPdfExport(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PdfExportScreen(settings: settings),
-      ),
+      MaterialPageRoute(builder: (_) => PdfExportScreen(settings: settings)),
     );
   }
 
@@ -229,10 +222,7 @@ class HomeScreen extends StatelessWidget {
   void _openSavedGames(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SavedGamesScreen(
-          storage: storage,
-          settings: settings,
-        ),
+        builder: (_) => SavedGamesScreen(storage: storage, settings: settings),
       ),
     );
   }
@@ -240,10 +230,7 @@ class HomeScreen extends StatelessWidget {
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => SettingsScreen(
-          settings: settings,
-          storage: storage,
-        ),
+        builder: (_) => SettingsScreen(settings: settings, storage: storage),
       ),
     );
   }
