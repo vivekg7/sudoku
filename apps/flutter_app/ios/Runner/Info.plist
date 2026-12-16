@@ -48,7 +48,11 @@
 			</dict>
 		</dict>
 		<key>NSCameraUsageDescription</key>
-		<string>Camera access is needed to scan QR codes on printed puzzles.</string>
+		<string>Camera access is needed to scan QR codes on printed puzzles. Frames are read on your device and never stored or sent.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Sudoku never records audio. iOS asks for this text because the camera library used for QR scanning can also record video with sound.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Lets you open a photo or screenshot of a printed puzzle's QR code.</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UILaunchStoryboardName</key>
