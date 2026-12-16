@@ -25,7 +25,8 @@ void main() {
     settings.setShowTimer(false);
     await settings.flush();
 
-    final json = jsonDecode(settingsFile().readAsStringSync());
+    final json =
+        jsonDecode(settingsFile().readAsStringSync()) as Map<String, dynamic>;
     expect(json['version'], SettingsService.schemaVersion);
 
     final reopened = await open();

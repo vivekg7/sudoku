@@ -177,8 +177,8 @@ void main() {
   test('a file from a newer app is rejected with a clear message', () {
     final newer = jsonEncode({
       'version': DataExport.currentVersion + 1,
-      'stats': {'games': []},
-      'puzzles': {'entries': []},
+      'stats': {'games': <Object?>[]},
+      'puzzles': {'entries': <Object?>[]},
     });
     expect(
       tablet.transfer.readImport(newer),
@@ -214,13 +214,13 @@ void main() {
             'difficulty': 'easy',
             'solveTimeSeconds': 60,
             'completed': true,
-            'hintsByLevel': {},
-            'hintsByStrategy': {},
+            'hintsByLevel': <String, int>{},
+            'hintsByStrategy': <String, int>{},
             'playedAt': '2026-01-01T09:00:00.000',
           },
         ],
       },
-      'puzzles': {'entries': []},
+      'puzzles': {'entries': <Object?>[]},
     });
     final preview = await tablet.transfer.readImport(v1);
     expect(preview.hasSettings, isFalse);

@@ -83,7 +83,7 @@ class _DifficultyCard extends StatelessWidget {
                 ),
                 onPressed: hasGuide
                     ? () => Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) =>
                               StrategyWalkthroughScreen(strategy: strategy),
                         ),

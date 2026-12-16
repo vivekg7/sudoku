@@ -71,7 +71,7 @@ class BullsAndCowsResultsScreen extends StatelessWidget {
         const SizedBox(height: 16),
       ],
       onPlayAgain: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => BullsAndCowsScreen(
             mode: mode,
             settings: settings,

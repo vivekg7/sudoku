@@ -223,7 +223,7 @@ class _CandidateKillerScreenState extends State<CandidateKillerScreen>
     if (!mounted) return;
     final current = challenge!;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => CandidateKillerResultsScreen(
           score: score,
           rank: rank,

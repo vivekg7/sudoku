@@ -98,7 +98,7 @@ class _NumberRushScreenState extends State<NumberRushScreen>
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => NumberRushResultsScreen(
           score: score,
           rank: rank,

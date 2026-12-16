@@ -188,7 +188,7 @@ class SavedGamesScreen extends StatelessWidget {
 
   void _resumeGame(BuildContext context, PuzzleEntry entry) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => GameScreen(
           difficulty: entry.puzzle.difficulty,
           storage: storage,
@@ -229,7 +229,7 @@ class SavedGamesScreen extends StatelessWidget {
     // Deleting a game in progress gives up on it; an untouched bookmark
     // (never played, or reset after a solve) was never a game.
     final abandons = entry.hasProgress;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
         child: Padding(

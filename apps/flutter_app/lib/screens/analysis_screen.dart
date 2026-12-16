@@ -424,7 +424,7 @@ class _StrategySummarySection extends StatelessWidget {
             child: GestureDetector(
               onTap: hasGuide
                   ? () => Navigator.of(context).push(
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (_) =>
                             StrategyWalkthroughScreen(strategy: sc.strategy),
                       ),
@@ -779,7 +779,7 @@ class _StepCard extends StatelessWidget {
                   child: GestureDetector(
                     onTap: hasGuide
                         ? () => Navigator.of(context).push(
-                            MaterialPageRoute(
+                            MaterialPageRoute<void>(
                               builder: (_) => StrategyWalkthroughScreen(
                                 strategy: step.strategy,
                               ),

@@ -101,7 +101,9 @@ class StrategyGuideScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: GestureDetector(
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const DifficultyReferenceScreen()),
+          MaterialPageRoute<void>(
+            builder: (_) => const DifficultyReferenceScreen(),
+          ),
         ),
         child: Container(
           padding: const EdgeInsets.all(14),
@@ -133,7 +135,7 @@ class StrategyGuideScreen extends StatelessWidget {
 
   void _openWalkthrough(BuildContext context, StrategyType strategy) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => StrategyWalkthroughScreen(strategy: strategy),
       ),
     );

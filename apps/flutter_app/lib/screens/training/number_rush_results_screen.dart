@@ -94,7 +94,7 @@ class NumberRushResultsScreen extends StatelessWidget {
         ],
       ],
       onPlayAgain: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => NumberRushScreen(
             mode: mode,
             settings: settings,

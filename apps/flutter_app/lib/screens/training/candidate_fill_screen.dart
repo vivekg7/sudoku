@@ -181,7 +181,7 @@ class _CandidateFillScreenState extends State<CandidateFillScreen>
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => CandidateFillResultsScreen(
           score: score,
           rank: rank,

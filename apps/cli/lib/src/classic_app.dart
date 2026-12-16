@@ -25,7 +25,7 @@ class ClassicApp {
         case LoadGameAction():
           final saved = loadSave();
           if (saved != null) play(saved.puzzle, saved: saved);
-        case ExportPdfAction action:
+        case final ExportPdfAction action:
           await exportPdf(
             outputPath: action.outputPath,
             difficulty: action.difficulty,

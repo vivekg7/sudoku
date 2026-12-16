@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sudoku_core/sudoku_core.dart';
@@ -318,9 +320,11 @@ class _GameScreenState extends State<GameScreen>
     );
     if (!confirmed || !mounted) return;
     _gameState.analyzePuzzle();
-    // Also finishes the saved entry (see _recordStats).
-    _recordStats();
-    _openAnalysis();
+    // Also finishes the saved entry (see _recordStats). The puzzle is now
+    // solved, so nothing else writes this entry; let the save run alongside
+    // computing the analysis.
+    unawaited(_recordStats());
+    await _openAnalysis();
   }
 
   /// Computes the analysis in the background, then opens it.
@@ -343,7 +347,7 @@ class _GameScreenState extends State<GameScreen>
     setState(() => _analysisLoading = false);
 
     await Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => AnalysisScreen(
           analysis: analysis,
           puzzle: puzzle,
@@ -699,7 +703,7 @@ class _GameScreenState extends State<GameScreen>
         confirmLabel: 'Show answer',
       ),
     );
-    if (confirmed && mounted) _gameState.requestHint();
+    if (confirmed && mounted) await _gameState.requestHint();
   }
 
   void _checkSolved() {

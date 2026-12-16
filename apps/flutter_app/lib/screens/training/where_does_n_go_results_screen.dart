@@ -70,7 +70,7 @@ class WhereDoesNGoResultsScreen extends StatelessWidget {
         const SizedBox(height: 24),
       ],
       onPlayAgain: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => WhereDoesNGoScreen(
             mode: mode,
             settings: settings,

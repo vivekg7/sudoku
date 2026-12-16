@@ -150,7 +150,7 @@ class HintPanel extends StatelessWidget {
                     link: true,
                     child: GestureDetector(
                       onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MaterialPageRoute<void>(
                           builder: (_) =>
                               StrategyWalkthroughScreen(strategy: strategy),
                         ),

@@ -160,7 +160,7 @@ class NumberPad extends StatelessWidget {
       ),
     );
 
-    Widget button = isCircular
+    final Widget button = isCircular
         ? AspectRatio(
             aspectRatio: 1.0,
             child: Material(
@@ -228,7 +228,7 @@ class NumberPad extends StatelessWidget {
 
     final icon = Icon(Icons.backspace_outlined, size: 22, color: iconColor);
 
-    Widget button = isCircular
+    final Widget button = isCircular
         ? AspectRatio(
             aspectRatio: 1.0,
             child: Material(

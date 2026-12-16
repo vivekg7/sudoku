@@ -69,7 +69,8 @@ void main() {
     final raw = jsonDecode(
       File('${dir.path}/${TrainingStorageService.fileName}').readAsStringSync(),
     ) as Map<String, dynamic>;
-    expect((raw[bullsKey] as List).single['playedAt'], endsWith('Z'));
+    final entry = (raw[bullsKey] as List).single as Map<String, dynamic>;
+    expect(entry['playedAt'], endsWith('Z'));
 
     final reopened = await open();
     expect(reopened.lastPlayedKey, bullsKey);

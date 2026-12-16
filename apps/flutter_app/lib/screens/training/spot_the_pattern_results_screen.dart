@@ -109,7 +109,7 @@ class SpotThePatternResultsScreen extends StatelessWidget {
           ),
       ],
       onPlayAgain: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => SpotThePatternScreen(
             mode: mode,
             settings: settings,

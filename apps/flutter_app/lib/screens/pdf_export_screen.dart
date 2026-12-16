@@ -231,7 +231,7 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
       if (!mounted) return;
       setState(() => _generating = false);
       Navigator.of(context).push(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) =>
               _PdfPreviewScreen(pdfBytes: bytes, fileName: _pdfFileName),
         ),

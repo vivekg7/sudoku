@@ -84,7 +84,7 @@ class CandidateKillerResultsScreen extends StatelessWidget {
           ),
       ],
       onPlayAgain: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => CandidateKillerScreen(
             mode: mode,
             settings: settings,

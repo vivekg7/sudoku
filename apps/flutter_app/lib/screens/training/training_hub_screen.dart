@@ -116,7 +116,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         label: mode.label,
         storageKey: TrainingStorageService.numberRushKey(mode),
         onStart: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => NumberRushScreen(
               mode: mode,
               settings: widget.settings,
@@ -133,7 +133,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         label: mode.label,
         storageKey: TrainingStorageService.whereDoesNGoKey(mode),
         onStart: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => WhereDoesNGoScreen(
               mode: mode,
               settings: widget.settings,
@@ -150,7 +150,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         label: mode.label,
         storageKey: TrainingStorageService.candidateFillKey(mode),
         onStart: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => CandidateFillScreen(
               mode: mode,
               settings: widget.settings,
@@ -167,7 +167,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         label: mode.label,
         storageKey: TrainingStorageService.bullsAndCowsKey(mode),
         onStart: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => BullsAndCowsScreen(
               mode: mode,
               settings: widget.settings,
@@ -184,7 +184,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         label: mode.label,
         storageKey: TrainingStorageService.spotThePatternKey(mode),
         onStart: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => SpotThePatternScreen(
               mode: mode,
               settings: widget.settings,
@@ -201,7 +201,7 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
         label: mode.label,
         storageKey: TrainingStorageService.candidateKillerKey(mode),
         onStart: () => Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => CandidateKillerScreen(
               mode: mode,
               settings: widget.settings,

@@ -88,7 +88,7 @@ class LaunchPad extends StatelessWidget {
         child: TextButton(
           onPressed: () =>
               Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => screen)),
+                  .push(MaterialPageRoute<void>(builder: (_) => screen)),
           child: const Text('launch'),
         ),
       ),

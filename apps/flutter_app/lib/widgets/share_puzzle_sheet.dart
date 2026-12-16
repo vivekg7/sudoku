@@ -14,7 +14,7 @@ void showSharePuzzleSheet({
   required BuildContext context,
   required Puzzle puzzle,
 }) {
-  showModalBottomSheet(
+  showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (ctx) => _SharePuzzleSheet(puzzle: puzzle),

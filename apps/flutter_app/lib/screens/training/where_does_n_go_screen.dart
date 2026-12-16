@@ -119,7 +119,7 @@ class _WhereDoesNGoScreenState extends State<WhereDoesNGoScreen>
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => WhereDoesNGoResultsScreen(
           score: score,
           rank: rank,

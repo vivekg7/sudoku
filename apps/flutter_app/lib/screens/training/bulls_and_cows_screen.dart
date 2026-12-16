@@ -171,7 +171,7 @@ class _BullsAndCowsScreenState extends State<BullsAndCowsScreen>
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => BullsAndCowsResultsScreen(
           score: score,
           rank: rank,

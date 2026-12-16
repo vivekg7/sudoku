@@ -380,7 +380,7 @@ class SettingsScreen extends StatelessWidget {
   void _showLayoutPicker(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
@@ -474,7 +474,7 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _showAbout(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AboutDialog(
         applicationName: 'Sudoku',

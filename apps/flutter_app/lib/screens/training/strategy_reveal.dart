@@ -74,7 +74,7 @@ class StrategyReveal extends StatelessWidget {
         if (guide != null)
           TextButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (_) => StrategyWalkthroughScreen(strategy: strategy),
               ),
             ),

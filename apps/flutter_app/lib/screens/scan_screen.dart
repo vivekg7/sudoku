@@ -407,7 +407,7 @@ class _ScanScreenState extends State<ScanScreen> {
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => GameScreen(
           difficulty: puzzle.difficulty,
           storage: widget.storage,

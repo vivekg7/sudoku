@@ -147,7 +147,7 @@ class HowToSolveScreen extends StatelessWidget {
                 // --- Closing ---
                 GestureDetector(
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const StrategyGuideScreen(),
                     ),
                   ),
@@ -191,7 +191,7 @@ class HowToSolveScreen extends StatelessWidget {
                 // --- Difficulty levels link ---
                 GestureDetector(
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (_) => const DifficultyReferenceScreen(),
                     ),
                   ),

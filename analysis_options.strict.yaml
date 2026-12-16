@@ -1,0 +1,17 @@
+# Stricter checks shared by every package in the workspace; each package's
+# analysis_options.yaml includes this file after its base lint set.
+analyzer:
+  language:
+    # No implicit downcasts from dynamic: decoding JSON must cast
+    # explicitly, which is where malformed saved data would otherwise slip
+    # through.
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    # A dropped Future hides failures (saves, isolate work) and races.
+    - unawaited_futures
+    - avoid_dynamic_calls
+    - prefer_final_locals

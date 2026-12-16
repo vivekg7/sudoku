@@ -251,7 +251,7 @@ class HomeScreen extends StatelessWidget {
 
   void _startGame(BuildContext context, Difficulty difficulty) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => GameScreen(
           difficulty: difficulty,
           storage: storage,
@@ -263,7 +263,7 @@ class HomeScreen extends StatelessWidget {
 
   void _resumeGame(BuildContext context, PuzzleEntry entry) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => GameScreen(
           difficulty: entry.puzzle.difficulty,
           storage: storage,
@@ -277,7 +277,7 @@ class HomeScreen extends StatelessWidget {
 
   void _openTraining(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => TrainingHubScreen(
           settings: settings,
           trainingStorage: trainingStorage,
@@ -287,29 +287,34 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openHowToSolve(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const HowToSolveScreen()));
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const HowToSolveScreen()));
   }
 
   void _openStrategyGuide(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => const StrategyGuideScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const StrategyGuideScreen()),
+    );
   }
 
   void _openStats(BuildContext context) {
-    Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => StatsScreen(storage: storage)));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => StatsScreen(storage: storage)),
+    );
   }
 
   void _openPdfExport(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => PdfExportScreen(settings: settings)),
+      MaterialPageRoute<void>(
+        builder: (_) => PdfExportScreen(settings: settings),
+      ),
     );
   }
 
   void _openScan(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => ScanScreen(storage: storage, settings: settings),
       ),
     );
@@ -317,7 +322,7 @@ class HomeScreen extends StatelessWidget {
 
   void _openSavedGames(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => SavedGamesScreen(storage: storage, settings: settings),
       ),
     );
@@ -325,7 +330,7 @@ class HomeScreen extends StatelessWidget {
 
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => SettingsScreen(
           settings: settings,
           storage: storage,

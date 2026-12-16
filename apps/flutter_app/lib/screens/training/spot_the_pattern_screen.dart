@@ -140,7 +140,7 @@ class _SpotThePatternScreenState extends State<SpotThePatternScreen>
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => SpotThePatternResultsScreen(
           score: score,
           rank: rank,

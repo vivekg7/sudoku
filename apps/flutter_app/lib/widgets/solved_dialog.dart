@@ -33,7 +33,7 @@ void showSolvedDialog({
   VoidCallback? onAnalysis,
 }) {
   final praise = _solvedWords[Random().nextInt(_solvedWords.length)];
-  showDialog(
+  showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _SolvedDialog(

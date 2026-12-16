@@ -113,7 +113,7 @@ class CandidateFillResultsScreen extends StatelessWidget {
         const SizedBox(height: 8),
       ],
       onPlayAgain: () => Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => CandidateFillScreen(
             mode: mode,
             settings: settings,
