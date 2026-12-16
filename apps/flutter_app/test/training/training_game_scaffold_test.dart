@@ -116,6 +116,28 @@ void main() {
     expect(timer.progress.value, greaterThan(pausedAt));
   });
 
+  testWidgets('leaving the app pauses the round until it returns', (
+    tester,
+  ) async {
+    await launch(tester);
+    final timer = state(tester).timer;
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    final elapsed = timer.elapsedMs;
+    await tester.pump(const Duration(seconds: 30));
+    expect(timer.isPaused, isTrue);
+    expect(timer.elapsedMs, elapsed);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 1));
+    expect(timer.isPaused, isFalse);
+    expect(timer.elapsedMs, greaterThan(elapsed));
+  });
+
   testWidgets('system back asks too, and Leave pops the game', (tester) async {
     await launch(tester);
 

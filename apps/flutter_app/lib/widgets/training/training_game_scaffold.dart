@@ -73,8 +73,40 @@ class TrainingGameScaffold extends StatefulWidget {
   State<TrainingGameScaffold> createState() => _TrainingGameScaffoldState();
 }
 
-class _TrainingGameScaffoldState extends State<TrainingGameScaffold> {
+class _TrainingGameScaffoldState extends State<TrainingGameScaffold>
+    with WidgetsBindingObserver {
   bool _confirming = false;
+
+  /// Whether this scaffold paused [TrainingGameScaffold.timer] because the
+  /// app left the foreground, so only that pause is undone on return.
+  bool _pausedInBackground = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // A timed round must not run out while the player is in another app (or,
+  // on desktop, another window), the same as the main game's clock.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final timer = widget.timer;
+    if (timer == null) return;
+    if (state == AppLifecycleState.resumed) {
+      if (_pausedInBackground && !_confirming) timer.resume();
+      _pausedInBackground = false;
+    } else if (widget.runInProgress && !timer.isPaused) {
+      timer.pause();
+      _pausedInBackground = true;
+    }
+  }
 
   Future<void> _confirmLeave() async {
     if (_confirming) return;
