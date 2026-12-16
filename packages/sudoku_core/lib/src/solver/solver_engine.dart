@@ -154,44 +154,6 @@ class Solver {
   // Human-calibrated difficulty classification
   // ---------------------------------------------------------------------------
 
-  /// Human-perceived difficulty weight for each strategy.
-  ///
-  /// Higher weight = harder for a human. These weights are calibrated
-  /// to reflect human experience, not computational complexity.
-  /// Hidden singles are the easiest for humans (scan a house), while
-  /// naked singles require full candidate elimination - harder to spot.
-  static const Map<StrategyType, int> _strategyWeight = {
-    StrategyType.hiddenSingle: 1,
-    StrategyType.nakedSingle: 2,
-    StrategyType.pointingPair: 4,
-    StrategyType.pointingTriple: 4,
-    StrategyType.boxLineReduction: 5,
-    StrategyType.nakedPair: 6,
-    StrategyType.hiddenPair: 6,
-    StrategyType.nakedTriple: 10,
-    StrategyType.hiddenTriple: 10,
-    StrategyType.nakedQuad: 14,
-    StrategyType.hiddenQuad: 14,
-    StrategyType.xWing: 16,
-    StrategyType.swordfish: 20,
-    StrategyType.jellyfish: 25,
-    StrategyType.xyWing: 28,
-    StrategyType.xyzWing: 30,
-    StrategyType.uniqueRectangleType1: 26,
-    StrategyType.uniqueRectangleType2: 28,
-    StrategyType.uniqueRectangleType3: 30,
-    StrategyType.uniqueRectangleType4: 30,
-    StrategyType.simpleColoring: 35,
-    StrategyType.xChain: 40,
-    StrategyType.xyChain: 45,
-    StrategyType.alternatingInferenceChain: 50,
-    StrategyType.forcingChain: 60,
-    StrategyType.almostLockedSet: 55,
-    StrategyType.sueDeCoq: 55,
-    StrategyType.backtracking: 70,
-    StrategyType.wrongValue: 0,
-  };
-
   /// Classifies a puzzle's difficulty from a human perspective.
   ///
   /// Takes into account:
@@ -208,7 +170,7 @@ class Solver {
     // 1. Find the hardest strategy weight.
     var maxWeight = 0;
     for (final step in steps) {
-      final w = _strategyWeight[step.strategy] ?? 0;
+      final w = step.strategy.weight;
       if (w > maxWeight) maxWeight = w;
     }
 
@@ -216,7 +178,7 @@ class Solver {
     //    Sum of weights for non-single strategies (they add cognitive load).
     var advancedScore = 0;
     for (final step in steps) {
-      final w = _strategyWeight[step.strategy] ?? 0;
+      final w = step.strategy.weight;
       if (w > 2) advancedScore += w;
     }
 
@@ -246,7 +208,7 @@ class Solver {
   /// This is a simplified classification - [classifyPuzzle] gives a more
   /// accurate human-calibrated result by considering the full solve context.
   static Difficulty classifyDifficulty(StrategyType strategy) {
-    final weight = _strategyWeight[strategy] ?? 0;
+    final weight = strategy.weight;
     // Use thresholds that align with the weight ranges.
     if (weight <= 2) return Difficulty.beginner;
     if (weight <= 6) return Difficulty.easy;

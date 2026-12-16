@@ -374,7 +374,83 @@ void main() {
     });
   });
 
+  group('StrategyType', () {
+    test('weights never decrease from one tier to the next', () {
+      for (final a in StrategyType.values.where((s) => s.isLogical)) {
+        for (final b in StrategyType.values.where((s) => s.isLogical)) {
+          if (a.tier.index < b.tier.index) {
+            expect(
+              a.weight,
+              lessThan(b.weight),
+              reason:
+                  '${a.label} (${a.tier.label}) vs ${b.label} '
+                  '(${b.tier.label})',
+            );
+          }
+        }
+      }
+    });
+
+    test('backtracking outweighs every logical strategy', () {
+      for (final s in StrategyType.values.where((s) => s.isLogical)) {
+        expect(StrategyType.backtracking.weight, greaterThan(s.weight));
+      }
+    });
+
+    test('hardestOf ranks by weight, not declaration order', () {
+      // XY-Wing is declared before Unique Rectangle Type 1 but weighs more.
+      expect(
+        StrategyType.hardestOf([
+          StrategyType.xyWing,
+          StrategyType.uniqueRectangleType1,
+        ]),
+        StrategyType.xyWing,
+      );
+      expect(StrategyType.hardestOf(const []), isNull);
+    });
+
+    test('difficulty reference lists every logical strategy once, by tier', () {
+      final listed = [
+        for (final info in difficultyReference) ...info.strategies,
+      ];
+      expect(
+        listed.toSet(),
+        StrategyType.values.where((s) => s.isLogical).toSet(),
+      );
+      expect(listed.length, listed.toSet().length);
+      for (final info in difficultyReference) {
+        for (final s in info.strategies) {
+          expect(s.tier, info.difficulty, reason: s.label);
+        }
+      }
+    });
+  });
+
   group('SolveResult', () {
+    test('hardestStrategy ranks by weight', () {
+      // Forcing Chain is declared before ALS but weighs more.
+      final result = SolveResult(
+        steps: [
+          SolveStep(strategy: StrategyType.forcingChain),
+          SolveStep(strategy: StrategyType.almostLockedSet),
+        ],
+        difficulty: Difficulty.master,
+        isSolved: true,
+      );
+      expect(result.hardestStrategy, StrategyType.forcingChain);
+
+      final hard = SolveResult(
+        steps: [
+          SolveStep(strategy: StrategyType.xyzWing),
+          SolveStep(strategy: StrategyType.uniqueRectangleType1),
+        ],
+        difficulty: Difficulty.hard,
+        isSolved: true,
+      );
+      // UR1 is declared after XYZ-Wing but is lighter.
+      expect(hard.hardestStrategy, StrategyType.xyzWing);
+    });
+
     test('hardestStrategy returns the most advanced strategy used', () {
       final result = SolveResult(
         steps: [

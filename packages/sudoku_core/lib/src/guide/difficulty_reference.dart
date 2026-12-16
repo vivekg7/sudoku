@@ -5,16 +5,19 @@ import '../solver/strategy_type.dart';
 class DifficultyInfo {
   final Difficulty difficulty;
   final String description;
-  final List<StrategyType> strategies;
 
-  const DifficultyInfo({
-    required this.difficulty,
-    required this.description,
-    required this.strategies,
-  });
+  const DifficultyInfo({required this.difficulty, required this.description});
+
+  /// The strategies this level introduces, in teaching order.
+  ///
+  /// Derived from [StrategyType.tier] so the reference can never disagree
+  /// with how the solver grades puzzles.
+  List<StrategyType> get strategies => StrategyType.ofTier(difficulty);
 }
 
 /// All difficulty levels with their descriptions and required strategies.
+///
+/// A puzzle's level is the tier of the hardest strategy it needs.
 const List<DifficultyInfo> difficultyReference = [
   DifficultyInfo(
     difficulty: Difficulty.beginner,
@@ -22,7 +25,6 @@ const List<DifficultyInfo> difficultyReference = [
         'Solvable by scanning rows, columns, and boxes for where a digit '
         'fits or which digit a cell must contain. No advanced techniques '
         'needed - just careful observation.',
-    strategies: [StrategyType.hiddenSingle, StrategyType.nakedSingle],
   ),
   DifficultyInfo(
     difficulty: Difficulty.easy,
@@ -31,13 +33,6 @@ const List<DifficultyInfo> difficultyReference = [
         'noticing how candidates in one box constrain another, and '
         'how two cells sharing the same two candidates lock each '
         'other out.',
-    strategies: [
-      StrategyType.pointingPair,
-      StrategyType.pointingTriple,
-      StrategyType.boxLineReduction,
-      StrategyType.nakedPair,
-      StrategyType.hiddenPair,
-    ],
   ),
   DifficultyInfo(
     difficulty: Difficulty.medium,
@@ -45,14 +40,6 @@ const List<DifficultyInfo> difficultyReference = [
         'Larger subsets and fish patterns. You need to track three or '
         'four candidates at once and spot digit alignments across '
         'multiple rows or columns.',
-    strategies: [
-      StrategyType.nakedTriple,
-      StrategyType.hiddenTriple,
-      StrategyType.nakedQuad,
-      StrategyType.hiddenQuad,
-      StrategyType.xWing,
-      StrategyType.swordfish,
-    ],
   ),
   DifficultyInfo(
     difficulty: Difficulty.hard,
@@ -61,15 +48,6 @@ const List<DifficultyInfo> difficultyReference = [
         'spot because they involve cells that aren\'t in the same '
         'row, column, or box - you have to see diagonal and '
         'cross-box relationships.',
-    strategies: [
-      StrategyType.jellyfish,
-      StrategyType.xyWing,
-      StrategyType.xyzWing,
-      StrategyType.uniqueRectangleType1,
-      StrategyType.uniqueRectangleType2,
-      StrategyType.uniqueRectangleType3,
-      StrategyType.uniqueRectangleType4,
-    ],
   ),
   DifficultyInfo(
     difficulty: Difficulty.expert,
@@ -77,12 +55,6 @@ const List<DifficultyInfo> difficultyReference = [
         'Coloring and chains. You follow a trail of linked candidates '
         'across the grid, alternating between "if this is true, then '
         'that is false" until you reach a conclusion.',
-    strategies: [
-      StrategyType.simpleColoring,
-      StrategyType.xChain,
-      StrategyType.xyChain,
-      StrategyType.alternatingInferenceChain,
-    ],
   ),
   DifficultyInfo(
     difficulty: Difficulty.master,
@@ -92,10 +64,5 @@ const List<DifficultyInfo> difficultyReference = [
         'common. Almost Locked Sets and Sue de Coq use groups of '
         'cells with tightly constrained candidates to force '
         'eliminations elsewhere.',
-    strategies: [
-      StrategyType.forcingChain,
-      StrategyType.almostLockedSet,
-      StrategyType.sueDeCoq,
-    ],
   ),
 ];

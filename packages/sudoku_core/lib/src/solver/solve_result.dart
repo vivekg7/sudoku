@@ -19,11 +19,8 @@ class SolveResult {
     required this.isSolved,
   });
 
-  /// The hardest strategy used during the solve, or `null` if no steps.
-  StrategyType? get hardestStrategy {
-    if (steps.isEmpty) return null;
-    return steps
-        .map((s) => s.strategy)
-        .reduce((a, b) => a.index > b.index ? a : b);
-  }
+  /// The hardest strategy used during the solve (by [StrategyType.weight]),
+  /// or `null` if no steps.
+  StrategyType? get hardestStrategy =>
+      StrategyType.hardestOf(steps.map((s) => s.strategy));
 }

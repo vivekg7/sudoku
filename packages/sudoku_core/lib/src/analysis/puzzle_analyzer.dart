@@ -1,7 +1,6 @@
 import '../models/board.dart';
 import '../models/puzzle.dart';
 import '../solver/solve_step.dart';
-import '../solver/solver_engine.dart';
 import '../solver/strategy_type.dart';
 import 'puzzle_analysis.dart';
 
@@ -9,42 +8,6 @@ import 'puzzle_analysis.dart';
 ///
 /// This is a pure transformation - no new solving is performed.
 class PuzzleAnalyzer {
-  /// Human-perceived difficulty weight for each strategy.
-  ///
-  /// Mirrors [Solver._strategyWeight] - kept in sync manually since that
-  /// map is private.
-  static const Map<StrategyType, int> _strategyWeight = {
-    StrategyType.hiddenSingle: 1,
-    StrategyType.nakedSingle: 2,
-    StrategyType.pointingPair: 4,
-    StrategyType.pointingTriple: 4,
-    StrategyType.boxLineReduction: 5,
-    StrategyType.nakedPair: 6,
-    StrategyType.hiddenPair: 6,
-    StrategyType.nakedTriple: 10,
-    StrategyType.hiddenTriple: 10,
-    StrategyType.nakedQuad: 14,
-    StrategyType.hiddenQuad: 14,
-    StrategyType.xWing: 16,
-    StrategyType.swordfish: 20,
-    StrategyType.jellyfish: 25,
-    StrategyType.xyWing: 28,
-    StrategyType.xyzWing: 30,
-    StrategyType.uniqueRectangleType1: 26,
-    StrategyType.uniqueRectangleType2: 28,
-    StrategyType.uniqueRectangleType3: 30,
-    StrategyType.uniqueRectangleType4: 30,
-    StrategyType.simpleColoring: 35,
-    StrategyType.xChain: 40,
-    StrategyType.xyChain: 45,
-    StrategyType.alternatingInferenceChain: 50,
-    StrategyType.forcingChain: 60,
-    StrategyType.almostLockedSet: 55,
-    StrategyType.sueDeCoq: 55,
-    StrategyType.backtracking: 70,
-    StrategyType.wrongValue: 0,
-  };
-
   /// Generate a full analysis from a puzzle.
   ///
   /// The puzzle must have a non-null [Puzzle.solveResult].
@@ -78,7 +41,9 @@ class PuzzleAnalyzer {
     final strategyCounts = _buildStrategyCounts(steps);
 
     // Hardest strategy by weight.
-    final hardestStrategy = _findHardestStrategy(steps);
+    final hardestStrategy = StrategyType.hardestOf(
+      steps.map((s) => s.strategy),
+    )!;
 
     // Given count.
     final givenCount = _countGivens(puzzle.initialBoard);
@@ -117,19 +82,6 @@ class PuzzleAnalyzer {
     ];
   }
 
-  static StrategyType _findHardestStrategy(List<SolveStep> steps) {
-    var hardest = steps.first.strategy;
-    var maxWeight = _strategyWeight[hardest] ?? 0;
-    for (final step in steps) {
-      final w = _strategyWeight[step.strategy] ?? 0;
-      if (w > maxWeight) {
-        maxWeight = w;
-        hardest = step.strategy;
-      }
-    }
-    return hardest;
-  }
-
   static int _countGivens(Board board) {
     var count = 0;
     for (var r = 0; r < 9; r++) {
@@ -147,7 +99,7 @@ class PuzzleAnalyzer {
     var maxWeight = 0;
     var advancedTotal = 0;
     for (final step in steps) {
-      final w = _strategyWeight[step.strategy] ?? 0;
+      final w = step.strategy.weight;
       if (w > maxWeight) maxWeight = w;
       if (w > 2) advancedTotal += w;
     }
@@ -199,7 +151,7 @@ class PuzzleAnalyzer {
     List<SolveStep> steps,
     StrategyType hardestStrategy,
   ) {
-    final hardestWeight = _strategyWeight[hardestStrategy] ?? 0;
+    final hardestWeight = hardestStrategy.weight;
 
     // Include cells requiring the hardest strategy or anything within
     // one tier of it (weight >= hardestWeight * 0.7).
@@ -208,7 +160,7 @@ class PuzzleAnalyzer {
     final bottlenecks = <BottleneckCell>[];
     for (var i = 0; i < steps.length; i++) {
       final step = steps[i];
-      final w = _strategyWeight[step.strategy] ?? 0;
+      final w = step.strategy.weight;
       if (w >= threshold && step.placements.isNotEmpty) {
         for (final p in step.placements) {
           bottlenecks.add(
