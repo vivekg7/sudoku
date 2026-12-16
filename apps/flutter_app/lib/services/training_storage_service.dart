@@ -1,8 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sudoku_core/sudoku_core.dart'
+    show timestampFromJson, timestampToJson;
+
+import 'json_file_store.dart';
 
 /// A single leaderboard entry for a training game run.
 class TrainingScore {
@@ -21,14 +24,30 @@ class TrainingScore {
   Map<String, dynamic> toJson() => {
     'streak': streak,
     'totalTimeMs': totalTimeMs,
-    'playedAt': playedAt.toIso8601String(),
+    'playedAt': timestampToJson(playedAt),
   };
 
-  factory TrainingScore.fromJson(Map<String, dynamic> json) => TrainingScore(
-    streak: json['streak'] as int,
-    totalTimeMs: json['totalTimeMs'] as int,
-    playedAt: DateTime.parse(json['playedAt'] as String),
-  );
+  /// Reads a score, or returns null when it is malformed.
+  static TrainingScore? tryFromJson(Object? json) {
+    if (json is! Map) return null;
+    final streak = json['streak'];
+    final totalTimeMs = json['totalTimeMs'];
+    final playedAt = timestampFromJson(json['playedAt']);
+    if (streak is! num || totalTimeMs is! num || playedAt == null) {
+      return null;
+    }
+    return TrainingScore(
+      streak: streak.toInt(),
+      totalTimeMs: totalTimeMs.toInt(),
+      playedAt: playedAt,
+    );
+  }
+
+  /// Whether two scores record the same run (used to de-duplicate merges).
+  bool sameRunAs(TrainingScore other) =>
+      streak == other.streak &&
+      totalTimeMs == other.totalTimeMs &&
+      playedAt.isAtSameMomentAs(other.playedAt);
 
   /// Compare for ranking: higher streak wins, then shorter time.
   static int compare(TrainingScore a, TrainingScore b) {
@@ -212,9 +231,24 @@ enum CandidateKillerMode {
 /// Type of house shown in Number Rush.
 enum HouseType { box, row, column }
 
+/// What was read from the training file: leaderboards plus the last played
+/// key, and how many scores had to be skipped.
+typedef _TrainingData = ({
+  Map<String, List<TrainingScore>> leaderboards,
+  String? lastPlayedKey,
+  int skipped,
+});
+
 /// Persists training game leaderboards to a local JSON file.
 class TrainingStorageService extends ChangeNotifier {
-  late final String _filePath;
+  static const fileName = 'sudoku_training.json';
+
+  /// Version of the JSON layout written by [toJson]. 1 had no version
+  /// field; 2 added it (as `_version`, since unprefixed keys are
+  /// leaderboards).
+  static const schemaVersion = 2;
+
+  late final JsonFileStore _file;
   final Map<String, List<TrainingScore>> _leaderboards = {};
   String? _lastPlayedKey;
 
@@ -223,11 +257,27 @@ class TrainingStorageService extends ChangeNotifier {
 
   static const _maxEntries = 10;
 
-  Future<void> init() async {
-    final dir = await getApplicationDocumentsDirectory();
-    _filePath = '${dir.path}/sudoku_training.json';
-    await _load();
+  /// Loads leaderboards from [directory] (the app documents directory by
+  /// default).
+  Future<void> init({Directory? directory}) async {
+    _file = JsonFileStore(
+      directory ?? await getApplicationDocumentsDirectory(),
+      fileName,
+    );
+    final data = await _file.load(_parse, isPartial: (d) => d.skipped > 0);
+    if (data == null) return;
+    _leaderboards
+      ..clear()
+      ..addAll(data.leaderboards);
+    _lastPlayedKey = data.lastPlayedKey;
   }
+
+  /// The training file, if it could not be fully read at startup and was
+  /// set aside.
+  List<String> get quarantinedFiles => [?_file.quarantinedPath];
+
+  /// Completes when every pending write has reached disk.
+  Future<void> flush() => _file.flush();
 
   /// Get leaderboard for a game+mode key. Returns unmodifiable list.
   List<TrainingScore> getLeaderboard(String key) =>
@@ -247,18 +297,22 @@ class TrainingStorageService extends ChangeNotifier {
 
   /// Persist current state to disk and notify listeners.
   Future<void> save() async {
-    await _save();
     notifyListeners();
+    await _file.write(toJson());
   }
 
   /// Add a score. Returns the 1-based rank if it made the board, or null.
-  /// Uses [compareFn] for sorting (defaults to higher-streak-wins).
+  ///
+  /// Ranks with [compareFn] when given, otherwise with the comparator the
+  /// game's [key] calls for (fewer guesses win in Bulls & Cows, longer
+  /// streaks everywhere else), so a caller cannot rank a board in the
+  /// wrong direction by forgetting it.
   Future<int?> addScore(
     String key,
     TrainingScore score, {
     int Function(TrainingScore, TrainingScore)? compareFn,
   }) async {
-    final cmp = compareFn ?? TrainingScore.compare;
+    final cmp = compareFn ?? comparatorForKey(key);
     final board = _leaderboards.putIfAbsent(key, () => []);
     board.add(score);
     board.sort(cmp);
@@ -266,8 +320,7 @@ class TrainingStorageService extends ChangeNotifier {
       board.removeRange(_maxEntries, board.length);
     }
     final rank = board.indexOf(score);
-    await _save();
-    notifyListeners();
+    await save();
     return rank == -1 ? null : rank + 1;
   }
 
@@ -294,8 +347,8 @@ class TrainingStorageService extends ChangeNotifier {
   static String candidateKillerKey(CandidateKillerMode mode) =>
       'candidateKiller_${mode.name}';
 
-  /// Returns the correct comparator for a given storage key.
-  static int Function(TrainingScore, TrainingScore) _comparatorForKey(
+  /// Returns the ranking comparator for a leaderboard [key].
+  static int Function(TrainingScore, TrainingScore) comparatorForKey(
     String key,
   ) {
     if (key.startsWith('bullsAndCows_')) {
@@ -304,49 +357,85 @@ class TrainingStorageService extends ChangeNotifier {
     return TrainingScore.compare;
   }
 
-  Future<void> _load() async {
-    final file = File(_filePath);
-    if (!file.existsSync()) return;
-    try {
-      final json =
-          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-      // Restore last played key.
-      final lastKey = json['_lastPlayedKey'] as String?;
-      if (lastKey != null) {
-        _lastPlayedKey = lastKey;
-      } else {
-        // Migrate from old _lastPlayedMode format.
-        final modeName = json['_lastPlayedMode'] as String?;
-        if (modeName != null) {
-          final mode = NumberRushMode.values.cast<NumberRushMode?>().firstWhere(
-            (m) => m?.name == modeName,
-            orElse: () => null,
-          );
-          if (mode != null) _lastPlayedKey = numberRushKey(mode);
+  /// Number of scores across all leaderboards.
+  int get totalScores =>
+      _leaderboards.values.fold(0, (sum, board) => sum + board.length);
+
+  /// Merges (or with [replace], substitutes) leaderboards from an export.
+  /// Merged boards keep the best ten runs, without duplicates. Returns the
+  /// number of scores read from [json].
+  Future<int> importJson(
+    Map<String, dynamic> json, {
+    required bool replace,
+  }) async {
+    final data = _parse(json);
+    if (replace) {
+      _leaderboards
+        ..clear()
+        ..addAll(data.leaderboards);
+      _lastPlayedKey = data.lastPlayedKey;
+    } else {
+      for (final MapEntry(:key, :value) in data.leaderboards.entries) {
+        final board = _leaderboards.putIfAbsent(key, () => []);
+        for (final score in value) {
+          if (!board.any(score.sameRunAs)) board.add(score);
+        }
+        board.sort(comparatorForKey(key));
+        if (board.length > _maxEntries) {
+          board.removeRange(_maxEntries, board.length);
         }
       }
-      for (final entry in json.entries) {
-        if (entry.key.startsWith('_')) continue; // Skip metadata keys.
-        final list =
-            (entry.value as List)
-                .map((e) => TrainingScore.fromJson(e as Map<String, dynamic>))
-                .toList()
-              ..sort(_comparatorForKey(entry.key));
-        _leaderboards[entry.key] = list;
-      }
-    } catch (_) {
-      // Ignore corrupt data.
+      _lastPlayedKey ??= data.lastPlayedKey;
     }
+    await save();
+    return data.leaderboards.values.fold<int>(0, (n, b) => n + b.length);
   }
 
-  Future<void> _save() async {
-    final json = <String, dynamic>{};
-    if (_lastPlayedKey != null) {
-      json['_lastPlayedKey'] = _lastPlayedKey;
+  /// Reads the training file leniently: a malformed score or board is
+  /// skipped (and counted) without losing the rest.
+  static _TrainingData _parse(Map<String, dynamic> json) {
+    var skipped = 0;
+    final storedKey = json['_lastPlayedKey'];
+    var lastKey = storedKey is String ? storedKey : null;
+    if (lastKey == null) {
+      // Migrate from old _lastPlayedMode format.
+      final modeName = json['_lastPlayedMode'];
+      for (final mode in NumberRushMode.values) {
+        if (mode.name == modeName) lastKey = numberRushKey(mode);
+      }
     }
-    for (final entry in _leaderboards.entries) {
-      json[entry.key] = entry.value.map((s) => s.toJson()).toList();
+    final leaderboards = <String, List<TrainingScore>>{};
+    for (final entry in json.entries) {
+      if (entry.key.startsWith('_')) continue; // Skip metadata keys.
+      final raw = entry.value;
+      if (raw is! List) {
+        skipped++;
+        continue;
+      }
+      final scores = <TrainingScore>[];
+      for (final item in raw) {
+        final score = TrainingScore.tryFromJson(item);
+        if (score == null) {
+          skipped++;
+        } else {
+          scores.add(score);
+        }
+      }
+      scores.sort(comparatorForKey(entry.key));
+      leaderboards[entry.key] = scores.take(_maxEntries).toList();
     }
-    await File(_filePath).writeAsString(jsonEncode(json));
+    return (
+      leaderboards: leaderboards,
+      lastPlayedKey: lastKey,
+      skipped: skipped,
+    );
   }
+
+  /// All leaderboards as JSON, as stored on disk and in exports.
+  Map<String, dynamic> toJson() => {
+    '_version': schemaVersion,
+    '_lastPlayedKey': ?_lastPlayedKey,
+    for (final entry in _leaderboards.entries)
+      entry.key: entry.value.map((s) => s.toJson()).toList(),
+  };
 }

@@ -1,8 +1,11 @@
-import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:sudoku_core/sudoku_core.dart';
+
+import 'json_file_store.dart';
 
 /// Preset accent colors for the app theme.
 enum AppColor {
@@ -129,14 +132,21 @@ class AssistToggles {
     autoFillNotes,
   );
 
-  factory AssistToggles.fromJson(Map<String, dynamic> json) => AssistToggles(
-    highlightRelated: json['highlightRelated'] as bool? ?? true,
-    highlightSameDigit: json['highlightSameDigit'] as bool? ?? true,
-    showConflicts: json['showConflicts'] as bool? ?? true,
-    showRemainingCount: json['showRemainingCount'] as bool? ?? true,
-    autoRemoveCandidates: json['autoRemoveCandidates'] as bool? ?? false,
-    autoFillNotes: json['autoFillNotes'] as bool? ?? true,
-  );
+  factory AssistToggles.fromJson(Map<String, dynamic> json) {
+    bool read(String key, bool fallback) {
+      final value = json[key];
+      return value is bool ? value : fallback;
+    }
+
+    return AssistToggles(
+      highlightRelated: read('highlightRelated', true),
+      highlightSameDigit: read('highlightSameDigit', true),
+      showConflicts: read('showConflicts', true),
+      showRemainingCount: read('showRemainingCount', true),
+      autoRemoveCandidates: read('autoRemoveCandidates', false),
+      autoFillNotes: read('autoFillNotes', true),
+    );
+  }
 }
 
 /// Board layout style.
@@ -169,7 +179,13 @@ enum AppThemeMode {
 
 /// Persists user preferences to a local JSON file.
 class SettingsService extends ChangeNotifier {
-  late final String _filePath;
+  static const fileName = 'sudoku_settings.json';
+
+  /// Version of the JSON layout written by [toJson]. 1 had no version
+  /// field; 2 added it.
+  static const schemaVersion = 2;
+
+  late final JsonFileStore _file;
 
   AppThemeMode _appThemeMode = AppThemeMode.system;
   AppColor _appColor = AppColor.blue;
@@ -191,11 +207,23 @@ class SettingsService extends ChangeNotifier {
   BoardLayout get boardLayout => _boardLayout;
   bool get animationsEnabled => _animationsEnabled;
 
-  Future<void> init() async {
-    final dir = await getApplicationDocumentsDirectory();
-    _filePath = '${dir.path}/sudoku_settings.json';
-    await _load();
+  /// Loads preferences from [directory] (the app documents directory by
+  /// default).
+  Future<void> init({Directory? directory}) async {
+    _file = JsonFileStore(
+      directory ?? await getApplicationDocumentsDirectory(),
+      fileName,
+    );
+    final json = await _file.load((json) => json);
+    if (json != null) _apply(json);
   }
+
+  /// The settings file, if it could not be read at startup and was set
+  /// aside.
+  List<String> get quarantinedFiles => [?_file.quarantinedPath];
+
+  /// Completes when every pending write has reached disk.
+  Future<void> flush() => _file.flush();
 
   void setThemeMode(AppThemeMode mode) {
     if (_appThemeMode == mode) return;
@@ -260,54 +288,55 @@ class SettingsService extends ChangeNotifier {
     _save();
   }
 
-  Future<void> _load() async {
-    final file = File(_filePath);
-    if (!file.existsSync()) return;
-    try {
-      final json =
-          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-      _appThemeMode = AppThemeMode.values.firstWhere(
-        (m) => m.name == json['themeMode'],
-        orElse: () => AppThemeMode.system,
-      );
-      _appColor = AppColor.values.firstWhere(
-        (c) => c.name == json['appColor'],
-        orElse: () => AppColor.blue,
-      );
-      _quotesEnabled = json['quotesEnabled'] as bool? ?? true;
-      _showTimer = json['showTimer'] as bool? ?? true;
-      _notesEnabled = json['notesEnabled'] as bool? ?? true;
-      if (json['assistToggles'] is Map<String, dynamic>) {
-        _assistToggles = AssistToggles.fromJson(
-          json['assistToggles'] as Map<String, dynamic>,
-        );
-      }
-      _hintLimit = HintLimit.values.firstWhere(
-        (h) => h.name == json['hintLimit'],
-        orElse: () => HintLimit.all,
-      );
-      _boardLayout = BoardLayout.values.firstWhere(
-        (l) => l.name == json['boardLayout'],
-        orElse: () => BoardLayout.circular,
-      );
-      _animationsEnabled = json['animationsEnabled'] as bool? ?? true;
-    } catch (_) {
-      // Ignore corrupt settings - defaults are fine.
-    }
+  /// Replaces every preference with the values in [json] (from an
+  /// import), using defaults for anything missing or unrecognised.
+  Future<void> applyJson(Map<String, dynamic> json) async {
+    _apply(json);
+    notifyListeners();
+    await _file.write(toJson());
   }
 
-  Future<void> _save() async {
-    final json = {
-      'themeMode': _appThemeMode.name,
-      'appColor': _appColor.name,
-      'quotesEnabled': _quotesEnabled,
-      'showTimer': _showTimer,
-      'notesEnabled': _notesEnabled,
-      'assistToggles': _assistToggles.toJson(),
-      'hintLimit': _hintLimit.name,
-      'boardLayout': _boardLayout.name,
-      'animationsEnabled': _animationsEnabled,
-    };
-    await File(_filePath).writeAsString(jsonEncode(json));
+  /// Reads preferences leniently: an unknown or mistyped value falls back to
+  /// its default without affecting the others.
+  void _apply(Map<String, dynamic> json) {
+    _appThemeMode =
+        enumByNameOrNull(AppThemeMode.values, json['themeMode']) ??
+        AppThemeMode.system;
+    _appColor =
+        enumByNameOrNull(AppColor.values, json['appColor']) ?? AppColor.blue;
+    _quotesEnabled = _bool(json['quotesEnabled'], true);
+    _showTimer = _bool(json['showTimer'], true);
+    _notesEnabled = _bool(json['notesEnabled'], true);
+    final toggles = json['assistToggles'];
+    _assistToggles = toggles is Map<String, dynamic>
+        ? AssistToggles.fromJson(toggles)
+        : AssistToggles.allOn;
+    _hintLimit =
+        enumByNameOrNull(HintLimit.values, json['hintLimit']) ?? HintLimit.all;
+    _boardLayout =
+        enumByNameOrNull(BoardLayout.values, json['boardLayout']) ??
+        BoardLayout.circular;
+    _animationsEnabled = _bool(json['animationsEnabled'], true);
   }
+
+  static bool _bool(Object? value, bool fallback) =>
+      value is bool ? value : fallback;
+
+  /// All preferences as JSON, as stored on disk and in exports.
+  Map<String, dynamic> toJson() => {
+    'version': schemaVersion,
+    'themeMode': _appThemeMode.name,
+    'appColor': _appColor.name,
+    'quotesEnabled': _quotesEnabled,
+    'showTimer': _showTimer,
+    'notesEnabled': _notesEnabled,
+    'assistToggles': _assistToggles.toJson(),
+    'hintLimit': _hintLimit.name,
+    'boardLayout': _boardLayout.name,
+    'animationsEnabled': _animationsEnabled,
+  };
+
+  // Setters fire and forget: the file store serializes and coalesces writes
+  // and never throws.
+  void _save() => unawaited(_file.write(toJson()));
 }
