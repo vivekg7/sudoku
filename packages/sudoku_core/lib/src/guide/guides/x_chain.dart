@@ -10,22 +10,21 @@ List<Set<int>> _candidates(Map<int, Set<int>> sparse) {
 // X-Chain
 // ---------------------------------------------------------------------------
 //
-// A chain of conjugate pairs for candidate 2, even length (4 nodes):
-//   Row 0: (0,1) <-> (0,7)
-//   Col 7: (0,7) <-> (5,7)
-//   Row 5: (5,7) <-> (5,2)
+// A chain for candidate 2 whose links alternate strong / weak / strong:
+//   Row 0: (0,1) == (0,7)   strong (only two 2s in row 0)
+//   Col 7: (0,7) -- (5,7)   used as the weak link (they share column 7)
+//   Row 5: (5,7) == (5,2)   strong (only two 2s in row 5)
 //
-// Chain: (0,1) -- (0,7) -- (5,7) -- (5,2)
-// Both endpoints (0,1) and (5,2) have the same parity.
+// Three links, starting and ending strong: if (0,1) is not 2 then (0,7)
+// is, so (5,7) is not, so (5,2) is. One endpoint must be 2.
 // Target (3,1) sees (0,1) via col 1 and (5,2) via box 3.
-// Target is NOT in any chain house (row 0, col 7, row 5).
 
 final xChainGuide = StrategyGuide(
   strategy: StrategyType.xChain,
   difficulty: Difficulty.expert,
   intro:
-      'A chain of conjugate pairs for one candidate - cells seeing '
-      'both endpoints of an even-length chain can\'t have that candidate.',
+      'A chain for one digit whose links alternate strong and weak - '
+      'one end must hold the digit, so cells seeing both ends can\'t.',
   board: [
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -53,29 +52,32 @@ final xChainGuide = StrategyGuide(
     GuideStep(
       caption:
           'Focus on candidate 2. In row 1, it appears in '
-          'only two cells - a conjugate pair. '
-          'If one has 2, the other doesn\'t.',
+          'only two cells - a strong link. '
+          'If one isn\'t 2, the other must be.',
       highlightCells: {(0, 1), (0, 7)},
       highlightCandidates: {(0, 1, 2), (0, 7, 2)},
     ),
     GuideStep(
       caption:
-          'From the second cell, follow another conjugate pair '
-          'down column 8.',
+          'Now step down column 8 - a weak link. Two cells in one '
+          'column can\'t both be 2, so if the second cell is 2, '
+          'this one isn\'t.',
       highlightCells: {(0, 1), (0, 7), (5, 7)},
       highlightCandidates: {(0, 1, 2), (0, 7, 2), (5, 7, 2)},
     ),
     GuideStep(
       caption:
-          'Then another pair along row 6. '
-          'The chain has 4 nodes and 3 links - even length.',
+          'Finish with another strong link along row 6: if the third '
+          'cell isn\'t 2, the last one is. Strong, weak, strong - '
+          'the chain starts and ends with a strong link.',
       highlightCells: {(0, 1), (0, 7), (5, 7), (5, 2)},
       highlightCandidates: {(0, 1, 2), (0, 7, 2), (5, 7, 2), (5, 2, 2)},
     ),
     GuideStep(
       caption:
-          'The two endpoints have the same parity - one of them '
-          'must be 2. Any cell seeing both endpoints can\'t have 2.',
+          'Read it from the start: if the first cell isn\'t 2, '
+          'the last cell is. So one of the two ends must be 2. '
+          'Any cell seeing both ends can\'t have 2.',
       highlightCells: {(0, 1), (5, 2), (3, 1)},
       highlightCandidates: {(0, 1, 2), (5, 2, 2), (3, 1, 2)},
     ),
@@ -89,9 +91,10 @@ final xChainGuide = StrategyGuide(
     ),
     GuideStep(
       caption:
-          'X-Chain: follow conjugate pairs for one digit, '
-          'building a chain. If the chain has even length, '
-          'eliminate the digit from cells seeing both ends.',
+          'X-Chain: for one digit, link cells strong, weak, strong... '
+          'starting and ending with a strong link (a house with only '
+          'two spots). One end must hold the digit - eliminate it '
+          'from cells seeing both ends.',
     ),
   ],
 );
