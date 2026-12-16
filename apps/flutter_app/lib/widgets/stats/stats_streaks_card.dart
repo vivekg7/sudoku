@@ -15,6 +15,17 @@ class StatsStreaksCard extends StatelessWidget {
       children: [
         StatRow('Current streak', '${slice.currentStreak}'),
         StatRow('Longest streak', '${slice.longestStreak}'),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            'Puzzles solved in a row. Analyzing or abandoning a game '
+            'ends the streak.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
       ],
     );
   }

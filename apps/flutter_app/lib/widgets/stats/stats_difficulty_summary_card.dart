@@ -3,7 +3,7 @@ import 'package:sudoku_core/sudoku_core.dart';
 
 import 'stats_card.dart';
 
-/// Grid showing games count + avg time per difficulty. All-tab only.
+/// Solved count + avg solve time per difficulty. All-tab only.
 class StatsDifficultySummaryCard extends StatelessWidget {
   final StatsStore store;
 
@@ -23,7 +23,7 @@ class StatsDifficultySummaryCard extends StatelessWidget {
           if (byDifficulty.containsKey(d))
             StatRow(
               d.label,
-              '${byDifficulty[d]} games, avg ${formatTime(avgByDifficulty[d]?.round())}',
+              '${byDifficulty[d]} solved, avg ${formatTime(avgByDifficulty[d]?.round())}',
             ),
       ],
     );

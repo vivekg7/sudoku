@@ -14,17 +14,19 @@ class StatsOverviewCard extends StatelessWidget {
       title: 'Overview',
       children: [
         StatRow('Games played', '${slice.totalGames}'),
-        StatRow('Completed', '${slice.completedGames}'),
+        StatRow('Solved', '${slice.completedGames}'),
+        StatRow('Analyzed', '${slice.analyzedGames}'),
+        StatRow('Abandoned', '${slice.abandonedGames}'),
         StatRow(
-          'Completion rate',
+          'Solve rate',
           '${(slice.completionRate * 100).toStringAsFixed(0)}%',
         ),
         StatRow(
-          'No-hint rate',
+          'Solved without hints',
           '${(slice.noHintRate * 100).toStringAsFixed(0)}%',
         ),
         StatRow('Total mistakes', '${slice.totalMistakes}'),
-        StatRow('Avg mistakes/game', slice.averageMistakes.toStringAsFixed(1)),
+        StatRow('Avg mistakes/solve', slice.averageMistakes.toStringAsFixed(1)),
       ],
     );
   }

@@ -17,15 +17,13 @@ class StatsTabBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final games = difficulty != null
-        ? store.gamesForDifficulty(difficulty!)
-        : store.games;
+    final slice = difficulty != null
+        ? store.forDifficulty(difficulty!)
+        : store.all;
 
-    if (games.isEmpty) {
+    if (slice.totalGames == 0) {
       return _emptyState(context);
     }
-
-    final slice = StatsSlice(games);
 
     return ListView(
       padding: const EdgeInsets.all(16),
