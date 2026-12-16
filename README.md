@@ -21,15 +21,19 @@ A comprehensive, fully offline Sudoku app that doesn't just let you play — it 
 
 ## Platforms
 
-| Platform | Technology            | Status |
-| -------- | --------------------- | ------ |
-| Android  | Flutter               | Ready  |
-| iOS      | Flutter               | Ready  |
-| macOS    | Flutter               | Ready  |
-| Windows  | Flutter               | Ready  |
-| Linux    | Flutter               | Ready  |
-| CLI      | Dart (`dart compile`) | Ready  |
-| Web      | TBD                   | —      |
+| Platform | Technology            | Status | Minimum OS                     |
+| -------- | --------------------- | ------ | ------------------------------ |
+| Android  | Flutter               | Ready  | Android 7.0 (Flutter's minSdk) |
+| iOS      | Flutter               | Ready  | iOS 16                         |
+| macOS    | Flutter               | Ready  | macOS 14                       |
+| Windows  | Flutter               | Ready  | —                              |
+| Linux    | Flutter               | Ready  | —                              |
+| CLI      | Dart (`dart compile`) | Ready  | —                              |
+| Web      | TBD                   | —      | —                              |
+
+iOS and macOS floors are a deliberate choice: we target recent OS versions
+rather than carrying older ones (file_picker alone already needs iOS 14).
+Raise them in the Xcode projects' `*_DEPLOYMENT_TARGET` and the `Podfile`s.
 
 ## Project Structure
 
