@@ -2,7 +2,9 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v1.8.0
+
+New ways to learn and play: practise a chosen strategy, mark cells with colors, and type in puzzles from books.
 
 - **Strategy practice**: pick any strategy, from Train or from its walkthrough, and play a full puzzle that needs it
 - **Color marks**: a Color button turns the number pad into 8 colors for marking cells while you work a chain. Undo works on them and they are saved with the game

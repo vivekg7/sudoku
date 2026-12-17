@@ -1,6 +1,6 @@
 name: sudoku_pdf
 description: Printable Sudoku PDF layout shared by the Flutter app and the CLI.
-version: 1.7.1
+version: 1.8.0
 publish_to: none
 
 environment:
