@@ -17,7 +17,7 @@ A comprehensive, fully offline Sudoku app that doesn't just let you play — it 
 - **Themes & Customization** — Dark, AMOLED, and light themes with 9 accent colors. Two board layouts: Circular (modern) and Classic (traditional). Smooth gameplay animations (togglable).
 - **Player Stats** — Track solve times, streaks, completion rates, and detailed hint usage with per-difficulty leaderboards.
 - **Save & Bookmark** — Save in-progress puzzles (Continue from the home screen), bookmark favorites, and export/import all your data — stats, saves, settings and training scores — as JSON. Import can merge with or replace what's on the device and backs up first; games are saved after every move, and saves are written crash-safely.
-- **Accessibility & Layouts** — Screen reader labels on the board, number pad and controls; high-contrast colours when the system asks for them; text scaling. Side-by-side layout on tablets, foldables and desktop windows; phones stay portrait.
+- **Accessibility & Layouts** — Screen reader labels on the board, number pad and controls; high-contrast colours when the system asks for them (Android: Settings › Display › Color contrast); text scaling. Side-by-side layout on tablets, foldables and desktop windows; phones stay portrait.
 - **Keyboard Play** — Full keyboard control on desktop, in the game and the training games (see [Keyboard](#keyboard)).
 - **CLI App** — A standalone command-line interface with TUI and classic modes.
 

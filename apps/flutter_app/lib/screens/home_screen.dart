@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
@@ -119,7 +121,7 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () => _startGame(context, difficulty),
                   style: FilledButton.styleFrom(
                     backgroundColor: bg,
-                    foregroundColor: colorScheme.onSurface,
+                    foregroundColor: _readableOn(bg, colorScheme),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
@@ -137,6 +139,26 @@ class HomeScreen extends StatelessWidget {
   }
 
   /// Resumes the most recently saved in-progress game.
+  /// The label colour for a difficulty button: onSurface or
+  /// onSecondaryContainer, whichever contrasts more with [background] as
+  /// drawn over the surface. The button shades run from secondaryContainer
+  /// to a faint primary tint, and with the platform's high contrast on
+  /// secondaryContainer is so light that onSurface (white in dark mode)
+  /// disappears on it.
+  static Color _readableOn(Color background, ColorScheme colorScheme) {
+    final drawn = Color.alphaBlend(background, colorScheme.surface);
+    double contrast(Color c) {
+      final a = drawn.computeLuminance(), b = c.computeLuminance();
+      return (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+    }
+
+    final onSurface = colorScheme.onSurface;
+    final onContainer = colorScheme.onSecondaryContainer;
+    return contrast(onSurface) >= contrast(onContainer)
+        ? onSurface
+        : onContainer;
+  }
+
   Widget _continueButton(BuildContext context, PuzzleEntry entry) {
     final time = GameState.formatGameTime(entry.elapsedSeconds);
     return SizedBox(
