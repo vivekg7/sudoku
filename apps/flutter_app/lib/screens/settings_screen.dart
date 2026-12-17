@@ -177,18 +177,22 @@ class SettingsScreen extends StatelessWidget {
                   segments: const [
                     ButtonSegment(
                       value: AppThemeMode.system,
+                      tooltip: 'System',
                       icon: Icon(Icons.settings_brightness_outlined, size: 18),
                     ),
                     ButtonSegment(
                       value: AppThemeMode.light,
+                      tooltip: 'Light',
                       icon: Icon(Icons.light_mode_outlined, size: 18),
                     ),
                     ButtonSegment(
                       value: AppThemeMode.dark,
+                      tooltip: 'Dark',
                       icon: Icon(Icons.dark_mode_outlined, size: 18),
                     ),
                     ButtonSegment(
                       value: AppThemeMode.amoled,
+                      tooltip: 'AMOLED (pure black)',
                       icon: Icon(Icons.brightness_1_outlined, size: 18),
                     ),
                   ],
@@ -229,20 +233,32 @@ class SettingsScreen extends StatelessWidget {
                   runSpacing: 10,
                   children: [
                     for (final color in AppColor.values)
-                      GestureDetector(
-                        onTap: () => settings.setAppColor(color),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: color.seed,
-                            shape: BoxShape.circle,
-                            border: settings.appColor == color
-                                ? Border.all(
-                                    color: colorScheme.onSurface,
-                                    width: 2.5,
-                                  )
-                                : null,
+                      // Swatches are only colour: name them for screen
+                      // readers and long-press.
+                      Tooltip(
+                        message: color.label,
+                        excludeFromSemantics: true,
+                        child: Semantics(
+                          label: '${color.label} accent',
+                          button: true,
+                          inMutuallyExclusiveGroup: true,
+                          selected: settings.appColor == color,
+                          child: GestureDetector(
+                            onTap: () => settings.setAppColor(color),
+                            child: Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: color.seed,
+                                shape: BoxShape.circle,
+                                border: settings.appColor == color
+                                    ? Border.all(
+                                        color: colorScheme.onSurface,
+                                        width: 2.5,
+                                      )
+                                    : null,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -280,21 +296,25 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 SegmentedButton<HintLimit>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: HintLimit.disabled,
+                      tooltip: HintLimit.disabled.label,
                       icon: Icon(Icons.block, size: 18),
                     ),
                     ButtonSegment(
                       value: HintLimit.nudgeOnly,
+                      tooltip: HintLimit.nudgeOnly.label,
                       icon: Icon(Icons.lightbulb_outline, size: 18),
                     ),
                     ButtonSegment(
                       value: HintLimit.upToStrategy,
+                      tooltip: HintLimit.upToStrategy.label,
                       icon: Icon(Icons.psychology_outlined, size: 18),
                     ),
                     ButtonSegment(
                       value: HintLimit.all,
+                      tooltip: HintLimit.all.label,
                       icon: Icon(Icons.check_circle_outline, size: 18),
                     ),
                   ],

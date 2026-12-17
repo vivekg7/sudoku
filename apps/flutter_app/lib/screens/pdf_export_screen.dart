@@ -99,6 +99,7 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
                 const Text('Puzzles', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 12),
                 IconButton.filled(
+                  tooltip: 'Fewer puzzles',
                   icon: const Icon(Icons.remove, size: 18),
                   onPressed: _count > 1 ? () => setState(() => _count--) : null,
                   style: IconButton.styleFrom(
@@ -119,6 +120,7 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
                   ),
                 ),
                 IconButton.filled(
+                  tooltip: 'More puzzles',
                   icon: const Icon(Icons.add, size: 18),
                   onPressed: _count < 20
                       ? () => setState(() => _count++)

@@ -185,6 +185,9 @@ class _GameScreenState extends State<GameScreen>
       child: Focus(
         focusNode: _focusNode,
         autofocus: true,
+        // Only for hardware-keyboard shortcuts: as a screen-reader node it
+        // covered the whole screen and swallowed the board's label.
+        includeSemantics: false,
         onKeyEvent: _onKeyEvent,
         child: ListenableBuilder(
           listenable: _gameState,

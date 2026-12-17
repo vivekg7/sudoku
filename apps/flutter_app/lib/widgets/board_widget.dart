@@ -61,6 +61,7 @@ class _BoardWidgetState extends State<BoardWidget> {
     );
 
     return Semantics(
+      container: true,
       label: 'Sudoku board',
       explicitChildNodes: true,
       child: AspectRatio(
