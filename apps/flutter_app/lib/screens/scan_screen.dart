@@ -7,6 +7,9 @@ import 'package:sudoku_core/sudoku_core.dart';
 
 import '../services/settings_service.dart';
 import '../services/storage_service.dart';
+import '../state/game_state.dart';
+import '../widgets/confirm_sheet.dart';
+import '../widgets/puzzle_entry_view.dart';
 import 'game_screen.dart';
 
 /// Why a scanned, pasted or typed puzzle code could not be played. The
@@ -126,6 +129,29 @@ Puzzle puzzleFromCode(String raw) {
   );
 }
 
+/// What the player is told about a typed-in puzzle before playing it: how
+/// many givens it has and the hardest strategy its solve needs.
+String describeImportedPuzzle(Puzzle puzzle) {
+  var givens = 0;
+  for (var r = 0; r < 9; r++) {
+    for (var c = 0; c < 9; c++) {
+      if (puzzle.initialBoard.getCell(r, c).isGiven) givens++;
+    }
+  }
+  final hardest = puzzle.solveResult?.hardestStrategy;
+  final needs = switch (hardest) {
+    null => 'It is already complete.',
+    StrategyType.backtracking =>
+      'No strategy in this app solves all of it: at some point it needs '
+          'trial and error.',
+    _ => 'The hardest step it needs is ${_withArticle(hardest.label)}.',
+  };
+  return '$givens givens, one solution. $needs';
+}
+
+String _withArticle(String label) =>
+    '${'AEIOUX'.contains(label[0]) ? 'an' : 'a'} $label';
+
 /// Whether this platform can scan with a live camera. flutter_zxing's
 /// camera scanner needs the `camera` plugin, which implements Android and
 /// iOS only (desktop would need the extra `camera_desktop` package). On
@@ -146,12 +172,34 @@ class ScanScreen extends StatefulWidget {
   State<ScanScreen> createState() => _ScanScreenState();
 }
 
+/// The ways the Import screen takes a puzzle in.
+enum ImportMode {
+  /// Scan a QR code with the live camera (Android and iOS).
+  camera('Camera', Icons.qr_code_scanner),
+
+  /// Type or paste a puzzle code, or read a QR code from an image file.
+  code('Code', Icons.keyboard_outlined),
+
+  /// Type the givens into a blank grid.
+  grid('Grid', Icons.grid_on);
+
+  final String label;
+  final IconData icon;
+  const ImportMode(this.label, this.icon);
+}
+
 class _ScanScreenState extends State<ScanScreen> {
   static const _qrReader = BarcodeReader(formats: {BarcodeFormat.qrCode});
 
   final _textController = TextEditingController();
   final bool _cameraSupported = _liveCameraSupported;
-  late bool _showCamera = _cameraSupported;
+  late ImportMode _mode = _cameraSupported
+      ? ImportMode.camera
+      : ImportMode.code;
+
+  /// The Grid mode's board. Kept while switching modes so a half-typed
+  /// puzzle survives a look at another mode.
+  late GameState _entry = createPuzzleEntryState(widget.settings);
 
   /// Created once and kept for the screen's lifetime: building a controller
   /// in [build] leaked a camera session on every rebuild.
@@ -170,37 +218,92 @@ class _ScanScreenState extends State<ScanScreen> {
   void dispose() {
     _scanner?.dispose();
     _textController.dispose();
+    _entry.dispose();
     super.dispose();
   }
 
+  /// Whether leaving would throw away digits typed into the grid.
+  bool get _hasUnsavedGrid => enteredDigitCount(_entry) > 0;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scan Puzzle'),
-        actions: [
-          if (_cameraSupported)
-            TextButton.icon(
-              icon: Icon(_showCamera ? Icons.keyboard : Icons.camera_alt),
-              label: Text(_showCamera ? 'Manual' : 'Camera'),
-              onPressed: _busy
-                  ? null
-                  : () => setState(() => _showCamera = !_showCamera),
-            ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          _showCamera ? _cameraView() : _manualView(),
-          if (_busy)
-            const Positioned.fill(
-              child: ColoredBox(
-                color: Color(0x66000000),
-                child: Center(child: CircularProgressIndicator()),
+    final modes = [
+      for (final mode in ImportMode.values)
+        if (mode != ImportMode.camera || _cameraSupported) mode,
+    ];
+    return ListenableBuilder(
+      listenable: _entry,
+      builder: (context, _) => PopScope(
+        canPop: !_hasUnsavedGrid,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final discard = await showConfirmSheet(
+            context: context,
+            icon: Icons.grid_off,
+            title: 'Discard this puzzle?',
+            message: 'The digits typed into the grid will be lost.',
+            cancelLabel: 'Keep typing',
+            confirmLabel: 'Discard',
+          );
+          if (!discard || !context.mounted) return;
+          _resetGrid();
+          // Pop once the empty grid has rebuilt the PopScope to allow it.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) Navigator.of(this.context).pop();
+          });
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Import Puzzle'),
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(56),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SegmentedButton<ImportMode>(
+                  segments: [
+                    for (final mode in modes)
+                      ButtonSegment(
+                        value: mode,
+                        icon: Icon(mode.icon),
+                        label: Text(mode.label),
+                      ),
+                  ],
+                  selected: {_mode},
+                  showSelectedIcon: false,
+                  onSelectionChanged: _busy
+                      ? null
+                      : (selected) => setState(() => _mode = selected.single),
+                ),
               ),
             ),
-        ],
+          ),
+          body: _body(),
+        ),
       ),
+    );
+  }
+
+  Widget _body() {
+    return Stack(
+      children: [
+        switch (_mode) {
+          ImportMode.camera => _cameraView(),
+          ImportMode.code => _manualView(),
+          ImportMode.grid => PuzzleEntryView(
+            state: _entry,
+            settings: widget.settings,
+            onCheck: _busy ? null : _checkGrid,
+            onClear: _confirmClearGrid,
+          ),
+        },
+        if (_busy)
+          const Positioned.fill(
+            child: ColoredBox(
+              color: Color(0x66000000),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ),
+      ],
     );
   }
 
@@ -231,7 +334,8 @@ class _ScanScreenState extends State<ScanScreen> {
                       ),
                       const SizedBox(height: 16),
                       TextButton(
-                        onPressed: () => setState(() => _showCamera = false),
+                        onPressed: () =>
+                            setState(() => _mode = ImportMode.code),
                         child: const Text('Enter the code instead'),
                       ),
                     ],
@@ -410,7 +514,64 @@ class _ScanScreenState extends State<ScanScreen> {
       return;
     }
     if (!mounted) return;
+    _openGame(puzzle);
+  }
 
+  /// Starts the grid over with a blank board.
+  void _resetGrid() {
+    final old = _entry;
+    setState(() => _entry = createPuzzleEntryState(widget.settings));
+    // The old board's widgets go with this frame; dispose after it.
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  Future<void> _confirmClearGrid() async {
+    final clear = await showConfirmSheet(
+      context: context,
+      icon: Icons.clear_all,
+      title: 'Clear the grid?',
+      message: 'Every digit typed in so far will be removed.',
+      confirmLabel: 'Clear',
+    );
+    if (clear && mounted) _resetGrid();
+  }
+
+  /// Checks the typed-in grid like a puzzle code, then says how hard it is
+  /// before it is played: a typed puzzle has no printed difficulty, and a
+  /// mistyped digit can make it unsolvable or ambiguous.
+  Future<void> _checkGrid() async {
+    if (_busy) return;
+    final code = _entry.puzzle!.board.toFlatString();
+    setState(() => _busy = true);
+    Puzzle puzzle;
+    try {
+      puzzle = await compute(puzzleFromCode, code);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      _showError(
+        e is PuzzleCodeException ? e.message : 'Could not check puzzle: $e',
+      );
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    final play = await showConfirmSheet(
+      context: context,
+      icon: Icons.check_circle_outline,
+      title: '${puzzle.difficulty.label} puzzle',
+      message: describeImportedPuzzle(puzzle),
+      cancelLabel: 'Edit',
+      confirmLabel: 'Play',
+    );
+    if (!play || !mounted) return;
+    _openGame(puzzle);
+  }
+
+  void _openGame(Puzzle puzzle) {
+    // Typed digits are now the game's givens: nothing left to discard.
+    _resetGrid();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => GameScreen(

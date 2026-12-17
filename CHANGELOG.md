@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## Unreleased
 
 - **Color marks**: a Color button turns the number pad into 8 colors for marking cells while you work a chain. Undo works on them and they are saved with the game
+- **Type in a puzzle**: Scan is now Import, with a blank grid for puzzles from books and newspapers. The app checks the puzzle has exactly one solution and tells you how hard it is before you play
 - **Highlight strength**: a slider in Settings › Appearance makes the row, column and same-digit highlights stronger for dim screens
 
 ---

@@ -3,9 +3,13 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sudoku/screens/game_screen.dart';
 import 'package:sudoku/screens/scan_screen.dart';
 import 'package:sudoku/services/settings_service.dart';
 import 'package:sudoku/services/storage_service.dart';
+import 'package:sudoku/state/game_state.dart';
+import 'package:sudoku/theme/app_theme.dart';
+import 'package:sudoku/widgets/number_pad.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
 // The classic puzzle from Wikipedia's Sudoku article: one solution.
@@ -204,5 +208,136 @@ void main() {
 
       expect(find.textContaining('Not a puzzle code'), findsOneWidget);
     }, variant: desktop);
+  });
+
+  group('Grid mode', () {
+    final desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
+
+    Widget app() => MaterialApp(
+      theme: buildAppTheme(Colors.blue, Brightness.light),
+      home: ScanScreen(storage: StorageService(), settings: SettingsService()),
+    );
+
+    /// Switches to Grid and types [givens] into the board through the
+    /// entry state, as the number pad would.
+    Future<GameState> typeIn(WidgetTester tester, String givens) async {
+      await tester.pumpWidget(app());
+      await tester.tap(find.text('Grid'));
+      await tester.pump();
+      final state = tester.widget<NumberPad>(find.byType(NumberPad)).gameState;
+      for (var i = 0; i < 81; i++) {
+        final digit = int.parse(givens[i]);
+        if (digit == 0) continue;
+        state.selectCell(i ~/ 9, i % 9);
+        state.enterValue(digit);
+      }
+      state.deselect();
+      await tester.pump();
+      return state;
+    }
+
+    Future<void> check(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Check and play'));
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+      });
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the grid takes no notes, colors or hints', (tester) async {
+      await typeIn(tester, '0' * 81);
+      expect(find.text('Notes'), findsNothing);
+      expect(find.text('Color'), findsNothing);
+      expect(find.text('Hint'), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.ancestor(
+                of: find.text('Check and play'),
+                matching: find.byWidgetPredicate((w) => w is FilledButton),
+              ),
+            )
+            .onPressed,
+        isNull,
+      );
+    }, variant: desktop);
+
+    testWidgets('rates a sound puzzle before playing it', (tester) async {
+      await typeIn(tester, _unique);
+      expect(find.text('30 digits entered'), findsOneWidget);
+      await check(tester);
+
+      expect(find.text('Beginner puzzle'), findsOneWidget);
+      expect(find.textContaining('30 givens, one solution.'), findsOneWidget);
+      // The check finished outside the fake clock, so the code awaiting
+      // the sheet resumes on the real event loop.
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Play'));
+        await tester.pump();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(find.byType(GameScreen), findsOneWidget);
+    }, variant: desktop);
+
+    testWidgets('says why a mistyped puzzle cannot be played', (tester) async {
+      // Only the first nine givens: far too few for one solution.
+      await typeIn(tester, _unique.substring(0, 9) + '0' * 72);
+      await check(tester);
+      expect(find.textContaining('more than one solution'), findsOneWidget);
+    }, variant: desktop);
+
+    testWidgets('asks before throwing typed digits away', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(Colors.blue, Brightness.light),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ScanScreen(
+                    storage: StorageService(),
+                    settings: SettingsService(),
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Grid'));
+      await tester.pump();
+      tester.widget<NumberPad>(find.byType(NumberPad)).gameState
+        ..selectCell(0, 0)
+        ..enterValue(5);
+      await tester.pump();
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this puzzle?'), findsOneWidget);
+      await tester.tap(find.text('Keep typing'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ScanScreen), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ScanScreen), findsNothing);
+    }, variant: desktop);
+  });
+
+  group('describeImportedPuzzle', () {
+    test('names the hardest step with the right article', () {
+      final puzzle = puzzleFromCode(_unique);
+      expect(
+        describeImportedPuzzle(puzzle),
+        '30 givens, one solution. The hardest step it needs is a Hidden '
+        'Single.',
+      );
+    });
   });
 }

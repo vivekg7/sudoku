@@ -216,8 +216,8 @@ class HomeScreen extends StatelessWidget {
         ),
         _navButton(
           context,
-          icon: Icons.qr_code_scanner,
-          label: 'Scan',
+          icon: Icons.input,
+          label: 'Import',
           onPressed: () => _openScan(context),
         ),
         _navButton(

@@ -79,9 +79,8 @@ Build the most complete offline Sudoku app possible — a hobby project by a sud
 - Import a puzzle by clicking a photo or importing an image — OCR extracts the grid for interactive play.
 - Puzzle sharing via links or text export.
 - Practice mode for specific strategies (e.g., "give me puzzles that require X-Wing").
-- Puzzle difficulty rating for user-imported puzzles.
 - Localization / multi-language support.
-- **Collapsible home screen navigation** — Reduce the home screen nav buttons to 4 (Saved, Stats, More, Settings). The "More" button expands inline to reveal the remaining items (PDF, Scan, Learn, Strategies) with a "Less" button to collapse. Settings always stays at the end. Animated transition to keep it smooth.
+- **Collapsible home screen navigation** — Reduce the home screen nav buttons to 4 (Saved, Stats, More, Settings). The "More" button expands inline to reveal the remaining items (PDF, Import, Learn, Strategies) with a "Less" button to collapse. Settings always stays at the end. Animated transition to keep it smooth.
 - **Storage scaling** (the caps on saved games and bookmarks are done — see below) —
   - Split stats into hot data (summary counts + top 20 games per difficulty) and 200-game archive chunks. Hot data loads on startup; archives load on demand.
   - When total data exceeds 20 MB (checked at most once a month), show an option in Settings to delete old archives. Deletion preserves the summary — aggregate counts (games played, etc.) are never reduced.
@@ -107,6 +106,7 @@ Build the most complete offline Sudoku app possible — a hobby project by a sud
 - **Continue** — The home screen resumes the most recent in-progress game in one tap.
 - **Crash-safe storage** — Every data file is written atomically (temp file + rename) through one serialized writer, parsed record by record so one bad entry can't lose the rest, and set aside as `*.corrupt-*` instead of being overwritten if it can't be read. A game in progress is saved a second after each move, not only on leaving the game or the app: a save started on pause can be cut off when Android recreates the activity (contrast or wallpaper changes) or the process dies. In-progress saves are capped at 50 (oldest dropped) and bookmarks at 100 (new ones refused with a message). Import shows what the file holds, offers Merge or Replace, backs up the current data first and can be undone; exports also carry settings and training scores.
 - **Color marks** — Color mode turns the number pad into 8 color swatches (plus remove and clear all) for coloring whole cells, the way Simple Coloring and X-Chains are worked by hand. Marks are undoable and saved with the game; a selected colored cell shows a ring so its color stays visible.
+- **Puzzle entry and rating** — The Import screen (formerly Scan) takes a puzzle by camera, by code, or typed into a blank grid. A typed puzzle is checked for rule breaks and for exactly one solution, then rated with its difficulty, number of givens and hardest step before it is played.
 - **Highlight strength** — A Settings slider scales the row/column/box and same-digit tints from half to fully opaque, for dim screens; the middle is the built-in look. Same-digit tints stay below the selected cell's color so the selection remains visible.
 - **Redesigned number pad** — Two-row layout (1–5 top, 6–9 + erase bottom) with larger buttons for easier tapping.
 

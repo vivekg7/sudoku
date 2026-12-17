@@ -14,7 +14,7 @@ A comprehensive, fully offline Sudoku app that doesn't just let you play — it 
 - **Color Marks** — Color mode paints cells in 8 colors, for working coloring chains and X-Chains by hand. Undoable and saved with the game.
 - **Number-First & Erase-First Input** — Tap a digit then tap cells to fill, or toggle erase mode for quick corrections.
 - **PDF Export** — Generate puzzles in bulk with optional rough work grids, solve-order hints at the back, and QR codes to open each puzzle in the app.
-- **QR Scanner** — Scan printed puzzle QR codes to play them interactively. Scanning runs fully on-device (ZXing); on desktop, open a photo of the code or paste the puzzle string instead.
+- **Import** — Type a puzzle from a book or newspaper into a blank grid, scan a printed QR code, or paste a puzzle string. Typed puzzles are checked for exactly one solution and rated (difficulty and hardest step) before you play. Scanning runs fully on-device (ZXing); on desktop, open a photo of the code instead.
 - **Themes & Customization** — Dark, AMOLED, and light themes with 9 accent colors. Two board layouts: Circular (modern) and Classic (traditional). A highlight strength slider for dim screens. Smooth gameplay animations (togglable).
 - **Player Stats** — Track solve times, streaks, completion rates, and detailed hint usage with per-difficulty leaderboards.
 - **Save & Bookmark** — Save in-progress puzzles (Continue from the home screen), bookmark favorites, and export/import all your data — stats, saves, settings and training scores — as JSON. Import can merge with or replace what's on the device and backs up first; games are saved after every move, and saves are written crash-safely.
