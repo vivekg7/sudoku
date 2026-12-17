@@ -95,6 +95,9 @@ class PuzzleEntry {
     'savedAt': timestampToJson(savedAt),
     'createdAt': timestampToJson(puzzle.createdAt),
     if (puzzle.quoteId != null) 'quoteId': puzzle.quoteId,
+    if (puzzle.hasColors) 'cellColors': puzzle.cellColors,
+    if (puzzle.practiceStrategy case final strategy?)
+      'practiceStrategy': strategy.name,
     'elapsedSeconds': elapsedSeconds,
     'hintsByLevel': enumCountMapToJson(hintsByLevel),
     'hintsByStrategy': enumCountMapToJson(hintsByStrategy),
@@ -136,6 +139,13 @@ class PuzzleEntry {
 
     final savedAt = timestampFromJson(json['savedAt']);
     final quoteId = json['quoteId'];
+    final rawColors = json['cellColors'];
+    final cellColors =
+        rawColors is List &&
+            rawColors.length == 81 &&
+            rawColors.every((e) => e is int && e >= 0 && e <= Puzzle.colorCount)
+        ? rawColors.cast<int>()
+        : null;
     final puzzle = Puzzle(
       initialBoard: initialBoard,
       solution: solution,
@@ -143,6 +153,11 @@ class PuzzleEntry {
       difficulty: difficulty,
       createdAt: timestampFromJson(json['createdAt']) ?? savedAt,
       quoteId: quoteId is int ? quoteId : null,
+      cellColors: cellColors,
+      practiceStrategy: enumByNameOrNull(
+        StrategyType.values,
+        json['practiceStrategy'],
+      ),
     );
 
     return PuzzleEntry(

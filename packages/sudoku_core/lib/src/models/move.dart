@@ -1,4 +1,5 @@
 import 'candidate_set.dart';
+import 'puzzle.dart';
 
 /// The type of action a move represents.
 enum MoveType {
@@ -7,6 +8,10 @@ enum MoveType {
   addCandidate,
   removeCandidate,
   setCandidates,
+
+  /// A change to a cell's color mark (see [Puzzle.cellColors]). Touches
+  /// neither the value nor the candidates.
+  setColor,
 }
 
 /// A single reversible action on a cell.
@@ -31,6 +36,11 @@ class Move {
   /// Each entry is (row, col, value).
   final List<(int, int, int)> removedPeerCandidates;
 
+  /// For [MoveType.setColor]: the color mark before and after the move,
+  /// 0 for none.
+  final int previousColor;
+  final int newColor;
+
   Move({
     required this.row,
     required this.col,
@@ -40,6 +50,8 @@ class Move {
     CandidateSet? previousCandidates,
     CandidateSet? newCandidates,
     this.removedPeerCandidates = const [],
+    this.previousColor = 0,
+    this.newColor = 0,
   }) : previousCandidates = previousCandidates ?? CandidateSet(),
        newCandidates = newCandidates ?? CandidateSet();
 

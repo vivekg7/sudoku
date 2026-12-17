@@ -1,5 +1,6 @@
 import '../analysis/puzzle_analysis.dart';
 import '../solver/solve_result.dart';
+import '../solver/strategy_type.dart';
 import 'board.dart';
 import 'difficulty.dart';
 import 'move_history.dart';
@@ -34,6 +35,18 @@ class Puzzle {
   /// How the puzzle was completed (null if still in progress).
   CompletionType? completionType;
 
+  /// The number of color marks a player can choose from.
+  static const colorCount = 8;
+
+  /// The player's color marks, one per cell in row-major order: 0 for none,
+  /// 1 to [colorCount] for a color. They are a solving aid only (coloring
+  /// chains), so nothing in the rules or the solver reads them.
+  final List<int> cellColors;
+
+  /// The strategy this puzzle was chosen to practise, if it came from
+  /// strategy practice (see [PracticeGenerator]).
+  final StrategyType? practiceStrategy;
+
   Puzzle({
     required this.initialBoard,
     required this.solution,
@@ -42,10 +55,15 @@ class Puzzle {
     this.solveResult,
     this.quoteId,
     this.completionType,
+    this.practiceStrategy,
     MoveHistory? history,
     DateTime? createdAt,
+    List<int>? cellColors,
   }) : history = history ?? MoveHistory(),
-       createdAt = createdAt ?? DateTime.now();
+       createdAt = createdAt ?? DateTime.now(),
+       cellColors = cellColors != null && cellColors.length == 81
+           ? List.of(cellColors)
+           : List.filled(81, 0);
 
   /// A deep copy that shares no mutable state with this puzzle.
   ///
@@ -59,8 +77,10 @@ class Puzzle {
     solveResult: solveResult,
     quoteId: quoteId,
     completionType: completionType,
+    practiceStrategy: practiceStrategy,
     history: history.copy(),
     createdAt: createdAt,
+    cellColors: cellColors,
   );
 
   /// A fresh, unplayed copy of this puzzle: the initial board with no
@@ -72,8 +92,15 @@ class Puzzle {
     difficulty: difficulty,
     solveResult: solveResult,
     quoteId: quoteId,
+    practiceStrategy: practiceStrategy,
     createdAt: createdAt,
   );
+
+  /// The color mark of a cell: 0 for none.
+  int colorAt(int row, int col) => cellColors[row * 9 + col];
+
+  /// Whether any cell has a color mark.
+  bool get hasColors => cellColors.any((c) => c != 0);
 
   /// Whether the player has correctly solved the puzzle.
   bool get isSolved => board.isSolved;

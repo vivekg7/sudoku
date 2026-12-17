@@ -110,6 +110,48 @@ void main() {
       expect(board.getCell(0, 3).candidates.toSet(), {2, 6});
     });
 
+    test('round-trip keeps color marks and the practice strategy', () {
+      final colors = List.filled(81, 0)
+        ..[0] = 3
+        ..[80] = Puzzle.colorCount;
+      final puzzle = Puzzle(
+        initialBoard: Board.fromString(_partialFlat),
+        solution: Board.fromString(_solvedFlat),
+        board: Board.fromString(_partialFlat),
+        difficulty: Difficulty.medium,
+        cellColors: colors,
+        practiceStrategy: StrategyType.xWing,
+      );
+      final restored = PuzzleEntry.fromJson(
+        PuzzleEntry(id: 'c', puzzle: puzzle).toJson(),
+      );
+      expect(restored.puzzle.cellColors, colors);
+      expect(restored.puzzle.practiceStrategy, StrategyType.xWing);
+    });
+
+    test('writes no color or practice fields for a plain puzzle', () {
+      final json = PuzzleEntry(id: 'p', puzzle: _makePuzzle()).toJson();
+      expect(json.containsKey('cellColors'), isFalse);
+      expect(json.containsKey('practiceStrategy'), isFalse);
+    });
+
+    test('drops malformed color marks and unknown strategies', () {
+      final json = PuzzleEntry(id: 'p', puzzle: _makePuzzle()).toJson();
+      for (final bad in [
+        [1, 2, 3],
+        List.filled(81, Puzzle.colorCount + 1),
+        List.filled(81, 'red'),
+      ]) {
+        final restored = PuzzleEntry.fromJson({
+          ...json,
+          'cellColors': bad,
+          'practiceStrategy': 'superFish',
+        });
+        expect(restored.puzzle.hasColors, isFalse);
+        expect(restored.puzzle.practiceStrategy, isNull);
+      }
+    });
+
     test('reads legacy entries with local timestamps', () {
       final json = PuzzleEntry(id: 'old', puzzle: _makePuzzle()).toJson()
         ..['savedAt'] = '2026-03-14T09:30:00.000'

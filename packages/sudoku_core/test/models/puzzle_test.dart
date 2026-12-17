@@ -62,6 +62,28 @@ void main() {
       expect(fresh.history.canUndo, isFalse);
     });
 
+    test('copy keeps color marks; restarted clears them', () {
+      final puzzle = Puzzle(
+        initialBoard: Board.empty(),
+        solution: Board.empty(),
+        board: Board.empty(),
+        difficulty: Difficulty.hard,
+        practiceStrategy: StrategyType.xyWing,
+      );
+      puzzle.cellColors[10] = 2;
+      expect(puzzle.colorAt(1, 1), 2);
+      expect(puzzle.hasColors, isTrue);
+
+      final copy = puzzle.copy();
+      expect(copy.colorAt(1, 1), 2);
+      copy.cellColors[10] = 5;
+      expect(puzzle.colorAt(1, 1), 2, reason: 'copy must not share colors');
+
+      final fresh = puzzle.restarted();
+      expect(fresh.hasColors, isFalse);
+      expect(fresh.practiceStrategy, StrategyType.xyWing);
+    });
+
     test('emptyCellCount counts unfilled cells', () {
       expect(puzzle.emptyCellCount, greaterThan(0));
     });
