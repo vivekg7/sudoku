@@ -28,6 +28,8 @@ List<String> analysisLines(PuzzleAnalysis analysis) {
         '${sb.advancedContribution}',
     '  Given penalty (${sb.givenCount} givens): ${sb.givenPenalty}',
     '  Step penalty (${sb.stepCount} steps): ${sb.stepPenalty}',
+    if (sb.levelCap > 0)
+      '  Level cap (${analysis.difficulty.label} max): -${sb.levelCap}',
     '  Total: ${sb.totalScore}',
   ];
 }

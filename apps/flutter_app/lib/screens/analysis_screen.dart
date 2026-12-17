@@ -561,6 +561,14 @@ class _DifficultyBreakdownSection extends StatelessWidget {
             breakdown.stepPenalty,
             colorScheme,
           ),
+          // Without this row a capped score looks like a wrong sum.
+          if (breakdown.levelCap > 0)
+            _componentRow(
+              'Level cap',
+              '${difficulty.label} max',
+              -breakdown.levelCap,
+              colorScheme,
+            ),
           const Divider(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -703,7 +711,7 @@ class _DifficultyBreakdownSection extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 40,
+            width: 48,
             child: Text(
               '= $value',
               style: TextStyle(

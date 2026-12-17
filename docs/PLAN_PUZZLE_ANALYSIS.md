@@ -55,7 +55,7 @@ Shows how the puzzle's difficulty score was computed — making the scoring syst
   - Advanced strategy total (÷ 4)
   - Given penalty (36 - givenCount, if positive, max 20)
   - Step penalty (steps - 30, if positive, max 20)
-  - The total is capped at the top of the level's band, so the score never contradicts the level.
+  - The total is capped at the top of the level's band, so the score never contradicts the level. When the cap applies it is shown as its own row ("Level cap", a negative number; `DifficultyScoreBreakdown.levelCap`) so the rows still add up to the total.
 - **Given count** — e.g., "28 givens (53 to solve)"
 
 ### 3. Step-by-Step Solution

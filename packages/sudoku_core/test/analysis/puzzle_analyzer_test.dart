@@ -56,6 +56,28 @@ void main() {
       }
     });
 
+    test('the shown components add up to the total, cap included', () {
+      // A long Beginner solve overflows the narrow Beginner band.
+      final capped = PuzzleAnalyzer.analyze(
+        _puzzleWithSteps(_path([], singles: 60), givens: 21),
+      ).scoreBreakdown;
+      final light = PuzzleAnalyzer.analyze(
+        _puzzleWithSteps(_path([StrategyType.xWing]), givens: 34),
+      ).scoreBreakdown;
+      expect(capped.levelCap, greaterThan(0));
+      expect(light.levelCap, 0);
+      for (final b in [capped, light]) {
+        expect(
+          b.hardestContribution +
+              b.advancedContribution +
+              b.givenPenalty +
+              b.stepPenalty -
+              b.levelCap,
+          b.totalScore,
+        );
+      }
+    });
+
     test('more work scores higher within the same level', () {
       final light = PuzzleAnalyzer.analyze(
         _puzzleWithSteps(_path([StrategyType.xWing]), givens: 34),

@@ -92,6 +92,15 @@ class DifficultyScoreBreakdown {
   /// the level's band so the score never contradicts the level.
   final int totalScore;
 
+  /// The level floor plus the whole workload, before the band cap.
+  int get uncappedScore =>
+      hardestContribution + advancedContribution + givenPenalty + stepPenalty;
+
+  /// Points dropped to keep the score inside its level's band: a long or
+  /// sparse puzzle at a low level reaches the top of its band early. Zero
+  /// when nothing was capped. Shown so the breakdown adds up to the total.
+  int get levelCap => uncappedScore - totalScore;
+
   const DifficultyScoreBreakdown({
     required this.hardestWeight,
     required this.hardestContribution,
