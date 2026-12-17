@@ -206,52 +206,57 @@ class _ScanScreenState extends State<ScanScreen> {
 
   Widget _cameraView() {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Column(
-      children: [
-        Expanded(
-          child: BarcodeScanner(
-            controller: _controller,
-            onDetect: _onDetect,
-            errorBuilder: (context, error) => Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.camera_alt, size: 48, color: muted),
-                    const SizedBox(height: 16),
-                    Text(
-                      _cameraErrorText(error),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: muted),
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: () => setState(() => _showCamera = false),
-                      child: const Text('Enter the code instead'),
-                    ),
-                  ],
+    // The buttons sit at the bottom edge: keep them clear of the system
+    // navigation bar, which the app draws behind (edge-to-edge).
+    return SafeArea(
+      top: false,
+      child: Column(
+        children: [
+          Expanded(
+            child: BarcodeScanner(
+              controller: _controller,
+              onDetect: _onDetect,
+              errorBuilder: (context, error) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.camera_alt, size: 48, color: muted),
+                      const SizedBox(height: 16),
+                      Text(
+                        _cameraErrorText(error),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: muted),
+                      ),
+                      const SizedBox(height: 16),
+                      TextButton(
+                        onPressed: () => setState(() => _showCamera = false),
+                        child: const Text('Enter the code instead'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Text(
-            'Point at the QR code on a printed puzzle',
-            style: TextStyle(fontSize: 14, color: muted),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              'Point at the QR code on a printed puzzle',
+              style: TextStyle(fontSize: 14, color: muted),
+            ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: TextButton.icon(
-            onPressed: _busy ? null : _openImage,
-            icon: const Icon(Icons.image_outlined),
-            label: const Text('Open image…'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: TextButton.icon(
+              onPressed: _busy ? null : _openImage,
+              icon: const Icon(Icons.image_outlined),
+              label: const Text('Open image…'),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

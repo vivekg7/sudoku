@@ -29,7 +29,7 @@ class _PdfExportScreenState extends State<PdfExportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Export PDF')),
-      body: _configView(),
+      body: SafeArea(top: false, child: _configView()),
     );
   }
 
@@ -274,14 +274,17 @@ class _PdfPreviewScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: PdfPreview(
-        build: (_) => pdfBytes,
-        pdfFileName: fileName,
-        allowPrinting: false,
-        allowSharing: false,
-        canChangePageFormat: false,
-        canChangeOrientation: false,
-        useActions: false,
+      body: SafeArea(
+        top: false,
+        child: PdfPreview(
+          build: (_) => pdfBytes,
+          pdfFileName: fileName,
+          allowPrinting: false,
+          allowSharing: false,
+          canChangePageFormat: false,
+          canChangeOrientation: false,
+          useActions: false,
+        ),
       ),
     );
   }

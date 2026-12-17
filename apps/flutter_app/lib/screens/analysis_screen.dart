@@ -67,65 +67,68 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Puzzle Analysis')),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          final side = ((constraints.maxWidth - _maxContentWidth) / 2).clamp(
-            16.0,
-            double.infinity,
-          );
-          return CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(side, 8, side, 16),
-                sliver: SliverList.list(
-                  children: [
-                    _StrategySummarySection(
-                      strategyCounts: _analysis.strategyCounts,
-                      hardestStrategy: _analysis.hardestStrategy,
-                      totalSteps: _analysis.steps.length,
-                    ),
-                    const SizedBox(height: 16),
-                    _DifficultyBreakdownSection(
-                      difficulty: _analysis.difficulty,
-                      breakdown: _analysis.scoreBreakdown,
-                    ),
-                  ],
-                ),
-              ),
-              // Card.margin is 4, so inset this hand-built card to match.
-              SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: side + 4),
-                sliver: _buildStepByStepSection(colorScheme),
-              ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(side, 16, side, 24),
-                sliver: SliverList.list(
-                  children: [
-                    _SolveOrderHeatmapSection(
-                      solveOrder: _analysis.solveOrder,
-                      puzzle: widget.puzzle,
-                    ),
-                    const SizedBox(height: 16),
-                    _BottleneckSection(
-                      bottlenecks: _analysis.bottlenecks,
-                      onTapStep: _scrollToStep,
-                    ),
-                    if (showPlayerProgress) ...[
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final side = ((constraints.maxWidth - _maxContentWidth) / 2).clamp(
+              16.0,
+              double.infinity,
+            );
+            return CustomScrollView(
+              controller: _scrollController,
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, 8, side, 16),
+                  sliver: SliverList.list(
+                    children: [
+                      _StrategySummarySection(
+                        strategyCounts: _analysis.strategyCounts,
+                        hardestStrategy: _analysis.hardestStrategy,
+                        totalSteps: _analysis.steps.length,
+                      ),
                       const SizedBox(height: 16),
-                      _PlayerProgressSection(
-                        playerFilledCount: widget.playerFilledCount,
-                        totalToFill: widget.puzzle.totalToFill,
-                        hintStrategyCounts: widget.hintStrategyCounts,
-                        totalHints: widget.totalHints,
+                      _DifficultyBreakdownSection(
+                        difficulty: _analysis.difficulty,
+                        breakdown: _analysis.scoreBreakdown,
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                // Card.margin is 4, so inset this hand-built card to match.
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: side + 4),
+                  sliver: _buildStepByStepSection(colorScheme),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(side, 16, side, 24),
+                  sliver: SliverList.list(
+                    children: [
+                      _SolveOrderHeatmapSection(
+                        solveOrder: _analysis.solveOrder,
+                        puzzle: widget.puzzle,
+                      ),
+                      const SizedBox(height: 16),
+                      _BottleneckSection(
+                        bottlenecks: _analysis.bottlenecks,
+                        onTapStep: _scrollToStep,
+                      ),
+                      if (showPlayerProgress) ...[
+                        const SizedBox(height: 16),
+                        _PlayerProgressSection(
+                          playerFilledCount: widget.playerFilledCount,
+                          totalToFill: widget.puzzle.totalToFill,
+                          hintStrategyCounts: widget.hintStrategyCounts,
+                          totalHints: widget.totalHints,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

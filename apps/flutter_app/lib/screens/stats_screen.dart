@@ -51,13 +51,16 @@ class _StatsScreenState extends State<StatsScreen>
               tabs: [for (final label in _tabs) Tab(text: label)],
             ),
           ),
-          body: TabBarView(
-            controller: _tabController,
-            children: [
-              StatsTabBody(store: stats),
-              for (final d in Difficulty.values)
-                StatsTabBody(store: stats, difficulty: d),
-            ],
+          body: SafeArea(
+            top: false,
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                StatsTabBody(store: stats),
+                for (final d in Difficulty.values)
+                  StatsTabBody(store: stats, difficulty: d),
+              ],
+            ),
           ),
         );
       },

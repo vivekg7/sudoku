@@ -36,88 +36,91 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListenableBuilder(
-        // Storage too, so the undo-import tile appears after an import.
-        listenable: Listenable.merge([settings, storage]),
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          children: [
-            _sectionHeader(context, 'Appearance'),
-            _themeTile(context),
-            const Divider(),
-            _colorTile(context),
-            const Divider(),
-            _layoutTile(context),
-            const Divider(),
-            SwitchListTile(
-              secondary: const Icon(Icons.animation),
-              title: const Text('Animations'),
-              value: settings.animationsEnabled,
-              onChanged: settings.setAnimationsEnabled,
-            ),
-            const SizedBox(height: 16),
-            _sectionHeader(context, 'Gameplay'),
-            _hintLimitTile(context),
-            const Divider(),
-            ..._assistToggleTiles(context),
-            const Divider(),
-            SwitchListTile(
-              secondary: const Icon(Icons.edit_outlined),
-              title: const Text('Pencil notes'),
-              value: settings.notesEnabled,
-              onChanged: settings.setNotesEnabled,
-            ),
-            const Divider(),
-            SwitchListTile(
-              secondary: const Icon(Icons.timer_outlined),
-              title: const Text('Show timer'),
-              value: settings.showTimer,
-              onChanged: settings.setShowTimer,
-            ),
-            const Divider(),
-            SwitchListTile(
-              secondary: const Icon(Icons.format_quote_outlined),
-              title: const Text('Show quotes'),
-              value: settings.quotesEnabled,
-              onChanged: settings.setQuotesEnabled,
-            ),
-            const SizedBox(height: 16),
-            _sectionHeader(context, 'Data'),
-            ListTile(
-              leading: const Icon(Icons.upload_file),
-              title: const Text('Export data'),
-              subtitle: const Text(
-                'Stats, saved puzzles, settings and training scores',
+      body: SafeArea(
+        top: false,
+        child: ListenableBuilder(
+          // Storage too, so the undo-import tile appears after an import.
+          listenable: Listenable.merge([settings, storage]),
+          builder: (context, _) => ListView(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            children: [
+              _sectionHeader(context, 'Appearance'),
+              _themeTile(context),
+              const Divider(),
+              _colorTile(context),
+              const Divider(),
+              _layoutTile(context),
+              const Divider(),
+              SwitchListTile(
+                secondary: const Icon(Icons.animation),
+                title: const Text('Animations'),
+                value: settings.animationsEnabled,
+                onChanged: settings.setAnimationsEnabled,
               ),
-              onTap: () => _exportData(context),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.download),
-              title: const Text('Import data'),
-              subtitle: const Text('Merge or replace from an export file'),
-              onTap: () => _importData(context),
-            ),
-            if (_transfer.latestBackup case final backup?) ...[
+              const SizedBox(height: 16),
+              _sectionHeader(context, 'Gameplay'),
+              _hintLimitTile(context),
+              const Divider(),
+              ..._assistToggleTiles(context),
+              const Divider(),
+              SwitchListTile(
+                secondary: const Icon(Icons.edit_outlined),
+                title: const Text('Pencil notes'),
+                value: settings.notesEnabled,
+                onChanged: settings.setNotesEnabled,
+              ),
+              const Divider(),
+              SwitchListTile(
+                secondary: const Icon(Icons.timer_outlined),
+                title: const Text('Show timer'),
+                value: settings.showTimer,
+                onChanged: settings.setShowTimer,
+              ),
+              const Divider(),
+              SwitchListTile(
+                secondary: const Icon(Icons.format_quote_outlined),
+                title: const Text('Show quotes'),
+                value: settings.quotesEnabled,
+                onChanged: settings.setQuotesEnabled,
+              ),
+              const SizedBox(height: 16),
+              _sectionHeader(context, 'Data'),
+              ListTile(
+                leading: const Icon(Icons.upload_file),
+                title: const Text('Export data'),
+                subtitle: const Text(
+                  'Stats, saved puzzles, settings and training scores',
+                ),
+                onTap: () => _exportData(context),
+              ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.restore),
-                title: const Text('Undo last import'),
-                subtitle: const Text(
-                  'Restore the data saved just before the last import',
+                leading: const Icon(Icons.download),
+                title: const Text('Import data'),
+                subtitle: const Text('Merge or replace from an export file'),
+                onTap: () => _importData(context),
+              ),
+              if (_transfer.latestBackup case final backup?) ...[
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.restore),
+                  title: const Text('Undo last import'),
+                  subtitle: const Text(
+                    'Restore the data saved just before the last import',
+                  ),
+                  onTap: () => _restoreBackup(context, backup),
                 ),
-                onTap: () => _restoreBackup(context, backup),
+              ],
+              const SizedBox(height: 16),
+              _sectionHeader(context, 'About'),
+              ListTile(
+                leading: const Icon(Icons.info_outline),
+                title: const Text('About Sudoku'),
+                subtitle: const Text('v$appVersion'),
+                onTap: () => _showAbout(context),
               ),
             ],
-            const SizedBox(height: 16),
-            _sectionHeader(context, 'About'),
-            ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: const Text('About Sudoku'),
-              subtitle: const Text('v$appVersion'),
-              onTap: () => _showAbout(context),
-            ),
-          ],
+          ),
         ),
       ),
     );

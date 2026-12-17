@@ -13,223 +13,226 @@ class HowToSolveScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('How to Solve Sudoku')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 500),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // --- Section 1: What is Sudoku? ---
-                _SectionHeader('What is Sudoku?'),
-                const SizedBox(height: 8),
-                _body(
-                  "You get a 9×9 grid, split into 9 smaller 3×3 boxes. "
-                  "Some numbers are already filled in for you - "
-                  "the rest are up to you. Fill every empty cell "
-                  "with a number from 1 to 9, and you've solved it. "
-                  "Of course, you can't just put any number anywhere "
-                  " - there's one rule to follow.",
-                  colorScheme,
-                ),
-
-                const SizedBox(height: 28),
-
-                // --- Section 2: The One Rule ---
-                _SectionHeader('The One Rule'),
-                const SizedBox(height: 8),
-                _body(
-                  'Each row, column, and box must have all the numbers '
-                  'from 1 to 9 - no repeats. '
-                  "That's the only rule in the entire game.",
-                  colorScheme,
-                ),
-                const SizedBox(height: 16),
-                _buildOneRuleRowIllustration(context),
-                const SizedBox(height: 16),
-                _buildOneRuleBoxIllustration(context),
-
-                const SizedBox(height: 28),
-
-                // --- Section 3: One Puzzle, One Solution ---
-                _SectionHeader('One Puzzle, One Solution'),
-                const SizedBox(height: 8),
-                _body(
-                  'Every puzzle has exactly one solution. '
-                  'This is the most important thing to understand: '
-                  'there is no guessing in Sudoku.',
-                  colorScheme,
-                ),
-                const SizedBox(height: 8),
-                _body(
-                  'If you think two numbers could both fit in a cell, '
-                  "it means there's more information on the board you "
-                  "haven't used yet. Your job isn't to pick a number "
-                  "that might work - it's to find the one that must "
-                  'go there.',
-                  colorScheme,
-                ),
-
-                const SizedBox(height: 28),
-
-                // --- Section 4: How to Think ---
-                _SectionHeader('How to Think'),
-                const SizedBox(height: 8),
-                _body(
-                  "For any empty cell, ask: \"What can't go here?\" "
-                  'Check its row - which numbers are already there? '
-                  'Check its column and its box too. '
-                  'Cross off everything you see. If only one number '
-                  "is left - that's your answer.",
-                  colorScheme,
-                ),
-                const SizedBox(height: 16),
-                _buildEliminationIllustration(context),
-
-                const SizedBox(height: 28),
-
-                // --- Section 5: Scanning ---
-                _SectionHeader('Scanning'),
-                const SizedBox(height: 8),
-                _body(
-                  'Pick a number - say 7. Look around the grid: '
-                  'where is 7 already placed? Every 7 you find '
-                  'rules out its entire row, column, and box '
-                  'for placing another 7.',
-                  colorScheme,
-                ),
-                const SizedBox(height: 8),
-                _body(
-                  'Now look for a box that doesn\'t have a 7 yet. '
-                  'If only one empty cell in that box isn\'t ruled out, '
-                  'that\'s where 7 goes. '
-                  'Do this for each number and you\'ll make steady progress.',
-                  colorScheme,
-                ),
-                const SizedBox(height: 16),
-                _buildScanningIllustration(context),
-
-                const SizedBox(height: 28),
-
-                // --- Section 6: When You're Stuck ---
-                _SectionHeader("When You're Stuck"),
-                const SizedBox(height: 8),
-                _bulletPoint(
-                  'Use pencil marks. ',
-                  'In an empty cell, note down every number that could '
-                      'still go there. As you fill in other cells, come back '
-                      'and cross numbers off. Pencil marks help you spot '
-                      "things you'd miss otherwise.",
-                  colorScheme,
-                ),
-                const SizedBox(height: 8),
-                _bulletPoint(
-                  'Use the hint system. ',
-                  'The hint button needs a long press to activate - '
-                      "a quick tap won't do anything. It starts with "
-                      'a gentle nudge about which area to look at, '
-                      'and only tells you more if you ask. '
-                      "It's built to teach, not to spoil.",
-                  colorScheme,
-                ),
-                const SizedBox(height: 8),
-                _bulletPoint(
-                  "Don't guess. ",
-                  "There's always a logical next step - you just "
-                      "haven't found it yet. "
-                      'Ask for a hint if you need a push.',
-                  colorScheme,
-                ),
-
-                const SizedBox(height: 32),
-
-                // --- Closing ---
-                GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const StrategyGuideScreen(),
-                    ),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // --- Section 1: What is Sudoku? ---
+                  _SectionHeader('What is Sudoku?'),
+                  const SizedBox(height: 8),
+                  _body(
+                    "You get a 9×9 grid, split into 9 smaller 3×3 boxes. "
+                    "Some numbers are already filled in for you - "
+                    "the rest are up to you. Fill every empty cell "
+                    "with a number from 1 to 9, and you've solved it. "
+                    "Of course, you can't just put any number anywhere "
+                    " - there's one rule to follow.",
+                    colorScheme,
                   ),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(
-                        alpha: 0.3,
+
+                  const SizedBox(height: 28),
+
+                  // --- Section 2: The One Rule ---
+                  _SectionHeader('The One Rule'),
+                  const SizedBox(height: 8),
+                  _body(
+                    'Each row, column, and box must have all the numbers '
+                    'from 1 to 9 - no repeats. '
+                    "That's the only rule in the entire game.",
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildOneRuleRowIllustration(context),
+                  const SizedBox(height: 16),
+                  _buildOneRuleBoxIllustration(context),
+
+                  const SizedBox(height: 28),
+
+                  // --- Section 3: One Puzzle, One Solution ---
+                  _SectionHeader('One Puzzle, One Solution'),
+                  const SizedBox(height: 8),
+                  _body(
+                    'Every puzzle has exactly one solution. '
+                    'This is the most important thing to understand: '
+                    'there is no guessing in Sudoku.',
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 8),
+                  _body(
+                    'If you think two numbers could both fit in a cell, '
+                    "it means there's more information on the board you "
+                    "haven't used yet. Your job isn't to pick a number "
+                    "that might work - it's to find the one that must "
+                    'go there.',
+                    colorScheme,
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  // --- Section 4: How to Think ---
+                  _SectionHeader('How to Think'),
+                  const SizedBox(height: 8),
+                  _body(
+                    "For any empty cell, ask: \"What can't go here?\" "
+                    'Check its row - which numbers are already there? '
+                    'Check its column and its box too. '
+                    'Cross off everything you see. If only one number '
+                    "is left - that's your answer.",
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildEliminationIllustration(context),
+
+                  const SizedBox(height: 28),
+
+                  // --- Section 5: Scanning ---
+                  _SectionHeader('Scanning'),
+                  const SizedBox(height: 8),
+                  _body(
+                    'Pick a number - say 7. Look around the grid: '
+                    'where is 7 already placed? Every 7 you find '
+                    'rules out its entire row, column, and box '
+                    'for placing another 7.',
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 8),
+                  _body(
+                    'Now look for a box that doesn\'t have a 7 yet. '
+                    'If only one empty cell in that box isn\'t ruled out, '
+                    'that\'s where 7 goes. '
+                    'Do this for each number and you\'ll make steady progress.',
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 16),
+                  _buildScanningIllustration(context),
+
+                  const SizedBox(height: 28),
+
+                  // --- Section 6: When You're Stuck ---
+                  _SectionHeader("When You're Stuck"),
+                  const SizedBox(height: 8),
+                  _bulletPoint(
+                    'Use pencil marks. ',
+                    'In an empty cell, note down every number that could '
+                        'still go there. As you fill in other cells, come back '
+                        'and cross numbers off. Pencil marks help you spot '
+                        "things you'd miss otherwise.",
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 8),
+                  _bulletPoint(
+                    'Use the hint system. ',
+                    'The hint button needs a long press to activate - '
+                        "a quick tap won't do anything. It starts with "
+                        'a gentle nudge about which area to look at, '
+                        'and only tells you more if you ask. '
+                        "It's built to teach, not to spoil.",
+                    colorScheme,
+                  ),
+                  const SizedBox(height: 8),
+                  _bulletPoint(
+                    "Don't guess. ",
+                    "There's always a logical next step - you just "
+                        "haven't found it yet. "
+                        'Ask for a hint if you need a push.',
+                    colorScheme,
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  // --- Closing ---
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const StrategyGuideScreen(),
                       ),
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            "That's all you need to get started. "
-                            'As you play harder puzzles, the hint system '
-                            'will introduce more advanced techniques. '
-                            'Want to study them? Check out the Strategy Guide.',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontStyle: FontStyle.italic,
-                              color: colorScheme.onSurfaceVariant,
-                              height: 1.5,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer.withValues(
+                          alpha: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              "That's all you need to get started. "
+                              'As you play harder puzzles, the hint system '
+                              'will introduce more advanced techniques. '
+                              'Want to study them? Check out the Strategy Guide.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontStyle: FontStyle.italic,
+                                color: colorScheme.onSurfaceVariant,
+                                height: 1.5,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.chevron_right,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
-                // --- Difficulty levels link ---
-                GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const DifficultyReferenceScreen(),
-                    ),
-                  ),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer.withValues(
-                        alpha: 0.3,
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.chevron_right,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ],
                       ),
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Curious what makes a puzzle Beginner vs Master? '
-                            'See which strategies each difficulty level requires.',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontStyle: FontStyle.italic,
-                              color: colorScheme.onSurfaceVariant,
-                              height: 1.5,
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // --- Difficulty levels link ---
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DifficultyReferenceScreen(),
+                      ),
+                    ),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer.withValues(
+                          alpha: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Curious what makes a puzzle Beginner vs Master? '
+                              'See which strategies each difficulty level requires.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontStyle: FontStyle.italic,
+                                color: colorScheme.onSurfaceVariant,
+                                height: 1.5,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(
-                          Icons.chevron_right,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ],
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.chevron_right,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                const SizedBox(height: 32),
-              ],
+                  const SizedBox(height: 32),
+                ],
+              ),
             ),
           ),
         ),

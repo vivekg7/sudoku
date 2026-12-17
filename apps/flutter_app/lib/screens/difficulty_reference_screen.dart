@@ -11,22 +11,25 @@ class DifficultyReferenceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Difficulty Levels')),
-      body: LayoutBuilder(
-        builder: (context, constraints) {
-          // Keep lines readable on wide windows: centre the text column,
-          // but let the whole width scroll.
-          final side = ((constraints.maxWidth - 720) / 2).clamp(
-            16.0,
-            double.infinity,
-          );
-          return ListView.builder(
-            padding: EdgeInsets.fromLTRB(side, 8, side, 32),
-            itemCount: difficultyReference.length,
-            itemBuilder: (context, index) {
-              return _DifficultyCard(info: difficultyReference[index]);
-            },
-          );
-        },
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Keep lines readable on wide windows: centre the text column,
+            // but let the whole width scroll.
+            final side = ((constraints.maxWidth - 720) / 2).clamp(
+              16.0,
+              double.infinity,
+            );
+            return ListView.builder(
+              padding: EdgeInsets.fromLTRB(side, 8, side, 32),
+              itemCount: difficultyReference.length,
+              itemBuilder: (context, index) {
+                return _DifficultyCard(info: difficultyReference[index]);
+              },
+            );
+          },
+        ),
       ),
     );
   }
