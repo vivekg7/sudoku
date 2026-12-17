@@ -461,7 +461,7 @@ class _GameScreenState extends State<GameScreen>
                 constraints.maxWidth > constraints.maxHeight * 1.2;
             return sideBySide
                 ? _sideBySideLayout(constraints)
-                : _stackedLayout();
+                : _stackedLayout(constraints);
           },
         ),
       ),
@@ -469,13 +469,16 @@ class _GameScreenState extends State<GameScreen>
   }
 
   /// Portrait: board on top, controls underneath.
-  Widget _stackedLayout() {
+  Widget _stackedLayout(BoxConstraints constraints) {
+    // Phones keep the phone pad; a portrait tablet grows the pad and lets
+    // the board use more of the width instead of floating in empty space.
+    final padScale = ((constraints.maxWidth - 24) / 400).clamp(1.0, 1.25);
     return Column(
       children: [
         Expanded(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 500),
+              constraints: BoxConstraints(maxWidth: 500 * padScale * 1.2),
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: _buildBoardArea(),
@@ -483,7 +486,7 @@ class _GameScreenState extends State<GameScreen>
             ),
           ),
         ),
-        ..._controls(),
+        ..._controls(padScale: padScale),
       ],
     );
   }
@@ -491,7 +494,9 @@ class _GameScreenState extends State<GameScreen>
   /// Landscape and wide windows: the board fills the height on the left,
   /// the controls sit in a column on the right.
   Widget _sideBySideLayout(BoxConstraints constraints) {
-    final panelWidth = (constraints.maxWidth * 0.4).clamp(300.0, 440.0);
+    final panelWidth = (constraints.maxWidth * 0.4).clamp(300.0, 520.0);
+    // Phone-sized keys fill a 400-wide pad; grow them with a wider panel.
+    final padScale = ((panelWidth - 24) / 400).clamp(1.0, 1.25);
     return Row(
       children: [
         Expanded(
@@ -510,7 +515,7 @@ class _GameScreenState extends State<GameScreen>
                 constraints: BoxConstraints(minHeight: panel.maxHeight),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: _controls(),
+                  children: _controls(padScale: padScale),
                 ),
               ),
             ),
@@ -521,7 +526,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   /// Quote, hint panel and number pad, shared by both layouts.
-  List<Widget> _controls() {
+  List<Widget> _controls({double padScale = 1.0}) {
     final animate = widget.settings.animationsEnabled;
     final hintPanel = HintPanel(
       gameState: _gameState,
@@ -553,6 +558,7 @@ class _GameScreenState extends State<GameScreen>
           assistToggles: widget.settings.assistToggles,
           animationsEnabled: widget.settings.animationsEnabled,
           keyboardHoldProgress: _hintKeyHold,
+          scale: padScale,
         ),
       ),
     ];

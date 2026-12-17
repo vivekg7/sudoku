@@ -16,6 +16,11 @@ class NumberPad extends StatelessWidget {
   /// Hint button.
   final ValueListenable<double>? keyboardHoldProgress;
 
+  /// Size of the digit keys relative to the phone layout. The side-by-side
+  /// layout raises it on tablets, where phone-sized keys look lost next to
+  /// a board that fills the height.
+  final double scale;
+
   const NumberPad({
     super.key,
     required this.gameState,
@@ -23,6 +28,7 @@ class NumberPad extends StatelessWidget {
     required this.assistToggles,
     this.animationsEnabled = false,
     this.keyboardHoldProgress,
+    this.scale = 1.0,
   });
 
   @override
@@ -39,7 +45,7 @@ class NumberPad extends StatelessWidget {
         // Number buttons + erase in two rows.
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
+            constraints: BoxConstraints(maxWidth: 400 * scale),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Column(
@@ -153,7 +159,7 @@ class NumberPad extends StatelessWidget {
           ],
         ),
         style: TextStyle(
-          fontSize: 24,
+          fontSize: 24 * scale,
           fontWeight: FontWeight.w400,
           color: textColor,
         ),
@@ -181,7 +187,10 @@ class NumberPad extends StatelessWidget {
               canRequestFocus: false,
               borderRadius: BorderRadius.circular(8),
               onTap: isCompleted ? null : () => gameState.enterValue(value),
-              child: SizedBox(height: 48, child: Center(child: label)),
+              child: SizedBox(
+                height: 48 * scale,
+                child: Center(child: label),
+              ),
             ),
           );
 
@@ -226,7 +235,11 @@ class NumberPad extends StatelessWidget {
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
 
-    final icon = Icon(Icons.backspace_outlined, size: 22, color: iconColor);
+    final icon = Icon(
+      Icons.backspace_outlined,
+      size: 22 * scale,
+      color: iconColor,
+    );
 
     final Widget button = isCircular
         ? AspectRatio(
@@ -249,7 +262,10 @@ class NumberPad extends StatelessWidget {
               canRequestFocus: false,
               borderRadius: BorderRadius.circular(8),
               onTap: gameState.clearCell,
-              child: SizedBox(height: 48, child: Center(child: icon)),
+              child: SizedBox(
+                height: 48 * scale,
+                child: Center(child: icon),
+              ),
             ),
           );
 
