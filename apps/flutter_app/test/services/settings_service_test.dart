@@ -56,6 +56,32 @@ void main() {
     expect(settings.quarantinedFiles, isEmpty);
   });
 
+  test('highlight strength persists, clamps and survives bad values', () async {
+    final settings = await open();
+    expect(
+      settings.highlightStrength,
+      SettingsService.defaultHighlightStrength,
+    );
+    settings.setHighlightStrength(0.8);
+    await settings.flush();
+    expect((await open()).highlightStrength, 0.8);
+
+    settings.setHighlightStrength(7);
+    expect(settings.highlightStrength, 1.0);
+    // Let the pending save land before the file is overwritten below.
+    await settings.flush();
+
+    for (final bad in ['strong', null, double.nan]) {
+      settingsFile().writeAsStringSync(
+        jsonEncode({'highlightStrength': bad is double ? 'NaN' : bad}),
+      );
+      expect(
+        (await open()).highlightStrength,
+        SettingsService.defaultHighlightStrength,
+      );
+    }
+  });
+
   test('a corrupt file is set aside and defaults are used', () async {
     settingsFile().writeAsStringSync('{"themeMode": "da');
     final settings = await open();

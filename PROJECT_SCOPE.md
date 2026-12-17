@@ -106,6 +106,7 @@ Build the most complete offline Sudoku app possible — a hobby project by a sud
 - **Keyboard play** — Arrow keys, digits, notes, undo/redo, pause and hold-H hints in the game; digits, arrows, Enter and Esc in the training games.
 - **Continue** — The home screen resumes the most recent in-progress game in one tap.
 - **Crash-safe storage** — Every data file is written atomically (temp file + rename) through one serialized writer, parsed record by record so one bad entry can't lose the rest, and set aside as `*.corrupt-*` instead of being overwritten if it can't be read. A game in progress is saved a second after each move, not only on leaving the game or the app: a save started on pause can be cut off when Android recreates the activity (contrast or wallpaper changes) or the process dies. In-progress saves are capped at 50 (oldest dropped) and bookmarks at 100 (new ones refused with a message). Import shows what the file holds, offers Merge or Replace, backs up the current data first and can be undone; exports also carry settings and training scores.
+- **Highlight strength** — A Settings slider scales the row/column/box and same-digit tints from half to fully opaque, for dim screens; the middle is the built-in look. Same-digit tints stay below the selected cell's color so the selection remains visible.
 - **Redesigned number pad** — Two-row layout (1–5 top, 6–9 + erase bottom) with larger buttons for easier tapping.
 
 ---

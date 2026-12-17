@@ -11,6 +11,7 @@ import '../services/data_transfer_service.dart';
 import '../services/settings_service.dart';
 import '../services/training_storage_service.dart';
 import '../widgets/app_logo.dart';
+import '../widgets/highlight_strength_tile.dart';
 import '../services/storage_service.dart';
 import '../widgets/import_data_dialog.dart';
 
@@ -50,6 +51,8 @@ class SettingsScreen extends StatelessWidget {
               _colorTile(context),
               const Divider(),
               _layoutTile(context),
+              const Divider(),
+              HighlightStrengthTile(settings: settings),
               const Divider(),
               SwitchListTile(
                 secondary: const Icon(Icons.animation),

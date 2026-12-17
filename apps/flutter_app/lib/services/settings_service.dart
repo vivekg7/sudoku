@@ -196,6 +196,10 @@ class SettingsService extends ChangeNotifier {
   AssistToggles _assistToggles = AssistToggles.allOn;
   BoardLayout _boardLayout = BoardLayout.circular;
   bool _animationsEnabled = true;
+  double _highlightStrength = defaultHighlightStrength;
+
+  /// The middle of the highlight strength range: the built-in tints.
+  static const double defaultHighlightStrength = 0.5;
 
   AppThemeMode get appThemeMode => _appThemeMode;
   AppColor get appColor => _appColor;
@@ -206,6 +210,10 @@ class SettingsService extends ChangeNotifier {
   AssistToggles get assistToggles => _assistToggles;
   BoardLayout get boardLayout => _boardLayout;
   bool get animationsEnabled => _animationsEnabled;
+
+  /// How strongly the board tints related cells and same digits, 0
+  /// (subtle) to 1 (strong); see `SudokuColors.highlightStrength`.
+  double get highlightStrength => _highlightStrength;
 
   /// Loads preferences from [directory] (the app documents directory by
   /// default).
@@ -288,6 +296,14 @@ class SettingsService extends ChangeNotifier {
     _save();
   }
 
+  void setHighlightStrength(double strength) {
+    final clamped = strength.clamp(0.0, 1.0);
+    if (_highlightStrength == clamped) return;
+    _highlightStrength = clamped;
+    notifyListeners();
+    _save();
+  }
+
   /// Replaces every preference with the values in [json] (from an
   /// import), using defaults for anything missing or unrecognised.
   Future<void> applyJson(Map<String, dynamic> json) async {
@@ -317,6 +333,10 @@ class SettingsService extends ChangeNotifier {
         enumByNameOrNull(BoardLayout.values, json['boardLayout']) ??
         BoardLayout.circular;
     _animationsEnabled = _bool(json['animationsEnabled'], true);
+    final strength = json['highlightStrength'];
+    _highlightStrength = strength is num && strength.isFinite
+        ? strength.toDouble().clamp(0.0, 1.0)
+        : defaultHighlightStrength;
   }
 
   static bool _bool(Object? value, bool fallback) =>
@@ -334,6 +354,7 @@ class SettingsService extends ChangeNotifier {
     'hintLimit': _hintLimit.name,
     'boardLayout': _boardLayout.name,
     'animationsEnabled': _animationsEnabled,
+    'highlightStrength': _highlightStrength,
   };
 
   // Setters fire and forget: the file store serializes and coalesces writes

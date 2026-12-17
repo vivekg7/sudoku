@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
@@ -36,9 +37,32 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
   final Color gridThick;
   final Color gridThin;
 
-  /// Opacity of the related-cell and same-digit highlights. Darker surfaces
-  /// need a stronger tint to stay visible; AMOLED black needs the most.
+  /// Opacity of the related-cell and same-digit highlights at the default
+  /// [highlightStrength]. Darker surfaces need a stronger tint to stay
+  /// visible; AMOLED black needs the most.
   final double highlightAlpha;
+
+  /// The player's highlight strength setting, 0 (subtle) to 1 (strong);
+  /// 0.5 draws [highlightAlpha] as is. Dim screens wash out the default
+  /// tints, so players can raise them.
+  final double highlightStrength;
+
+  /// Opacity of the row, column and box highlight: [highlightAlpha] scaled
+  /// by [highlightStrength], from half of it up to fully opaque.
+  double get relatedAlpha => highlightStrength <= 0.5
+      ? highlightAlpha * (0.5 + highlightStrength)
+      : highlightAlpha + (1 - highlightAlpha) * (highlightStrength - 0.5) * 2;
+
+  /// Opacity of the same-digit highlight. The selected cell is the same
+  /// colour fully opaque, so this is capped well below that to keep the
+  /// selection easy to pick out: on a dark surface even 0.7 is hard to tell
+  /// from opaque. The cap never pulls a theme below its own default, which
+  /// matters for the high-contrast themes that already start above it.
+  double get sameDigitAlpha =>
+      math.min(relatedAlpha, math.max(highlightAlpha, maxSameDigitAlpha));
+
+  /// See [sameDigitAlpha].
+  static const double maxSameDigitAlpha = 0.55;
 
   const SudokuColors({
     required this.nudgeBg,
@@ -58,6 +82,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     required this.gridThick,
     required this.gridThin,
     required this.highlightAlpha,
+    this.highlightStrength = 0.5,
   });
 
   static const light = SudokuColors(
@@ -173,6 +198,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     Color? gridThick,
     Color? gridThin,
     double? highlightAlpha,
+    double? highlightStrength,
   }) {
     return SudokuColors(
       nudgeBg: nudgeBg ?? this.nudgeBg,
@@ -192,6 +218,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       gridThick: gridThick ?? this.gridThick,
       gridThin: gridThin ?? this.gridThin,
       highlightAlpha: highlightAlpha ?? this.highlightAlpha,
+      highlightStrength: highlightStrength ?? this.highlightStrength,
     );
   }
 
@@ -220,6 +247,11 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       gridThick: Color.lerp(gridThick, other.gridThick, t)!,
       gridThin: Color.lerp(gridThin, other.gridThin, t)!,
       highlightAlpha: lerpDouble(highlightAlpha, other.highlightAlpha, t)!,
+      highlightStrength: lerpDouble(
+        highlightStrength,
+        other.highlightStrength,
+        t,
+      )!,
     );
   }
 }
@@ -229,11 +261,14 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
 /// Set [amoled] to true for a pure-black dark theme optimized for OLED screens.
 /// Set [highContrast] for the variant [MaterialApp] switches to when the
 /// platform asks for more contrast (MediaQuery.highContrastOf).
+/// [highlightStrength] is the player's setting, see
+/// [SudokuColors.highlightStrength].
 ThemeData buildAppTheme(
   Color seedColor,
   Brightness brightness, {
   bool amoled = false,
   bool highContrast = false,
+  double highlightStrength = 0.5,
 }) {
   final isDark = brightness == Brightness.dark;
   final isAmoled = amoled && isDark;
@@ -255,7 +290,7 @@ ThemeData buildAppTheme(
     );
   }
 
-  final SudokuColors sudokuColors;
+  SudokuColors sudokuColors;
   if (highContrast) {
     sudokuColors = isDark
         ? SudokuColors.highContrastDark
@@ -269,6 +304,7 @@ ThemeData buildAppTheme(
   } else {
     sudokuColors = SudokuColors.light;
   }
+  sudokuColors = sudokuColors.copyWith(highlightStrength: highlightStrength);
 
   return ThemeData(
     colorScheme: colorScheme,

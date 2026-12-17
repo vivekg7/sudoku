@@ -59,23 +59,35 @@ class SudokuApp extends StatelessWidget {
       builder: (context, _) {
         final seed = settings.appColor.seed;
         final amoled = settings.appThemeMode.isAmoled;
+        final strength = settings.highlightStrength;
         return MaterialApp(
           navigatorKey: navigatorKey,
           title: 'Sudoku',
           debugShowCheckedModeBanner: false,
           themeMode: settings.appThemeMode.flutterThemeMode,
-          theme: buildAppTheme(seed, Brightness.light),
-          darkTheme: buildAppTheme(seed, Brightness.dark, amoled: amoled),
+          theme: buildAppTheme(
+            seed,
+            Brightness.light,
+            highlightStrength: strength,
+          ),
+          darkTheme: buildAppTheme(
+            seed,
+            Brightness.dark,
+            amoled: amoled,
+            highlightStrength: strength,
+          ),
           highContrastTheme: buildAppTheme(
             seed,
             Brightness.light,
             highContrast: true,
+            highlightStrength: strength,
           ),
           highContrastDarkTheme: buildAppTheme(
             seed,
             Brightness.dark,
             amoled: amoled,
             highContrast: true,
+            highlightStrength: strength,
           ),
           builder: (context, child) => OrientationPolicy(child: child!),
           home: HomeScreen(

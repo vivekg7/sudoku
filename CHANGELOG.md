@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- **Highlight strength**: a slider in Settings › Appearance makes the row, column and same-digit highlights stronger for dim screens
+
+---
+
 ## v1.7.1 — 2026-12-18
 
 Fixes found testing v1.7.0 on a phone and a tablet.
