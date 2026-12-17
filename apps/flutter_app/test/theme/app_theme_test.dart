@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/theme/app_theme.dart';
+import 'package:sudoku_core/sudoku_core.dart';
 
 void main() {
   group('highlight strength', () {
@@ -43,6 +44,24 @@ void main() {
         greaterThan(SudokuColors.maxSameDigitAlpha),
       );
       expect(colors.sameDigitAlpha, closeTo(colors.highlightAlpha, 1e-9));
+    });
+  });
+
+  group('color marks', () {
+    test('every theme variant has a color for each mark name', () {
+      expect(SudokuColors.colorMarkNames, hasLength(Puzzle.colorCount));
+      for (final colors in [
+        SudokuColors.light,
+        SudokuColors.dark,
+        SudokuColors.highContrastLight,
+        SudokuColors.highContrastDark,
+      ]) {
+        expect(
+          colors.colorMarks,
+          hasLength(SudokuColors.colorMarkNames.length),
+        );
+        expect(colors.colorMarks.toSet(), hasLength(colors.colorMarks.length));
+      }
     });
   });
 }

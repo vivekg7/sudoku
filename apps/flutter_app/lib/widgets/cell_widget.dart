@@ -29,6 +29,9 @@ class CellViewData {
   /// cell's notes.
   final int? highlightedDigit;
 
+  /// The player's color mark: 0 for none, else 1 to [Puzzle.colorCount].
+  final int colorMark;
+
   const CellViewData({
     required this.row,
     required this.col,
@@ -42,6 +45,7 @@ class CellViewData {
     required this.isHintPlacement,
     required this.isHintInvolved,
     required this.highlightedDigit,
+    this.colorMark = 0,
   });
 
   bool get isFilled => value != 0;
@@ -60,7 +64,8 @@ class CellViewData {
       other.isConflict == isConflict &&
       other.isHintPlacement == isHintPlacement &&
       other.isHintInvolved == isHintInvolved &&
-      other.highlightedDigit == highlightedDigit;
+      other.highlightedDigit == highlightedDigit &&
+      other.colorMark == colorMark;
 
   @override
   int get hashCode => Object.hash(
@@ -76,6 +81,7 @@ class CellViewData {
     isHintPlacement,
     isHintInvolved,
     highlightedDigit,
+    colorMark,
   );
 
   /// What a screen reader says for this cell, e.g. "Row 3, column 5, 7,
@@ -89,6 +95,9 @@ class CellViewData {
       parts.add('empty');
       final notes = CandidateSet(candidateBits);
       if (notes.isNotEmpty) parts.add('notes ${notes.join(' ')}');
+    }
+    if (colorMark != 0) {
+      parts.add('marked ${SudokuColors.colorMarkNames[colorMark - 1]}');
     }
     if (isConflict) parts.add('conflict');
     if (isHintPlacement) {
@@ -123,6 +132,12 @@ class CellWidget extends StatelessWidget {
     final sudokuColors = Theme.of(context).extension<SudokuColors>()!;
 
     final bgColor = _backgroundColor(colorScheme, sudokuColors);
+    // A selected cell normally shows the selection color; a colored one
+    // keeps its color and shows the selection as a ring instead, so the
+    // player sees the color they just painted.
+    final selectionRing = data.isSelected && data.colorMark != 0 && !_hintShown
+        ? Border.all(color: colorScheme.primary, width: 2.5)
+        : null;
 
     final content = data.isFilled
         ? _buildValue(colorScheme)
@@ -139,6 +154,12 @@ class CellWidget extends StatelessWidget {
               duration: bgDuration,
               curve: Curves.easeOutCubic,
               decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+              foregroundDecoration: selectionRing == null
+                  ? null
+                  : BoxDecoration(
+                      border: selectionRing,
+                      shape: BoxShape.circle,
+                    ),
               child: content,
             ),
           )
@@ -149,6 +170,9 @@ class CellWidget extends StatelessWidget {
               color: bgColor,
               border: _cellBorder(sudokuColors),
             ),
+            foregroundDecoration: selectionRing == null
+                ? null
+                : BoxDecoration(border: selectionRing),
             child: content,
           );
 
@@ -182,22 +206,29 @@ class CellWidget extends StatelessWidget {
     gameState.clearCellAt(row, col);
   }
 
+  bool get _hintShown => data.isHintPlacement || data.isHintInvolved;
+
   Color _backgroundColor(ColorScheme colorScheme, SudokuColors sudokuColors) {
     if (data.isHintPlacement) return sudokuColors.hintPlacement;
     if (data.isHintInvolved) return sudokuColors.hintInvolved;
     if (data.isConflict && data.isSelected) {
       return sudokuColors.conflictSelected;
     }
+    // The player's own marks come before the automatic highlights.
+    if (data.colorMark != 0) {
+      return sudokuColors.colorMarks[data.colorMark - 1];
+    }
     if (data.isSelected) return colorScheme.primaryContainer;
     if (data.isConflict) return sudokuColors.conflict;
 
-    final highlightAlpha = sudokuColors.highlightAlpha;
     if (data.sameValue) {
-      return colorScheme.primaryContainer.withValues(alpha: highlightAlpha);
+      return colorScheme.primaryContainer.withValues(
+        alpha: sudokuColors.sameDigitAlpha,
+      );
     }
     if (data.isRelated) {
       return colorScheme.surfaceContainerHighest.withValues(
-        alpha: highlightAlpha,
+        alpha: sudokuColors.relatedAlpha,
       );
     }
     return colorScheme.surface;

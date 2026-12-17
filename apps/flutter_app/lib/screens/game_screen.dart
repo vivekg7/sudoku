@@ -663,6 +663,8 @@ class _GameScreenState extends State<GameScreen>
     } else if (key == LogicalKeyboardKey.keyP ||
         key == LogicalKeyboardKey.keyN) {
       _gameState.togglePencilMode();
+    } else if (key == LogicalKeyboardKey.keyC && !shortcutModifier) {
+      _gameState.toggleColorMode();
     } else if (key == LogicalKeyboardKey.keyZ && shortcutModifier) {
       if (keyboard.isShiftPressed) {
         _gameState.redo();

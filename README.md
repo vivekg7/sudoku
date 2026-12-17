@@ -11,6 +11,7 @@ A comprehensive, fully offline Sudoku app that doesn't just let you play — it 
 - **Training Games** — Six bite-sized drills to build Sudoku reflexes: Number Rush, Where Does N Go?, Candidate Fill, Bulls & Cows, Spot the Pattern and Candidate Killer. Three modes each (Chill, Quick, Sprint) with personal leaderboards.
 - **Puzzle Analysis** — Full solve breakdown showing which strategies are needed at every step, with a solve-order heatmap and bottleneck identification.
 - **Pencil Marks & Undo/Redo** — Full note-taking with auto-fill (long-press Notes) and move history support.
+- **Color Marks** — Color mode paints cells in 8 colors, for working coloring chains and X-Chains by hand. Undoable and saved with the game.
 - **Number-First & Erase-First Input** — Tap a digit then tap cells to fill, or toggle erase mode for quick corrections.
 - **PDF Export** — Generate puzzles in bulk with optional rough work grids, solve-order hints at the back, and QR codes to open each puzzle in the app.
 - **QR Scanner** — Scan printed puzzle QR codes to play them interactively. Scanning runs fully on-device (ZXing); on desktop, open a photo of the code or paste the puzzle string instead.
@@ -182,6 +183,7 @@ already attached.
 | 1–9 (or numpad)        | Enter a digit (or toggle a note in notes mode)  |
 | Backspace / Delete     | Clear the cell                                  |
 | N or P                 | Toggle notes mode                               |
+| C                      | Toggle color mode (1–8 pick a color)            |
 | Hold H                 | Hint — same hold-and-cooldown friction as touch |
 | Ctrl/Cmd+Z, Ctrl/Cmd+Y | Undo, redo (Ctrl/Cmd+Shift+Z also redoes)       |
 | Space                  | Pause; Space or Enter resumes                   |

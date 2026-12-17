@@ -124,6 +124,7 @@ class _BoardWidgetState extends State<BoardWidget> {
                   (candidates & (1 << highlightedDigit)) != 0
               ? highlightedDigit
               : null,
+          colorMark: puzzle.colorAt(r, c),
         );
         final i = r * 9 + c;
         if (data == _data[i]) continue;

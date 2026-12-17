@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **Color marks**: a Color button turns the number pad into 8 colors for marking cells while you work a chain. Undo works on them and they are saved with the game
 - **Highlight strength**: a slider in Settings › Appearance makes the row, column and same-digit highlights stronger for dim screens
 
 ---

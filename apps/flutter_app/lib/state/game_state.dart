@@ -23,6 +23,14 @@ class GameState extends ChangeNotifier {
   int? _activeNumber;
   bool _isPencilMode = false;
   bool _isEraseMode = false;
+
+  /// Color mode: the number pad shows color swatches, and digits mean
+  /// colors (see [Puzzle.cellColors]).
+  bool _isColorMode = false;
+
+  /// In color mode with no cell selected: the color that tapping a cell
+  /// paints (1 to [Puzzle.colorCount]), 0 to remove colors, or null.
+  int? _activeColor;
   bool _isPaused = false;
   bool _isSolvedNotified = false;
   bool _disposed = false;
@@ -84,6 +92,8 @@ class GameState extends ChangeNotifier {
   int? get activeNumber => _activeNumber;
   bool get isPencilMode => _isPencilMode;
   bool get isEraseMode => _isEraseMode;
+  bool get isColorMode => _isColorMode;
+  int? get activeColor => _activeColor;
   bool get isPaused => _isPaused;
   bool get isPlaying => _puzzle != null && !_puzzle!.isSolved;
   bool get isSolved => _puzzle?.isSolved ?? false;
@@ -220,6 +230,8 @@ class GameState extends ChangeNotifier {
     _activeNumber = null;
     _isEraseMode = false;
     _isPencilMode = false;
+    _isColorMode = false;
+    _activeColor = null;
     _isPaused = false;
     _isSolvedNotified = false;
     _stopwatch
@@ -309,18 +321,31 @@ class GameState extends ChangeNotifier {
     if (_selectedRow == null &&
         _selectedCol == null &&
         _activeNumber == null &&
+        _activeColor == null &&
         !_isEraseMode) {
       return;
     }
     _selectedRow = null;
     _selectedCol = null;
     _activeNumber = null;
+    _activeColor = null;
     _isEraseMode = false;
     notifyListeners();
   }
 
   void selectCell(int row, int col) {
     if (_isPaused || _puzzle == null) return;
+
+    // Color-first mode: paint (or with 0, clear) the tapped cell.
+    if (_isColorMode &&
+        _activeColor != null &&
+        _selectedRow == null &&
+        _selectedCol == null &&
+        !_puzzle!.isSolved) {
+      _paint(row, col, _activeColor!);
+      notifyListeners();
+      return;
+    }
 
     // Erase-first mode: erase user-filled cells or clear candidates on tap.
     if (_isEraseMode && _selectedRow == null && _selectedCol == null) {
@@ -378,6 +403,7 @@ class GameState extends ChangeNotifier {
 
     // Normal cell-first selection.
     _activeNumber = null;
+    _activeColor = null;
     _isEraseMode = false;
     if (_selectedRow == row && _selectedCol == col) {
       _selectedRow = null;
@@ -403,11 +429,92 @@ class GameState extends ChangeNotifier {
     if (!notesEnabled) return;
     _isPencilMode = !_isPencilMode;
     _isEraseMode = false;
+    if (_isPencilMode) _leaveColorMode();
+    notifyListeners();
+  }
+
+  // -- Color marks --
+
+  /// Switches the number pad between digits and color swatches.
+  void toggleColorMode() {
+    if (_puzzle == null || _isPaused || _puzzle!.isSolved) return;
+    if (_isColorMode) {
+      _leaveColorMode();
+    } else {
+      _isColorMode = true;
+      _isPencilMode = false;
+      _isEraseMode = false;
+      _activeNumber = null;
+    }
+    notifyListeners();
+  }
+
+  void _leaveColorMode() {
+    _isColorMode = false;
+    _activeColor = null;
+  }
+
+  /// Picks color [color] (1 to [Puzzle.colorCount]), or 0 to remove
+  /// colors. With a cell selected this paints it, or clears it if it already
+  /// has that color; with none selected it arms (or disarms) the color for
+  /// tapping cells, like a digit in number-first mode.
+  void chooseColor(int color) {
+    if (_puzzle == null || _isPaused || !_isColorMode) return;
+    if (_puzzle!.isSolved) return;
+    if (color < 0 || color > Puzzle.colorCount) return;
+    if (_selectedRow != null && _selectedCol != null) {
+      _paint(_selectedRow!, _selectedCol!, color);
+    } else {
+      _activeColor = _activeColor == color ? null : color;
+    }
+    notifyListeners();
+  }
+
+  /// Sets the color of (row, col) to [color], or clears it when it already
+  /// has that color. 0 clears.
+  void _paint(int row, int col, int color) {
+    final previous = _puzzle!.colorAt(row, col);
+    final next = previous == color ? 0 : color;
+    if (next == previous) return;
+    _puzzle!.cellColors[row * 9 + col] = next;
+    _puzzle!.history.push(
+      Move(
+        row: row,
+        col: col,
+        type: MoveType.setColor,
+        previousColor: previous,
+        newColor: next,
+      ),
+    );
+  }
+
+  /// Removes every color mark, as one undo step.
+  void clearAllColors() {
+    if (_puzzle == null || _isPaused || _puzzle!.isSolved) return;
+    final colors = _puzzle!.cellColors;
+    final moves = <Move>[
+      for (var i = 0; i < 81; i++)
+        if (colors[i] != 0)
+          Move(
+            row: i ~/ 9,
+            col: i % 9,
+            type: MoveType.setColor,
+            previousColor: colors[i],
+          ),
+    ];
+    if (moves.isEmpty) return;
+    colors.fillRange(0, 81, 0);
+    _puzzle!.history.pushAll(moves);
+    _activeColor = null;
     notifyListeners();
   }
 
   void enterValue(int value) {
     if (_puzzle == null) return;
+    if (_isColorMode) {
+      chooseColor(value);
+      return;
+    }
     if (_isPaused || _puzzle!.isSolved) return;
 
     // No cell selected → activate/toggle number-first mode.
@@ -504,6 +611,10 @@ class GameState extends ChangeNotifier {
 
   void clearCell() {
     if (_puzzle == null) return;
+    if (_isColorMode) {
+      chooseColor(0);
+      return;
+    }
     if (_selectedRow == null || _selectedCol == null) {
       // No cell selected → toggle erase mode (like number-first mode).
       _activeNumber = null;
@@ -548,6 +659,10 @@ class GameState extends ChangeNotifier {
   }
 
   void _applyUndo(Move move) {
+    if (move.type == MoveType.setColor) {
+      _puzzle!.cellColors[move.row * 9 + move.col] = move.previousColor;
+      return;
+    }
     final cell = _puzzle!.board.getCell(move.row, move.col);
     if (move.previousValue != 0) {
       cell.setValue(move.previousValue);
@@ -563,6 +678,10 @@ class GameState extends ChangeNotifier {
   }
 
   void _applyRedo(Move move) {
+    if (move.type == MoveType.setColor) {
+      _puzzle!.cellColors[move.row * 9 + move.col] = move.newColor;
+      return;
+    }
     final cell = _puzzle!.board.getCell(move.row, move.col);
     if (move.newValue != 0) {
       cell.setValue(move.newValue);

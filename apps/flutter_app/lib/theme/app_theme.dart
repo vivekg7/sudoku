@@ -32,6 +32,23 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
   // Misc
   final Color bookmark;
 
+  /// The player's color marks, in [colorMarkNames] order: color mark `n`
+  /// is `colorMarks[n - 1]`. Light enough (or, in dark themes, deep
+  /// enough) for digits and notes to stay readable on top.
+  final List<Color> colorMarks;
+
+  /// Spoken and tooltip names of [colorMarks].
+  static const colorMarkNames = [
+    'Yellow',
+    'Orange',
+    'Pink',
+    'Purple',
+    'Blue',
+    'Cyan',
+    'Green',
+    'Gray',
+  ];
+
   // Board grid lines, shared by the game board, the analysis heatmap and the
   // guide boards so every grid looks the same.
   final Color gridThick;
@@ -79,6 +96,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     required this.conflictSelected,
     required this.conflict,
     required this.bookmark,
+    required this.colorMarks,
     required this.gridThick,
     required this.gridThin,
     required this.highlightAlpha,
@@ -105,6 +123,17 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     conflict: Color(0xFFFFEBEE),
     // Misc
     bookmark: Color(0xFFF9A825),
+    // Material 200 tones (Gray 400).
+    colorMarks: [
+      Color(0xFFFFF59D),
+      Color(0xFFFFCC80),
+      Color(0xFFF48FB1),
+      Color(0xFFCE93D8),
+      Color(0xFF90CAF9),
+      Color(0xFF80DEEA),
+      Color(0xFFA5D6A7),
+      Color(0xFFBDBDBD),
+    ],
     gridThick: Color(0xFF424242),
     gridThin: Color(0xFFBDBDBD),
     highlightAlpha: 0.4,
@@ -130,6 +159,17 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     conflict: Color(0xFF2E1010),
     // Misc
     bookmark: Color(0xFFF9A825),
+    // Deep, muted tones that light digits stay readable on.
+    colorMarks: [
+      Color(0xFF5E5418),
+      Color(0xFF6B3E12),
+      Color(0xFF6A1F45),
+      Color(0xFF4B2766),
+      Color(0xFF1A4373),
+      Color(0xFF0F5159),
+      Color(0xFF1F5024),
+      Color(0xFF4A4A4A),
+    ],
     // Overridden from the colour scheme's outlines in [buildAppTheme].
     gridThick: Color(0xFF938F99),
     gridThin: Color(0xFF49454F),
@@ -153,6 +193,17 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     conflictSelected: Color(0xFFEF9A9A),
     conflict: Color(0xFFFFCDD2),
     bookmark: Color(0xFF7A4F00),
+    // Material 300 tones (Gray 500): further from white.
+    colorMarks: [
+      Color(0xFFFFF176),
+      Color(0xFFFFB74D),
+      Color(0xFFF06292),
+      Color(0xFFBA68C8),
+      Color(0xFF64B5F6),
+      Color(0xFF4DD0E1),
+      Color(0xFF81C784),
+      Color(0xFF9E9E9E),
+    ],
     gridThick: Color(0xFF000000),
     gridThin: Color(0xFF616161),
     highlightAlpha: 0.65,
@@ -174,6 +225,18 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     conflictSelected: Color(0xFF8B2323),
     conflict: Color(0xFF5C1A1A),
     bookmark: Color(0xFFFFD54F),
+    // Brighter than the dark set: further from black, still under white
+    // digits.
+    colorMarks: [
+      Color(0xFF7A6D10),
+      Color(0xFF8A4A0A),
+      Color(0xFF8A2257),
+      Color(0xFF63308A),
+      Color(0xFF1F5596),
+      Color(0xFF106570),
+      Color(0xFF27672E),
+      Color(0xFF616161),
+    ],
     gridThick: Color(0xFFFFFFFF),
     gridThin: Color(0xFF9E9E9E),
     highlightAlpha: 0.6,
@@ -195,6 +258,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
     Color? conflictSelected,
     Color? conflict,
     Color? bookmark,
+    List<Color>? colorMarks,
     Color? gridThick,
     Color? gridThin,
     double? highlightAlpha,
@@ -215,6 +279,7 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       conflictSelected: conflictSelected ?? this.conflictSelected,
       conflict: conflict ?? this.conflict,
       bookmark: bookmark ?? this.bookmark,
+      colorMarks: colorMarks ?? this.colorMarks,
       gridThick: gridThick ?? this.gridThick,
       gridThin: gridThin ?? this.gridThin,
       highlightAlpha: highlightAlpha ?? this.highlightAlpha,
@@ -244,6 +309,10 @@ class SudokuColors extends ThemeExtension<SudokuColors> {
       )!,
       conflict: Color.lerp(conflict, other.conflict, t)!,
       bookmark: Color.lerp(bookmark, other.bookmark, t)!,
+      colorMarks: [
+        for (var i = 0; i < colorMarks.length; i++)
+          Color.lerp(colorMarks[i], other.colorMarks[i], t)!,
+      ],
       gridThick: Color.lerp(gridThick, other.gridThick, t)!,
       gridThin: Color.lerp(gridThin, other.gridThin, t)!,
       highlightAlpha: lerpDouble(highlightAlpha, other.highlightAlpha, t)!,

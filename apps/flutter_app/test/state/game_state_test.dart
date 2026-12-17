@@ -341,4 +341,81 @@ void main() {
       expect(state.isClockRunning, isFalse);
     });
   });
+
+  group('color marks', () {
+    setUp(() => state.resumePuzzle(testPuzzle()));
+
+    test('digits choose colors in color mode instead of placing', () {
+      state.toggleColorMode();
+      expect(state.isColorMode, isTrue);
+      place(0, 2, 3);
+      expect(state.puzzle!.board.getCell(0, 2).isEmpty, isTrue);
+      expect(state.puzzle!.colorAt(0, 2), 3);
+    });
+
+    test('choosing the same color again clears it; 0 removes', () {
+      state.toggleColorMode();
+      state.selectCell(4, 4);
+      state.chooseColor(2);
+      state.chooseColor(2);
+      expect(state.puzzle!.colorAt(4, 4), 0);
+      state.chooseColor(5);
+      state.clearCell();
+      expect(state.puzzle!.colorAt(4, 4), 0);
+    });
+
+    test('with no cell selected a color paints every tapped cell', () {
+      state.toggleColorMode();
+      state.chooseColor(4);
+      expect(state.activeColor, 4);
+      state.selectCell(0, 0); // a given: colors go on any cell
+      state.selectCell(8, 8);
+      expect(state.puzzle!.colorAt(0, 0), 4);
+      expect(state.puzzle!.colorAt(8, 8), 4);
+      expect(state.selectedRow, isNull);
+    });
+
+    test('undo and redo color changes; clear all is one step', () {
+      state.toggleColorMode();
+      state.chooseColor(1);
+      state.selectCell(0, 2);
+      state.selectCell(1, 1);
+      state.clearAllColors();
+      expect(state.puzzle!.hasColors, isFalse);
+
+      state.undo();
+      expect(state.puzzle!.colorAt(0, 2), 1);
+      expect(state.puzzle!.colorAt(1, 1), 1);
+      state.undo();
+      expect(state.puzzle!.colorAt(1, 1), 0);
+      expect(state.puzzle!.colorAt(0, 2), 1);
+      state.redo();
+      expect(state.puzzle!.colorAt(1, 1), 1);
+      // Values were never touched.
+      expect(state.puzzle!.board.getCell(1, 1).isEmpty, isTrue);
+    });
+
+    test('notes mode and color mode exclude each other', () {
+      state.toggleColorMode();
+      state.chooseColor(3);
+      state.togglePencilMode();
+      expect(state.isColorMode, isFalse);
+      expect(state.activeColor, isNull);
+      state.toggleColorMode();
+      expect(state.isPencilMode, isFalse);
+    });
+
+    test('a finished puzzle takes no colors', () {
+      for (var r = 0; r < 9; r++) {
+        for (var c = 0; c < 9; c++) {
+          if (state.puzzle!.board.getCell(r, c).isEmpty) {
+            place(r, c, solutionAt(r, c));
+          }
+        }
+      }
+      expect(state.isSolved, isTrue);
+      state.toggleColorMode();
+      expect(state.isColorMode, isFalse);
+    });
+  });
 }
