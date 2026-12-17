@@ -170,7 +170,9 @@ scripts/release.sh publish      # tag, push, GitHub release with the notes
 `build` refuses to run without the upload key or a changelog entry, and
 verifies the bundle carries the upload key's certificate. Publishing the
 GitHub release triggers a workflow that attaches CLI binaries for Linux,
-macOS and Windows.
+macOS and Windows. If one of them fails, rerun it for the tag with
+`gh workflow run release-cli.yml -f tag=v1.7.0`; it replaces any binaries
+already attached.
 
 ## Keyboard
 

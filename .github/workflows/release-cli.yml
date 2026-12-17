@@ -2,11 +2,20 @@
 # GitHub release when it is published (scripts/release.sh publish). Dart
 # can't cross-compile to macOS or Windows, so each binary needs its own
 # runner.
+#
+# To rebuild the binaries for an existing release, run this workflow by hand
+# with its tag: re-running the release-triggered run would reuse the workflow
+# file as it was at that tag.
 name: Release CLI
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach binaries to (e.g. v1.7.0)
+        required: true
 
 permissions:
   contents: write
@@ -19,22 +28,36 @@ jobs:
         include:
           - os: ubuntu-latest
             name: linux-x64
+          # Flutter publishes no Linux arm64 SDK archive, so flutter-action
+          # can't install it there; this runner clones Flutter instead.
           - os: ubuntu-24.04-arm
             name: linux-arm64
+            flutter-from-git: true
           - os: macos-latest
             name: macos-arm64
           - os: windows-latest
             name: windows-x64
     runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      FLUTTER_VERSION: 3.50.0
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
-      - uses: subosito/flutter-action@v2
+          ref: ${{ env.TAG }}
+      - if: ${{ !matrix.flutter-from-git }}
+        uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.0
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - if: ${{ matrix.flutter-from-git }}
+        name: Install Flutter from git
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
       - run: flutter pub get
       - name: Compile
         working-directory: apps/cli
@@ -53,7 +76,6 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
         run: |
           base="sudoku-cli_${TAG}_${{ matrix.name }}"
           if [[ "$RUNNER_OS" == Windows ]]; then
