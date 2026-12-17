@@ -49,9 +49,20 @@ class PuzzleGenerator {
   /// tuning anything.
   final int maxAttempts;
 
-  PuzzleGenerator({Random? random, this.maxAttempts = 2000})
-    : _random = random ?? Random(),
-      _solver = Solver();
+  /// The fewest givens a puzzle of each level may have: [defaultMinGivens],
+  /// with any levels passed to the constructor replaced.
+  final Map<Difficulty, int> minGivens;
+
+  /// [minGivens] overrides the floor of [defaultMinGivens] for the levels it
+  /// names. Strategy practice uses it to dig Beginner puzzles sparse enough
+  /// that a naked single is ever needed.
+  PuzzleGenerator({
+    Random? random,
+    this.maxAttempts = 2000,
+    Map<Difficulty, int> minGivens = const {},
+  }) : _random = random ?? Random(),
+       _solver = Solver(),
+       minGivens = {...defaultMinGivens, ...minGivens};
 
   /// Generates a puzzle whose hardest required strategy is in [difficulty]'s
   /// tier.
@@ -167,7 +178,7 @@ class PuzzleGenerator {
   /// The level itself comes from strategies alone; this floor keeps the
   /// lower levels from turning into long scanning marathons. Beginner is
   /// "just careful observation", so it keeps plenty of clues.
-  static const Map<Difficulty, int> _minGivens = {
+  static const Map<Difficulty, int> defaultMinGivens = {
     Difficulty.beginner: 40,
     Difficulty.easy: 30,
     Difficulty.medium: 22,
@@ -185,7 +196,7 @@ class PuzzleGenerator {
     final solution = [
       for (var i = 0; i < 81; i++) solutionBoard.getCell(i ~/ 9, i % 9).value,
     ];
-    final minGivens = _minGivens[target]!;
+    final minGivens = this.minGivens[target]!;
     final pairs = _symmetricPairs()..shuffle(_random);
 
     // Dig for uniqueness only, recording the chain of removals. For each
