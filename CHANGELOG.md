@@ -2,7 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-## v1.7.0 — 2026-12-18
+## v1.7.1 — 2026-12-18
+
+Fixes found testing v1.7.0 on a phone and a tablet.
+
+- Your game is saved a second after every move, so nothing is lost if Android restarts the app (for example after a contrast or wallpaper change) or it is closed unexpectedly
+- The Scan screen's "Open image…" button is no longer hidden behind the navigation bar, and long screens (settings, stats, analysis, guides) scroll clear of it
+- With Android's high colour contrast on, the difficulty buttons on the home screen are readable again
+- The analysis score breakdown shows the level cap, so its rows add up to the total
+- Screen readers now name the theme, hint, accent colour and PDF count buttons, and the board is announced as one item instead of covering the whole screen
+- Tablets get a bigger board and number pad
+- The solved dialog's buttons are laid out more clearly
+
+---
+
+## v1.7.0 — 2026-12-16
 
 **Privacy and your data**
 
