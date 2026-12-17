@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../services/settings_service.dart';
+import '../../services/storage_service.dart';
 import '../../services/training_storage_service.dart';
 import '../../widgets/training/training_format.dart';
+import '../strategy_practice_screen.dart';
 import 'bulls_and_cows_screen.dart';
 import 'candidate_fill_screen.dart';
 import 'candidate_killer_screen.dart';
@@ -26,11 +28,13 @@ class _GameMode {
 }
 
 class TrainingHubScreen extends StatefulWidget {
+  final StorageService storage;
   final SettingsService settings;
   final TrainingStorageService trainingStorage;
 
   const TrainingHubScreen({
     super.key,
+    required this.storage,
     required this.settings,
     required this.trainingStorage,
   });
@@ -227,6 +231,8 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
             vertical: 12,
           ),
           children: [
+            _practiceCard(context),
+            const SizedBox(height: 12),
             _gameCard(
               context,
               gameKey: 'numberRush',
@@ -281,6 +287,63 @@ class _TrainingHubScreenState extends State<TrainingHubScreen> {
               name: 'Candidate Killer',
               description: 'Find every elimination \u2014 no mistakes allowed.',
               modes: _candidateKillerModes(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Strategy practice ─────────────────────────────────────────────
+
+  /// Strategy practice plays whole puzzles rather than timed rounds, so its
+  /// card has one button and no leaderboard.
+  Widget _practiceCard(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.school_outlined, color: colorScheme.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Strategy Practice',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Play a full puzzle that needs the strategy you pick.',
+              style: TextStyle(
+                fontSize: 14,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.tonal(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => StrategyPracticeScreen(
+                      storage: widget.storage,
+                      settings: widget.settings,
+                    ),
+                  ),
+                ),
+                child: const Text('Choose a strategy'),
+              ),
             ),
           ],
         ),

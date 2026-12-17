@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
 import '../theme/app_theme.dart';
+import '../services/settings_service.dart';
+import '../services/storage_service.dart';
 import '../widgets/guide/walkthrough_board_widget.dart';
 import 'strategy_walkthrough_screen.dart';
 
@@ -22,6 +24,11 @@ class AnalysisScreen extends StatefulWidget {
   /// Total hints used.
   final int totalHints;
 
+  /// Passed on to strategy walkthroughs so they can start practice; the
+  /// walkthroughs hide their Practice button without them.
+  final StorageService? storage;
+  final SettingsService? settings;
+
   const AnalysisScreen({
     super.key,
     required this.analysis,
@@ -29,6 +36,8 @@ class AnalysisScreen extends StatefulWidget {
     this.playerFilledCount = 0,
     this.hintStrategyCounts = const {},
     this.totalHints = 0,
+    this.storage,
+    this.settings,
   });
 
   @override
@@ -86,6 +95,8 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                         strategyCounts: _analysis.strategyCounts,
                         hardestStrategy: _analysis.hardestStrategy,
                         totalSteps: _analysis.steps.length,
+                        storage: widget.storage,
+                        settings: widget.settings,
                       ),
                       const SizedBox(height: 16),
                       _DifficultyBreakdownSection(
@@ -366,11 +377,15 @@ class _StrategySummarySection extends StatelessWidget {
   final List<StrategyCount> strategyCounts;
   final StrategyType hardestStrategy;
   final int totalSteps;
+  final StorageService? storage;
+  final SettingsService? settings;
 
   const _StrategySummarySection({
     required this.strategyCounts,
     required this.hardestStrategy,
     required this.totalSteps,
+    this.storage,
+    this.settings,
   });
 
   @override
@@ -428,8 +443,11 @@ class _StrategySummarySection extends StatelessWidget {
               onTap: hasGuide
                   ? () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) =>
-                            StrategyWalkthroughScreen(strategy: sc.strategy),
+                        builder: (_) => StrategyWalkthroughScreen(
+                          strategy: sc.strategy,
+                          storage: storage,
+                          settings: settings,
+                        ),
                       ),
                     )
                   : null,

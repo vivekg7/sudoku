@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/screens/training/training_hub_screen.dart';
+import 'package:sudoku/services/storage_service.dart';
 import 'package:sudoku/services/training_storage_service.dart';
 
 import 'helpers.dart';
@@ -28,7 +29,11 @@ void main() {
 
     await pumpTrainingApp(
       tester,
-      TrainingHubScreen(settings: testSettings(), trainingStorage: storage),
+      TrainingHubScreen(
+        storage: StorageService(),
+        settings: testSettings(),
+        trainingStorage: storage,
+      ),
       size: const Size(600, 2000),
     );
     await tester.tap(find.text('Leaderboard'));

@@ -301,6 +301,7 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => TrainingHubScreen(
+          storage: storage,
           settings: settings,
           trainingStorage: trainingStorage,
         ),
@@ -309,14 +310,19 @@ class HomeScreen extends StatelessWidget {
   }
 
   void _openHowToSolve(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const HowToSolveScreen()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HowToSolveScreen(storage: storage, settings: settings),
+      ),
+    );
   }
 
   void _openStrategyGuide(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const StrategyGuideScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            StrategyGuideScreen(storage: storage, settings: settings),
+      ),
     );
   }
 

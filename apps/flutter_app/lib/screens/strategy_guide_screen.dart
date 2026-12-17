@@ -1,12 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
+import '../services/settings_service.dart';
+import '../services/storage_service.dart';
 import 'difficulty_reference_screen.dart';
 import 'strategy_walkthrough_screen.dart';
 
 /// Lists all strategies grouped by difficulty tier.
 class StrategyGuideScreen extends StatelessWidget {
-  const StrategyGuideScreen({super.key});
+  /// Passed on to strategy walkthroughs so they can start practice; the
+  /// walkthroughs hide their Practice button without them.
+  final StorageService? storage;
+  final SettingsService? settings;
+
+  const StrategyGuideScreen({super.key, this.storage, this.settings});
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +112,8 @@ class StrategyGuideScreen extends StatelessWidget {
       child: GestureDetector(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => const DifficultyReferenceScreen(),
+            builder: (_) =>
+                DifficultyReferenceScreen(storage: storage, settings: settings),
           ),
         ),
         child: Container(
@@ -139,7 +147,11 @@ class StrategyGuideScreen extends StatelessWidget {
   void _openWalkthrough(BuildContext context, StrategyType strategy) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => StrategyWalkthroughScreen(strategy: strategy),
+        builder: (_) => StrategyWalkthroughScreen(
+          strategy: strategy,
+          storage: storage,
+          settings: settings,
+        ),
       ),
     );
   }

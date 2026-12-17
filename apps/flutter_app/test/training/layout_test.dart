@@ -19,6 +19,7 @@ import 'package:sudoku/screens/training/spot_the_pattern_screen.dart';
 import 'package:sudoku/screens/training/training_hub_screen.dart';
 import 'package:sudoku/screens/training/where_does_n_go_results_screen.dart';
 import 'package:sudoku/screens/training/where_does_n_go_screen.dart';
+import 'package:sudoku/services/storage_service.dart';
 import 'package:sudoku/services/training_storage_service.dart';
 
 import 'helpers.dart';
@@ -162,8 +163,11 @@ Map<String, Widget Function(FakeTrainingStorage)> _screens() {
       settings: settings,
       trainingStorage: s,
     ),
-    'Training hub': (s) =>
-        TrainingHubScreen(settings: settings, trainingStorage: s),
+    'Training hub': (s) => TrainingHubScreen(
+      storage: StorageService(),
+      settings: settings,
+      trainingStorage: s,
+    ),
   };
 }
 

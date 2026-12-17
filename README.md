@@ -8,6 +8,7 @@ A comprehensive, fully offline Sudoku app that doesn't just let you play — it 
 - **Full Solving Engine** — Implements all 27 known Sudoku solving strategies, from naked singles to forcing chains, ALS, and Sue de Coq.
 - **Multi-Layer Hints** — Hints guide your thinking, not hand you answers. From a gentle nudge ("look for 3 in box 4") to a strategy suggestion to the exact answer — each layer requires a deliberate long-press. Hints also point out wrong values and pencil marks that rule out the real answer.
 - **Interactive Strategy Guide** — Step-through walkthroughs for all 27 strategies with narrated example boards showing highlights, eliminations, and placements. Plus a beginner-friendly "How to Solve Sudoku" guide.
+- **Strategy Practice** — Pick any strategy and play a full puzzle that needs it: the step from reading a walkthrough to finding the pattern yourself. Start it from Train or from a strategy's walkthrough.
 - **Training Games** — Six bite-sized drills to build Sudoku reflexes: Number Rush, Where Does N Go?, Candidate Fill, Bulls & Cows, Spot the Pattern and Candidate Killer. Three modes each (Chill, Quick, Sprint) with personal leaderboards.
 - **Puzzle Analysis** — Full solve breakdown showing which strategies are needed at every step, with a solve-order heatmap and bottleneck identification.
 - **Pencil Marks & Undo/Redo** — Full note-taking with auto-fill (long-press Notes) and move history support.

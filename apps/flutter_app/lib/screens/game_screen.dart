@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:sudoku_core/sudoku_core.dart';
@@ -22,12 +23,18 @@ class GameScreen extends StatefulWidget {
   final SettingsService settings;
   final PuzzleEntry? resumeEntry;
 
+  /// Plays strategy practice: every new puzzle needs this strategy (see
+  /// [PracticeGenerator]), and [difficulty] is ignored. A resumed practice
+  /// puzzle carries its strategy itself.
+  final StrategyType? practiceStrategy;
+
   const GameScreen({
     super.key,
     required this.difficulty,
     required this.storage,
     required this.settings,
     this.resumeEntry,
+    this.practiceStrategy,
   });
 
   @override
@@ -64,6 +71,18 @@ class _GameScreenState extends State<GameScreen>
   bool _celebrating = false;
   bool _analysisLoading = false;
 
+  /// The strategy being practised, if this is strategy practice.
+  late final StrategyType? _practice =
+      widget.practiceStrategy ?? widget.resumeEntry?.puzzle.practiceStrategy;
+
+  /// Puzzles checked so far while looking for a practice puzzle.
+  final ValueNotifier<int> _practiceTried = ValueNotifier(0);
+
+  /// The longest a practice search runs before giving up. Every strategy
+  /// that can be practised is found in a few seconds on a phone; this only
+  /// bounds the unexpected.
+  static const Duration _practiceSearchLimit = Duration(minutes: 2);
+
   @override
   void initState() {
     super.initState();
@@ -72,7 +91,9 @@ class _GameScreenState extends State<GameScreen>
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed) _onHintKeyHoldComplete();
       });
-    _gameState = GameState();
+    _gameState = GameState(
+      puzzleSource: _practice == null ? null : (_) => _findPracticePuzzle(),
+    );
     _gameState.maxHintLayer = widget.settings.hintLimit.maxLayer;
     _gameState.notesEnabled = widget.settings.notesEnabled;
     _gameState.assistToggles = widget.settings.assistToggles;
@@ -102,6 +123,7 @@ class _GameScreenState extends State<GameScreen>
     _gameState.removeListener(_autosaveOnMove);
     _gameState.removeListener(_ensureKeyboardFocus);
     _gameState.dispose();
+    _practiceTried.dispose();
     _hintKeyHold.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -119,6 +141,37 @@ class _GameScreenState extends State<GameScreen>
       _saveCurrentPuzzle();
     }
   }
+
+  /// Searches in the background, a short batch at a time, for a puzzle
+  /// that needs [_practice], counting the puzzles tried for the loading
+  /// view. Returns null if the screen closed or the search ran too long.
+  Future<Puzzle?> _findPracticePuzzle() async {
+    final strategy = _practice!;
+    // Bundled strategies pick from a fixed set: avoid repeating one.
+    final exclude = PracticeGenerator.bundledStrategies.contains(strategy)
+        ? {
+            for (final game in widget.storage.stats.games) game.puzzleId,
+            for (final entry in widget.storage.puzzles.entries)
+              entry.puzzle.initialBoard.toFlatString(),
+          }.nonNulls.toSet()
+        : const <String>{};
+    _practiceTried.value = 0;
+    final watch = Stopwatch()..start();
+    while (mounted && watch.elapsed < _practiceSearchLimit) {
+      final result = await compute(_practiceSearch, (
+        strategy: strategy,
+        exclude: exclude,
+      ));
+      if (!mounted) return null;
+      if (result.puzzle != null) return result.puzzle;
+      _practiceTried.value += result.tried;
+    }
+    return null;
+  }
+
+  static PracticeSearch _practiceSearch(
+    ({StrategyType strategy, Set<String> exclude}) args,
+  ) => PracticeGenerator().search(args.strategy, exclude: args.exclude);
 
   void _autosaveOnMove() {
     final history = _gameState.puzzle?.history;
@@ -196,11 +249,7 @@ class _GameScreenState extends State<GameScreen>
 
             return Scaffold(
               appBar: AppBar(
-                title: Text(
-                  _gameState.puzzle != null
-                      ? _gameState.puzzle!.difficulty.label
-                      : '',
-                ),
+                title: _title(),
                 actions: [
                   if (_gameState.puzzle != null) ...[
                     if (widget.settings.assistToggles.showConflicts &&
@@ -218,12 +267,66 @@ class _GameScreenState extends State<GameScreen>
               body: _gameState.error != null
                   ? _errorView()
                   : _gameState.puzzle == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? _loadingView()
                   : _gameState.isPaused
                   ? _pausedView()
                   : _gameView(),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  /// The difficulty, or for practice the strategy over a small "Practice"
+  /// line.
+  Widget _title() {
+    final puzzle = _gameState.puzzle;
+    final practice = _practice;
+    if (practice == null) return Text(puzzle?.difficulty.label ?? '');
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(practice.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(
+          'Practice · ${practice.tier.label}',
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _loadingView() {
+    final practice = _practice;
+    if (practice == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 24),
+            Text(
+              'Finding a puzzle that needs ${practice.label}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            ValueListenableBuilder<int>(
+              valueListenable: _practiceTried,
+              builder: (context, tried, _) => Text(
+                tried == 0 ? '' : 'Checked $tried puzzles',
+                style: TextStyle(fontSize: 13, color: muted),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -383,6 +486,8 @@ class _GameScreenState extends State<GameScreen>
           playerFilledCount: _gameState.playerFilledCount,
           hintStrategyCounts: _gameState.hintStrategyCounts,
           totalHints: _gameState.totalHints,
+          storage: widget.storage,
+          settings: widget.settings,
         ),
       ),
     );
@@ -766,9 +871,12 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _showSolvedDialog() {
+    final practice = _practice;
     showSolvedDialog(
       context: context,
-      difficulty: _gameState.puzzle!.difficulty.label,
+      difficulty: practice == null
+          ? _gameState.puzzle!.difficulty.label
+          : '${practice.label} practice',
       time: _gameState.formattedTime,
       hints: _gameState.totalHints,
       animationsEnabled: widget.settings.animationsEnabled,

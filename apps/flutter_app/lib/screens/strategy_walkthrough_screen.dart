@@ -1,13 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku_core/sudoku_core.dart';
 
+import '../services/settings_service.dart';
+import '../services/storage_service.dart';
 import '../widgets/guide/walkthrough_board_widget.dart';
+import 'strategy_practice_screen.dart';
 
 /// Step-through walkthrough for a single solving strategy.
 class StrategyWalkthroughScreen extends StatefulWidget {
   final StrategyType strategy;
 
-  const StrategyWalkthroughScreen({super.key, required this.strategy});
+  /// Needed for the Practice button, which starts a puzzle that needs this
+  /// strategy; without them it is hidden.
+  final StorageService? storage;
+  final SettingsService? settings;
+
+  const StrategyWalkthroughScreen({
+    super.key,
+    required this.strategy,
+    this.storage,
+    this.settings,
+  });
 
   @override
   State<StrategyWalkthroughScreen> createState() =>
@@ -42,7 +55,24 @@ class _StrategyWalkthroughScreenState extends State<StrategyWalkthroughScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_guide.strategy.label)),
+      appBar: AppBar(
+        title: Text(_guide.strategy.label),
+        actions: [
+          if (widget.storage case final storage?)
+            if (widget.settings case final settings?)
+              if (PracticeGenerator.canPractice(widget.strategy))
+                TextButton.icon(
+                  icon: const Icon(Icons.play_circle_outline),
+                  label: const Text('Practice'),
+                  onPressed: () => startPractice(
+                    context,
+                    strategy: widget.strategy,
+                    storage: storage,
+                    settings: settings,
+                  ),
+                ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [

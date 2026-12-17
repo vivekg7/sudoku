@@ -1,11 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/settings_service.dart';
+import '../services/storage_service.dart';
 import '../widgets/guide/guide_grid_widget.dart';
 import 'difficulty_reference_screen.dart';
 import 'strategy_guide_screen.dart';
 
 class HowToSolveScreen extends StatelessWidget {
-  const HowToSolveScreen({super.key});
+  /// Passed on to strategy walkthroughs so they can start practice; the
+  /// walkthroughs hide their Practice button without them.
+  final StorageService? storage;
+  final SettingsService? settings;
+
+  const HowToSolveScreen({super.key, this.storage, this.settings});
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +157,10 @@ class HowToSolveScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const StrategyGuideScreen(),
+                        builder: (_) => StrategyGuideScreen(
+                          storage: storage,
+                          settings: settings,
+                        ),
                       ),
                     ),
                     child: Container(
@@ -194,7 +204,10 @@ class HowToSolveScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const DifficultyReferenceScreen(),
+                        builder: (_) => DifficultyReferenceScreen(
+                          storage: storage,
+                          settings: settings,
+                        ),
                       ),
                     ),
                     child: Container(
