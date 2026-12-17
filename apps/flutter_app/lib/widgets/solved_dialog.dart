@@ -162,11 +162,23 @@ class _SolvedDialogState extends State<_SolvedDialog>
                   ),
                 ),
                 const SizedBox(height: 24),
-                OverflowBar(
-                  alignment: MainAxisAlignment.end,
-                  overflowAlignment: OverflowBarAlignment.end,
+                // The main action spans the dialog; the others sit centred
+                // below it, matching the centred content above. (Three
+                // buttons in one bar wrapped right-aligned on phones.)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      widget.onNewGame();
+                    },
+                    child: const Text('New Game'),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  alignment: WrapAlignment.center,
                   spacing: 8,
-                  overflowSpacing: 4,
                   children: [
                     if (widget.onAnalysis != null)
                       TextButton(
@@ -182,13 +194,6 @@ class _SolvedDialogState extends State<_SolvedDialog>
                         widget.onHome();
                       },
                       child: const Text('Home'),
-                    ),
-                    FilledButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        widget.onNewGame();
-                      },
-                      child: const Text('New Game'),
                     ),
                   ],
                 ),
