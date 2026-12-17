@@ -16,6 +16,9 @@ import '../helpers/services.dart';
 void main() {
   usePathProviderSandbox();
 
+  /// The storage of the last [pumpGame].
+  late StorageService gameStorage;
+
   /// Pumps a [GameScreen] resuming [testPuzzle] in a window of [size]
   /// logical pixels, and returns its [GameState].
   Future<GameState> pumpGame(
@@ -26,6 +29,7 @@ void main() {
   }) async {
     final (StorageService storage, SettingsService settings) =
         await initServices(tester);
+    gameStorage = storage;
     settings.setAnimationsEnabled(false);
     settings.setBoardLayout(layout);
 
@@ -250,6 +254,35 @@ void main() {
     });
   });
 
+  group('autosave', () {
+    testWidgets('a move is saved shortly after, without leaving', (
+      tester,
+    ) async {
+      final state = await pumpGame(tester);
+      final (row, col) = _firstEmptyCell(state);
+
+      state.selectCell(row, col);
+      await tester.pump(const Duration(seconds: 2));
+      expect(
+        gameStorage.puzzles.load('test'),
+        isNull,
+        reason: 'selecting a cell is not a move',
+      );
+
+      state.enterValue(5);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        gameStorage.puzzles.load('test'),
+        isNull,
+        reason: 'saves wait for play to pause',
+      );
+      await tester.pump(const Duration(seconds: 1));
+      final saved = gameStorage.puzzles.load('test');
+      expect(saved, isNotNull);
+      expect(saved!.puzzle.board.getCell(row, col).value, 5);
+    });
+  });
+
   testWidgets('analyzing a resumed puzzle opens the analysis', (tester) async {
     final state = await pumpGame(tester);
     expect(state.puzzle!.solveResult, isNull);
@@ -273,6 +306,16 @@ void main() {
     expect(find.text('Puzzle Analysis'), findsOneWidget);
     expect(find.text('Step-by-Step Solution'), findsOneWidget);
   });
+}
+
+/// The first cell the player can fill.
+(int, int) _firstEmptyCell(GameState state) {
+  for (var r = 0; r < 9; r++) {
+    for (var c = 0; c < 9; c++) {
+      if (state.puzzle!.board.getCell(r, c).isEmpty) return (r, c);
+    }
+  }
+  throw StateError('board is full');
 }
 
 /// Whether a hint has been asked for: still computing, or already showing.

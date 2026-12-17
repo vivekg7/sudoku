@@ -50,6 +50,17 @@ class _GameScreenState extends State<GameScreen>
   final FocusNode _focusNode = FocusNode(debugLabel: 'GameScreen');
   late final AnimationController _hintKeyHold;
   String? _puzzleEntryId;
+
+  /// How long play must pause before progress is saved. Saving after moves,
+  /// not only on leaving, keeps the last moves when Android recreates the
+  /// app (a contrast or wallpaper change) or the app is killed before a
+  /// save started on pause could finish.
+  static const Duration _autosaveDelay = Duration(seconds: 1);
+  Timer? _autosave;
+
+  /// Undo/redo depth at the last change: any move, undo or redo changes it,
+  /// while selecting a cell does not.
+  (int, int)? _historyMark;
   bool _celebrating = false;
   bool _analysisLoading = false;
 
@@ -81,11 +92,14 @@ class _GameScreenState extends State<GameScreen>
     // After the first load: that notifies during initState, before the
     // screen is in the tree.
     _gameState.addListener(_ensureKeyboardFocus);
+    _gameState.addListener(_autosaveOnMove);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _autosave?.cancel();
+    _gameState.removeListener(_autosaveOnMove);
     _gameState.removeListener(_ensureKeyboardFocus);
     _gameState.dispose();
     _hintKeyHold.dispose();
@@ -104,6 +118,18 @@ class _GameScreenState extends State<GameScreen>
       _gameState.holdClock(_backgroundHold);
       _saveCurrentPuzzle();
     }
+  }
+
+  void _autosaveOnMove() {
+    final history = _gameState.puzzle?.history;
+    if (history == null) return;
+    final mark = (history.undoCount, history.redoCount);
+    final previous = _historyMark;
+    _historyMark = mark;
+    // The first mark is the loaded game, not a move.
+    if (previous == null || previous == mark) return;
+    _autosave?.cancel();
+    _autosave = Timer(_autosaveDelay, _saveCurrentPuzzle);
   }
 
   /// Takes keyboard focus back if nothing inside the game screen has it,
