@@ -22,11 +22,24 @@
     <!-- The camera is optional: without one, puzzles can still be opened
          from an image file or by typing or pasting the code. camerax
          declares it as required, which would hide the app from camera-less
-         tablets and Chromebooks on Play. -->
+         tablets and Chromebooks on Play.
+
+         The CAMERA permission also makes Play assume the rear camera
+         (android.hardware.camera) and its autofocus are required unless
+         they are declared here. v1.8.0 missed this, and Play reported it
+         would drop 453 devices: cars, most Chromebooks, and tablets with
+         only a front camera. Check `aapt2 dump badging` on a release APK
+         shows no uses-feature or uses-implied-feature for the camera. -->
     <uses-feature
         android:name="android.hardware.camera.any"
         android:required="false"
         tools:replace="android:required" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
     <application
         android:label="Sudoku"
         android:name="${applicationName}"
