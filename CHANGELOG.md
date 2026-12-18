@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## v1.8.1 — 2026-12-18
+
+- The app is available again on Google Play for devices without a rear camera, such as tablets with only a front camera, Chromebooks and cars. v1.8.0 never reached Play because of this
+
+---
+
 ## v1.8.0 — 2026-12-18
 
 New ways to learn and play: practise a chosen strategy, mark cells with colors, and type in puzzles from books.

@@ -1,6 +1,6 @@
 name: cli
 description: Sudoku CLI — play sudoku in the terminal.
-version: 1.8.0
+version: 1.8.1
 publish_to: none
 
 environment:
