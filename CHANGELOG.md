@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## v1.8.0
+## v1.8.0 — 2026-12-18
 
 New ways to learn and play: practise a chosen strategy, mark cells with colors, and type in puzzles from books.
 
